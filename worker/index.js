@@ -1,3 +1,5 @@
+import { Tech } from './tech.js';
+
 const ORIGINS = ['https://zaqara-io.github.io'];
 const HOSTS = ['api.aggregator.ge', 'www.tikwm.com', 'tiktok.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokv.com',
   'sg.media-imdb.com', 'v3.sg.media-imdb.com', 'www.imdb.com', 'm.imdb.com', 'm.media-amazon.com', 'v3-cinemeta.strem.io',
@@ -30,13 +32,18 @@ export default {
       if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
       return json(await crocoOdds());
     }
+    if (q.get('tk')) { // v22: техника
+      if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
+      const r = await techStub(env).fetch('https://tech/tech/?' + q.toString());
+      return new Response(r.body, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    }
     try {
       if (q.get('tt')) return json(await tiktokInfo(q.get('tt'), new URL(req.url).origin));
       if (q.get('ttv')) return await tiktokFile(q.get('ttv'), q.get('ck') || '', cors);
-      if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
+      if (q.get('bc')) return await dzProduct(q.get('bc'), cors, env);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v21 rooms photos edit opts games barcode push pay wish ufc croco raf live series', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v22 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -51,7 +58,7 @@ export default {
   },
   // v10: twice a day check watched prices and send Web Push (cron in wrangler.jsonc)
   // каждые 15 минут днём: сигналы о курсе и топливе
-  async scheduled(event, env, ctx) { ctx.waitUntil(pushStub(env).fetch('https://push/push/' + (event.cron === SIG_CRON ? 'sigcron' : 'cron'), { method: 'POST' })); }
+  async scheduled(event, env, ctx) { if (event.cron !== SIG_CRON) ctx.waitUntil(techStub(env).fetch('https://tech/tech/?tk=st')); ctx.waitUntil(pushStub(env).fetch('https://push/push/' + (event.cron === SIG_CRON ? 'sigcron' : 'cron'), { method: 'POST' })); }
 };
 
 async function tiktokInfo(link, self) {
@@ -338,6 +345,7 @@ const rid = () => Math.random().toString(36).slice(2, 10);
 
 export class Room {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; this.s = null; }
+  techDo() { return this._tech || (this._tech = new Tech(this.ctx.storage)); }
   payDo() { return this._pay || (this._pay = new Pay(this.ctx, this.env)); }
   // подписки участников уходят в сбор денег: напоминание придёт, даже если телефон был закрыт
   async paySubs() { if (!this.s.pay || !this.s.subs) return; try { await this.env.ROOMS.get(this.env.ROOMS.idFromName('pay:' + this.s.pay)).fetch('https://pay/payint/subs', { method: 'POST', body: JSON.stringify({ subs: this.s.subs }) }); } catch (e) {} }
@@ -353,9 +361,10 @@ export class Room {
     const url = new URL(req.url);
     if (/^\/pay(int)?\//.test(url.pathname)) return this.payDo().handle(req);
     if (url.pathname === '/internal/push-send') { const b = await req.json(); return Response.json(await sendPush(b.sub, b.msg, await vapidKeys(this.ctx.storage))); } // только изнутри, снаружи этот путь недоступен
+    if (url.pathname === '/tech/') { if (!(await this.ctx.storage.get('tech'))) await this.ctx.storage.put('tech', 1); return this.techDo().handle(req); }
     if (url.pathname === '/live/save') return liveSave(this.ctx.storage, req);
     if (url.pathname === '/ser/save') return serSave(this.ctx.storage, req);
-    if (url.pathname.startsWith('/push/')) return pushHandle(this.ctx.storage, url.pathname, req);
+    if (url.pathname.startsWith('/push/')) return pushHandle(this.ctx.storage, url.pathname, req, this.env);
     if (url.pathname === '/create') {
       if (await this.load()) return new Response('taken', { status: 409 });
       const key = rid() + rid();
@@ -453,15 +462,16 @@ export class Room {
   }
   async webSocketClose(ws) { if (await this.load()) this.broadcast(ws); }
   async webSocketError(ws) { if (await this.load()) this.broadcast(ws); }
-  async alarm() { if (await this.ctx.storage.get('live')) return liveTick(this.ctx.storage, this.env); if (await this.ctx.storage.get('ser')) return serTick(this.ctx.storage, this.env); if (await this.ctx.storage.get('p')) return this.payDo().alarm(); await this.ctx.storage.deleteAll(); this.s = null; this.ctx.getWebSockets().forEach(w => { try { w.close(1000, 'expired'); } catch (e) {} }); }
+  async alarm() { if (await this.ctx.storage.get('tech')) return this.techDo().tick(); if (await this.ctx.storage.get('live')) return liveTick(this.ctx.storage, this.env); if (await this.ctx.storage.get('ser')) return serTick(this.ctx.storage, this.env); if (await this.ctx.storage.get('p')) return this.payDo().alarm(); await this.ctx.storage.deleteAll(); this.s = null; this.ctx.getWebSockets().forEach(w => { try { w.close(1000, 'expired'); } catch (e) {} }); }
 }
 
 // v8: prices by barcode (EAN) across Georgian stores, read from dazoge.info product page.
-async function dzProduct(bc, cors) {
+async function dzProduct(bc, cors, env) {
   const head = { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=1800' };
   const out = o => new Response(JSON.stringify(o), { status: 200, headers: head });
   bc = String(bc).replace(/[^A-Za-z0-9_]/g, '');
   if (bc.length < 3 || bc.length > 40) return out({ ok: false, err: 'bad' });
+  if (/^tk_/.test(bc)) return new Response(JSON.stringify(await dzData(bc, env)), { status: 200, headers: { ...head, 'Cache-Control': 'no-store' } });
   const cache = caches.default, key = new Request('https://dz.cache/' + bc);
   const hit = await cache.match(key);
   if (hit) { const h = new Headers(hit.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v)); return new Response(hit.body, { status: 200, headers: h }); }
@@ -470,7 +480,8 @@ async function dzProduct(bc, cors) {
   if (d.ok) await cache.put(key, res.clone());
   return res;
 }
-async function dzData(bc) {
+async function dzData(bc, env) {
+  if (/^tk_/.test(bc)) return techStub(env).fetch('https://tech/tech/?tk=item&fr=1&id=' + encodeURIComponent(bc)).then(r => r.json());
   const r = await fetch('https://www.dazoge.info/product/' + encodeURIComponent(bc) + '/p', { headers: { 'User-Agent': UA, 'Accept': 'text/html', 'Accept-Language': 'ka,en;q=0.8' }, redirect: 'follow' });
   if (r.status === 404) return { ok: false, err: 'notfound', bc };
   if (!r.ok) return { ok: false, err: 'http' + r.status };
@@ -500,6 +511,7 @@ async function dzData(bc) {
 
 // ---------- v10: price watches + Web Push ----------
 // Keys (VAPID) are created once and kept in Durable Object storage, so no secrets in the repo.
+const techStub = env => env.ROOMS.get(env.ROOMS.idFromName('__tech__')); // техника: alta, zoommer, dns
 const pushStub = env => env.ROOMS.get(env.ROOMS.idFromName('__push__'));
 const enc = new TextEncoder();
 const b64u = buf => { let s = ''; new Uint8Array(buf).forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -556,11 +568,11 @@ async function sendPush(sub, msg, k) {
   } catch (e) { return { status: 0, text: String(e && e.message || e) }; }
 }
 const okSub = s => s && typeof s.endpoint === 'string' && /^https:\/\//.test(s.endpoint) && s.keys && s.keys.p256dh && s.keys.auth;
-async function pushHandle(st, path, req) {
+async function pushHandle(st, path, req, env) {
   const J = (o, s = 200) => Response.json(o, { status: s });
   const k = await vapidKeys(st);
   if (path === '/push/key') return J({ ok: true, key: k.pub });
-  if (path === '/push/cron') return J(await pushCron(st, k, null));
+  if (path === '/push/cron') return J(await pushCron(st, k, null, env));
   if (path === '/push/sigcron') return J(await sigCron(st, k));
   const b = await req.json().catch(() => ({}));
   const id = String(b.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
@@ -583,11 +595,11 @@ async function pushHandle(st, path, req) {
     return J({ ok: r.status >= 200 && r.status < 300, status: r.status, text: r.text });
   }
   if (path === '/push/sig/save') return J(await sigSave(st, id, lang, b));
-  if (path === '/push/check') return J(await pushCron(st, k, id));
+  if (path === '/push/check') return J(await pushCron(st, k, id, env));
   return J({ ok: false, err: 'path' }, 404);
 }
 // For every watched product: best price now; notify once when it reaches the target, again only if it drops lower.
-async function pushCron(st, k, only) {
+async function pushCron(st, k, only, env) {
   const all = await st.list({ prefix: 'w:' });
   const prices = {}, log = { users: 0, checked: 0, sent: 0, gone: 0, errors: 0 };
   for (const [key, d] of all) {
@@ -598,7 +610,7 @@ async function pushCron(st, k, only) {
     for (const w of d.watches) {
       if (!(w.bc in prices)) {
         if (Object.keys(prices).length >= 35) break; // stay under subrequest limits
-        try { const p = await dzData(w.bc); prices[w.bc] = p.ok && p.offers.length ? p : null; } catch (e) { prices[w.bc] = null; log.errors++; }
+        try { const p = await dzData(w.bc, env); prices[w.bc] = p.ok && p.offers.length && !p.stale ? p : null; } catch (e) { prices[w.bc] = null; log.errors++; }
         log.checked++;
       }
       const p = prices[w.bc];
