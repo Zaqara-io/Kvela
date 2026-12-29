@@ -4350,7 +4350,7 @@ var qrcode = function() {
     @keyframes jelly { 0% { scale: 1 1; } 40% { scale: 1.045 .95; } 100% { scale: 1 1; } }
     /* профиль: окно сразу нужной высоты, без подпрыгивания во время открытия */
     /* 9.7: профиль раскрывается из своего значка и парит над нижней панелью */
-    #meSheet .sheet-panel { left: 0; right: 0; bottom: var(--mb, 100px); width: min(344px, calc(100% - 40px)); max-width: none; height: auto; max-height: min(540px, calc(100dvh - var(--safe-t) - 120px - var(--mb, 100px))) !important; border-radius: 32px !important;
+    #meSheet .sheet-panel { left: 8px; right: 8px; bottom: var(--mb, 100px); height: calc(100dvh - var(--safe-t) - 28px - var(--mb, 100px)); max-height: none !important; border-radius: 32px !important;
       transform-origin: var(--ox, 80%) var(--oy, 110%); transform: scale(.09); opacity: 0; transition: transform .34s cubic-bezier(.4, 0, .3, 1), opacity .16s linear .16s; }
     #meSheet.open .sheet-panel { transform: none; opacity: 1; transition: transform .46s cubic-bezier(.25, 1.18, .35, 1), opacity .08s linear; }
     #meSheet.open.opening.opening .sheet-panel { transform: scale(.09) !important; opacity: 0; }
@@ -9527,7 +9527,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '9.7 тест', APP_DATE = '29.12.2026';
+    const APP_VER = '9.8 тест', APP_DATE = '29.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
