@@ -356,17 +356,14 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     .mv-tools { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
     .mv-tools .fu-chips { flex: 1; min-width: 0; margin: 0 0 0 -16px; }
     .mv-tools .view-btn { width: 34px; height: 34px; flex: none; }
-    .mv-grid.c1 { grid-template-columns: 1fr; gap: 8px; }
+    .mv-grid.c1 { grid-template-columns: 1fr; gap: 10px; }
     .mv-grid.c2 { grid-template-columns: repeat(2, 1fr); gap: 14px 12px; }
-    .mv-grid.c4 { grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
-    .mv-grid.c4 .nm { font-size: 11px; }
-    .mv-grid.c4 .yr { font-size: 10px; }
     .mv-grid.c2 .nm { font-size: 15px; }
     .mv-grid.c2 .yr { font-size: 12px; }
-    .mv-grid.c1 .mv-card { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 8px; background: var(--fill); border-radius: 14px; }
-    .mv-grid.c1 .mv-poster { grid-row: 1 / 3; border-radius: 9px; font-size: 18px; box-shadow: none; }
-    .mv-grid.c1 .nm { margin-top: 0; align-self: end; font-size: 15px; }
-    .mv-grid.c1 .yr { align-self: start; font-size: 13px; margin-top: 3px; }
+    .mv-grid.c1 .mv-card { display: grid; grid-template-columns: 96px 1fr; grid-template-rows: 1fr 1fr; column-gap: 14px; padding: 10px; background: linear-gradient(160deg, var(--gl1), rgba(255,255,255,0) 45%, var(--gl2)), linear-gradient(180deg, var(--t-a), var(--t-b)); box-shadow: var(--up-s); border-radius: 22px; }
+    .mv-grid.c1 .mv-poster { grid-row: 1 / 3; border-radius: 14px; box-shadow: none; }
+    .mv-grid.c1 .nm { margin: 0 6px 0 0; align-self: end; font-size: 18px; font-weight: 700; line-height: 1.22; }
+    .mv-grid.c1 .yr { align-self: start; font-size: 14px; margin-top: 5px; }
     .car-tile .ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-size: 0; background: linear-gradient(145deg, var(--g1), var(--g2)); box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.4); }
     .car-tile .ic svg { width: 22px; height: 22px; }
     .h-with-ic { display: flex; align-items: center; gap: 10px; }
@@ -382,15 +379,13 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     .sheet .sheet-head .close-btn[data-action="close-sheet"] { display: none !important; }
     #mvSheet .mv-tools { align-items: center; flex-wrap: nowrap; height: 36px; }
     #mvSheet .mv-tools > .fu-chips { flex: none; }
-    #mvSheet .mv-tools > :not(.mv-find) { max-width: 180px; transition: max-width .36s cubic-bezier(.2,.85,.25,1), opacity .2s ease, margin .36s cubic-bezier(.2,.85,.25,1), padding .36s; }
     .mv-find { flex: 0 1 34px; margin-left: auto; height: 34px; min-width: 34px; display: flex; align-items: center; padding: 0 8.5px; border-radius: 17px; background: var(--fill); overflow: hidden; cursor: pointer; transition: flex-basis .36s cubic-bezier(.2,.85,.25,1); }
     .mv-find svg { flex: none; color: var(--muted); }
     .mv-find input, .mv-find input:focus { flex: 1 1 0; width: 0; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; box-shadow: none; background: transparent; font-size: 17px; opacity: 0; }
     .mv-find .x { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; background: var(--fill-strong); color: var(--muted); font-size: 12px; }
-    #mvSheet .mv-tools.q { gap: 0; }
-    #mvSheet .mv-tools.q > :not(.mv-find) { max-width: 0; min-width: 0; opacity: 0; margin: 0; padding: 0 !important; overflow: hidden; pointer-events: none; }
-    #mvSheet .mv-tools.q .mv-find { flex: 1 1 100%; padding: 0 3px 0 8.5px; gap: 9px; cursor: text; }
-    #mvSheet .mv-tools.q input { opacity: 1; }
+    .mv-hd { flex: 1; min-width: 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .mv-hd .mv-find { flex: 0 1 36px; min-width: 36px; height: 36px; margin: 0; padding: 0; gap: 0; border-radius: 18px; } .mv-fb { flex: 0 0 36px; height: 36px; padding: 0; display: grid; place-items: center; background: none; border-radius: 18px; } .mv-hd .mv-find .mv-fb svg { color: var(--text); width: 18px; height: 18px; } .mv-hd .mv-find input { height: 36px; }
+    .mv-hd.q .mv-find { flex-basis: 100%; padding: 0 4px 0 0; cursor: text; } .mv-hd.q input { opacity: 1; }
     .ft-od { display: flex; gap: 8px; padding: 6px 0 4px; }
     .ft-od > div { flex: 1; min-width: 0; text-align: center; padding: 9px 4px; border-radius: 14px; background: var(--fill); }
     .ft-od > div.top { background: var(--accent-soft); color: var(--accent); }
@@ -407,7 +402,7 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     .mv-sort { height: 34px; padding: 0 12px; border-radius: 17px; flex: none; font-size: 13px; font-weight: 700; background: var(--fill); color: var(--text); white-space: nowrap; }
     .mv-grid:not(.c1) .mv-card .nm { -webkit-line-clamp: 2; min-height: 2.5em; }
     .mv-grid:not(.c1) { align-items: start; }
-    .mv-grid.c1 .nm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .mv-grid.c1 .nm { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     /* Панель вкладок ниже, как поиск в Настройках iOS */
     .tabbar { bottom: max(calc(var(--safe-b) - 6px), 12px) !important; }
     .order-bar { bottom: calc(max(calc(var(--safe-b) - 6px), 12px) + 72px) !important; }
@@ -3796,6 +3791,10 @@ var qrcode = function() {
     .ws-card .pr.no { color: var(--accent); font-size: 15px; font-weight: 600; }
     .ws-card .nm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.3; margin-top: 3px; overflow-wrap: anywhere; }
     .ws-card .sh { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ws-grid.c1 { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .ws-grid.c1 .ws-card { display: grid; grid-template-columns: 124px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 14px; padding: 10px; background: linear-gradient(160deg, var(--gl1), rgba(255,255,255,0) 45%, var(--gl2)), linear-gradient(180deg, var(--t-a), var(--t-b)); box-shadow: var(--up-s); border-radius: 22px; }
+    .ws-grid.c1 .ws-pic { grid-area: 1 / 1 / 5 / 2; border-radius: 14px; } .ws-grid.c1 .ws-card > :not(.ws-pic) { grid-column: 2; margin-right: 4px; }
+    .ws-grid.c1 .pr { grid-row: 2; margin-top: 0; font-size: 21px; } .ws-grid.c1 .nm { grid-row: 3; font-size: 15px; -webkit-line-clamp: 3; } .ws-grid.c1 .sh { grid-row: 4; } .ws-grid.c1 .ln { align-self: end; }
     .ws-grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
     .ws-grid.c3 .ws-pic { border-radius: 16px; }
     .ws-grid.c3 .pr { font-size: 15px; margin-top: 7px; }
@@ -3805,15 +3804,6 @@ var qrcode = function() {
     .ws-grid.c3 .ws-vol { left: 6px; bottom: 6px; padding: 2px 6px; font-size: 10.5px; border-radius: 7px; }
     .ws-grid.c3 .nm { font-size: 12.5px; }
     .ws-grid.c3 .sh { font-size: 11px; }
-    .ws-grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
-    .ws-grid.c4 .ws-pic { border-radius: 13px; }
-    .ws-grid.c4 .ws-pic > svg { width: 26px; height: 26px; }
-    .ws-grid.c4 .pr { font-size: 13px; margin-top: 6px; }
-    .ws-grid.c4 .pr.no { font-size: 11px; }
-    .ws-grid.c4 .pr small, .ws-grid.c4 .sh { display: none; }
-    .ws-grid.c4 .pr s { display: block; font-size: 10.5px; }
-    .ws-grid.c4 .ws-vol { left: 5px; bottom: 5px; padding: 1px 5px; font-size: 9.5px; border-radius: 6px; max-width: calc(100% - 10px); }
-    .ws-grid.c4 .nm { font-size: 11px; margin-top: 2px; -webkit-line-clamp: 1; }
     .ws-card.wait .ws-pic, .ws-card.wait .ln { animation: wsWait 1.2s ease-in-out infinite alternate; }
     .ws-card .ln { display: block; height: 13px; border-radius: 7px; background: var(--fill-strong); margin-top: 10px; width: 45%; }
     .ws-card .ln + .ln { width: 80%; margin-top: 8px; }
@@ -4040,7 +4030,7 @@ var qrcode = function() {
     .ft-me { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 64px; padding: 2px 2px 4px; --s: 58px; --w: 62px; } .ft-me b { display: block; font-size: 23px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; } .ft-me small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); } .ft-me button { display: flex; align-items: center; gap: 7px; margin-top: 7px; padding: 0; background: none; color: var(--accent); font-size: 16px; font-weight: 700; --s: 24px; }
     .tw-uf .ft-lg { margin: 0 auto; --s: 54px; } .tw-uf .ft-x { font-size: 22px; font-weight: 800; white-space: nowrap; }
     .sp-seg { flex: none; display: grid; grid-auto-flow: column; gap: 3px; padding: 3px; border-radius: 14px; background: var(--fill); } .sp-seg button { padding: 8px 15px; border-radius: 11px; background: none; color: var(--muted); font-size: 16px; line-height: 1.2; font-weight: 700; white-space: nowrap; } .sp-seg button.on { background: var(--seg-on); color: var(--text); }
-    .between:has(.uf-find.on) .sp-seg { display: none; } .uf-hd:has(.uf-find.on) .ft-tb { display: none; } .between:has(.sp-seg) .uf-find.on { width: 100%; }
+    .between:has(.uf-find.on) .sp-seg { display: none; } .between:has(.sp-seg) .uf-find.on { width: 100%; } .ft-tb + .uf-find.on { flex: 0 1 100%; }
     .ft-tb { flex: none; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--fill); color: var(--text); } .ft-tb svg { width: 20px; height: 20px; }
     .ft-days { display: flex; gap: 4px; margin: 0 -16px 10px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .ft-days::-webkit-scrollbar { display: none; }
     .ft-days button { position: relative; flex: 0 0 56px; display: grid; justify-items: center; gap: 1px; padding: 7px 0 11px; border-radius: 17px; background: none; color: var(--text); } .ft-days b { font-size: 20px; line-height: 1.15; font-weight: 800; font-variant-numeric: tabular-nums; } .ft-days small { font-size: 11.5px; line-height: 1.2; font-weight: 600; color: var(--muted); white-space: nowrap; }
@@ -4314,10 +4304,10 @@ var qrcode = function() {
     /* «Блюда»: список или карточки по две и по три в ряд */
     #rcpList { position: relative; display: grid; gap: 8px; align-items: start; padding-bottom: 4px; }
     #rcpList.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; } #rcpList.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
-    #rcpList .frs { margin: 0; }
-    #rcpList .rcp-row { background: linear-gradient(var(--fill), var(--fill)), var(--sheet-solid, var(--card-solid)); text-align: left; color: var(--text); font-size: 17px; font-weight: 600; min-height: 60px; }
+    #rcpList .frs { margin: 0; border-radius: 22px; } #rcpList .rcp-row { border-radius: 22px; padding: 10px 14px 10px 10px; } #rcpList:not(.c2, .c3) { gap: 10px; }
+    #rcpList .rcp-row { background: linear-gradient(var(--fill), var(--fill)), var(--sheet-solid, var(--card-solid)); text-align: left; color: var(--text); font-size: 18px; font-weight: 700; line-height: 1.25; }
     #rcpList .frs, .rcp-cell { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-    .rcp-ic { position: relative; width: 44px; height: 44px; margin: -2px 0; border-radius: 12px; overflow: hidden; display: grid; place-items: center; font-size: 26px; flex: none; } .rcp-go { color: var(--muted); font-size: 22px; }
+    .rcp-ic { position: relative; width: 104px; height: 104px; border-radius: 14px; background: var(--fill); overflow: hidden; display: grid; place-items: center; font-size: 52px; flex: none; margin-right: 4px; } .rcp-go { color: var(--muted); font-size: 22px; }
     :is(.rcp-ic, .rcp-ph, .rcp-hero, #rcpPic) img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
     .rcp-cell { display: block; width: 100%; min-width: 0; padding: 0; background: transparent; border-radius: 0; text-align: left; color: var(--text); }
     .rcp-ph { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--fill); box-shadow: inset 0 0 0 .5px var(--hairline); font-size: 56px; line-height: 1; }
@@ -4433,7 +4423,6 @@ var qrcode = function() {
     .game-tile .gt { font-size: calc(16px + var(--p) * 2px); font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tw { top: 78px; }
     @media (prefers-reduced-motion: reduce) { .game-tile { animation: none; } }
-    [data-action="mv-settings"] svg { width: 19px; height: 19px; }
     #wishSheet .btn-paste { background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,0) 62%), var(--accent); }
     /* ряды с прокруткой: место под тень, чтобы низ кнопок не срезался */
     .ppl-row, #dishConsumers, .ws-vars { padding-top: 2px; padding-bottom: 8px; margin-bottom: -8px; } .ppl-row { min-height: 46px; margin-top: 6px; } #dishConsumers { margin-top: -2px; }
@@ -4967,7 +4956,7 @@ var qrcode = function() {
   <!-- Футбол -->
   <div class="sheet" id="ftSheet">
     <div class="sheet-panel">
-      <div class="sheet-head"><div class="grabber"></div><div class="between hc"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-sport"/></svg></span></h2><div class="sp-seg"><button data-action="sp-tab" data-v="ufcSheet" data-i18n="sp_fights"></button><button data-action="sp-tab" data-v="ftSheet" data-i18n="ft_title"></button></div><div class="uf-hd"><div class="uf-find" id="ftFind"><button data-action="ft-find" aria-label="🔍"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg></button><input id="ftQ" type="text" inputmode="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" /><button class="x" data-action="ft-findx" aria-label="✕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><button class="ft-tb" data-action="ft-tab" data-v="" aria-label="☰"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.500" width="16" height="15" rx="3"/><path d="M4 9.500h16M4 14.500h16M9.500 9.500v10"/></svg></button></div></div></div>
+      <div class="sheet-head"><div class="grabber"></div><div class="between hc"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-sport"/></svg></span></h2><div class="sp-seg"><button data-action="sp-tab" data-v="ufcSheet" data-i18n="sp_fights"></button><button data-action="sp-tab" data-v="ftSheet" data-i18n="ft_title"></button></div><div class="uf-hd"><button class="ft-tb" data-action="ft-tab" data-v="" aria-label="☰"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.500" width="16" height="15" rx="3"/><path d="M4 9.500h16M4 14.500h16M9.500 9.500v10"/></svg></button><div class="uf-find" id="ftFind"><button data-action="ft-find" aria-label="🔍"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg></button><input id="ftQ" type="text" inputmode="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" /><button class="x" data-action="ft-findx" aria-label="✕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div></div></div></div>
       <div class="sheet-body" id="ftBody"><div id="ftRes"></div><div class="ft-days" id="ftDays"></div><div id="ftTop"></div><div id="ftList"></div></div>
     </div>
   </div>
@@ -4984,10 +4973,10 @@ var qrcode = function() {
   </div>
   <div class="sheet" id="mvSheet">
     <div class="sheet-panel">
-      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-mvSheet"/></svg></span><span class="h-t" data-i18n="mv_title"></span></h2><div class="row" style="gap:8px;"><button class="close-btn" data-action="mv-settings" aria-label="Settings" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button></div></div></div>
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-mvSheet"/></svg></span><span class="h-t" data-i18n="mv_title"></span></h2><div class="mv-hd"><button class="view-btn" id="mvColsBtn" data-action="mv-cols" aria-label="View"></button><div class="mv-find" id="mvFindBox"><button class="mv-fb" aria-label="🔍"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></button><input id="mvQ" type="text" autocomplete="off" enterkeyhint="search" data-i18n-ph="mv_search" /><button class="x hidden" id="mvQx" data-action="mv-q-clear">✕</button></div></div></div></div>
       <div class="sheet-body">
         <div class="stick" id="mvStick"><div class="seg" id="mvSeg" style="margin-bottom:10px;"><div class="seg-thumb"></div><button data-action="mv-tab" data-v="now"></button><button data-action="mv-tab" data-v="done"></button><button data-action="mv-tab" data-v="todo"></button></div>
-          <div class="mv-tools"><div class="fu-chips" id="mvKinds"></div><button class="mv-sort" id="mvSortBtn" data-action="mv-sort"></button><button class="view-btn" id="mvColsBtn" data-action="mv-cols" aria-label="View"></button><div class="mv-find" id="mvFindBox"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input id="mvQ" type="text" autocomplete="off" enterkeyhint="search" data-i18n-ph="mv_search" /><button class="x hidden" id="mvQx" data-action="mv-q-clear">✕</button></div></div></div>
+          <div class="mv-tools" id="mvTools"><div class="fu-chips" id="mvKinds"></div><button class="mv-sort" id="mvSortBtn" data-action="mv-sort"></button></div></div>
         <div id="mvSearchBox" class="hidden"></div>
         <div id="mvLists">
           <div class="muted" id="mvProg" style="margin:-4px 2px 10px;"></div>
@@ -6412,7 +6401,7 @@ var qrcode = function() {
       // жест прерван: окно остаётся в том размере, в котором было
       const undo = () => { const f = g && g.full, m = s._gm; drop(); sheetReset(s); if (m) growSet(s, f); };
       head.addEventListener('pointerdown', e => {
-        if ((e.button || 0) > 0 || e.isPrimary === false || e.target.closest('button, input')) return;
+        if ((e.button || 0) > 0 || e.isPrimary === false || e.target.closest('button, input, .mv-find')) return;
         if (g) undo();
         clearTimeout(s._grT);
         const canGrow = GROW.has(s.id) && !(s.id === 'jokerSheet' && s.classList.contains('jk-on')), base = s._gm ? growNow(s) : 0;
@@ -8148,7 +8137,7 @@ var qrcode = function() {
 
     /* ---------- Кино ---------- */
     const MV_KEY = 'kvela_movies';
-    const mv = (() => { try { const r = JSON.parse(localStorage.getItem(MV_KEY) || '{}') || {}; return { key: r.key || '', items: Array.isArray(r.items) ? r.items : [], tab: r.tab || 'now', kind: r.kind || 'all', cols: [1, 2, 3, 4].includes(r.cols) ? r.cols : 4, sort: ['added', 'year', 'yearAsc'].includes(r.sort) ? r.sort : 'added' }; } catch (e) { return { key: '', items: [], tab: 'now', kind: 'all', cols: 4, sort: 'added' }; } })();
+    const mv = (() => { try { const r = JSON.parse(localStorage.getItem(MV_KEY) || '{}') || {}; return { key: r.key || '', items: Array.isArray(r.items) ? r.items : [], tab: r.tab || 'now', kind: r.kind || 'all', cols: [1, 2, 3].includes(r.cols) ? r.cols : 3, sort: ['added', 'year', 'yearAsc'].includes(r.sort) ? r.sort : 'added' }; } catch (e) { return { key: '', items: [], tab: 'now', kind: 'all', cols: 4, sort: 'added' }; } })();
     /* 8.3: вторая загрузка из IMDb (20.12.2026 17:56) встала выше недавно просмотренных. Опускаем эти фильмы в конец «Посмотрел», порядок между ними тот же */
     {
       const late = mv.items.filter(x => x.w && x.w === x.at && x.w >= 1797775000000 && x.w <= 1797775035000).sort((a, b) => b.w - a.w);
@@ -8283,7 +8272,7 @@ var qrcode = function() {
     function renderMvSearch() {
       const q = $('mvQ').value.trim(), box = $('mvSearchBox');
       $('mvQx').classList.toggle('hidden', !q);
-      box.classList.toggle('hidden', !q); $('mvLists').classList.toggle('hidden', !!q); $('mvSeg').classList.toggle('hidden', !!q); if (q) $('mvFindBox').parentNode.classList.add('q');
+      box.classList.toggle('hidden', !q); $('mvLists').classList.toggle('hidden', !!q); $('mvSeg').classList.toggle('hidden', !!q); $('mvTools').classList.toggle('hidden', !!q); if (q) $('mvFindBox').parentNode.classList.add('q');
       if (!q) return;
       // свои: по всей коллекции, в любой вкладке и любого типа
       const k = imdbKey(q), lq = q.toLowerCase();
@@ -8306,20 +8295,20 @@ var qrcode = function() {
     const VSV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
     const ICON_LIST = VSV + '<path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     const ICON_GRID = VSV + '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></svg>';
-    const colsIcon = n => { if (n === 1) return ICON_LIST; const g = 1.6, w = (16 - g * (n - 1)) / n; let r = ''; for (let y = 0; y < 2; y++) for (let x = 0; x < n; x++) r += `<rect x="${(4 + x * (w + g)).toFixed(2)}" y="${4 + y * 9}" width="${w.toFixed(2)}" height="7" rx="${Math.min(1.6, w / 3).toFixed(2)}"/>`; return VSV + r + '</svg>'; };
+    const colsIcon = n => { if (n === 1) return VSV + '<rect x="4" y="4.500" width="16" height="6.500" rx="1.600"/><rect x="4" y="13.500" width="16" height="6.500" rx="1.600"/></svg>'; const g = 1.6, w = (16 - g * (n - 1)) / n; let r = ''; for (let y = 0; y < 2; y++) for (let x = 0; x < n; x++) r += `<rect x="${(4 + x * (w + g)).toFixed(2)}" y="${4 + y * 9}" width="${w.toFixed(2)}" height="7" rx="${Math.min(1.6, w / 3).toFixed(2)}"/>`; return VSV + r + '</svg>'; };
     function applyViews() {
       document.querySelectorAll('[data-action="view-toggle"]').forEach(b => {
         const list = views[b.dataset.v] === 'list', grid = $(b.dataset.v);
         if (grid) grid.classList.toggle('list', list);
         b.innerHTML = list ? ICON_GRID : ICON_LIST;
       });
-      const mb = $('mvColsBtn'); if (mb) mb.innerHTML = colsIcon(mv.cols % 4 + 1);
+      const mb = $('mvColsBtn'); if (mb) mb.innerHTML = colsIcon(mv.cols % 3 + 1);
       const sb = $('mvSortBtn'); if (sb) { sb.innerHTML = mv.sort === 'added' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>' : `<b>${mv.sort === 'year' ? '↓' : '↑'}</b>`; sb.classList.toggle('on', mv.sort !== 'added'); sb.setAttribute('aria-label', t(mv.sort === 'year' ? 'mv_sort_year' : mv.sort === 'yearAsc' ? 'mv_sort_year_asc' : 'mv_sort_added')); }
     }
     Object.assign(actions, {
       'view-toggle': el => { const k = el.dataset.v; views[k] = views[k] === 'list' ? 'grid' : 'list'; try { localStorage.setItem(VIEW_KEY, JSON.stringify(views)); } catch (_) {} haptic('light'); applyViews(); },
       'mv-sort': () => { mv.sort = mv.sort === 'added' ? 'year' : mv.sort === 'year' ? 'yearAsc' : 'added'; mvSave(true); haptic('select'); applyViews(); renderMovies(); toast(t(mv.sort === 'year' ? 'mv_sort_year' : mv.sort === 'yearAsc' ? 'mv_sort_year_asc' : 'mv_sort_added')); },
-      'mv-cols': () => { mv.cols = mv.cols % 4 + 1; mvSave(true); haptic('light'); applyViews(); renderMovies(); },
+      'mv-cols': () => { mv.cols = mv.cols % 3 + 1; mvSave(true); haptic('light'); applyViews(); renderMovies(); },
     });
     applyViews();
     /* Компактная шапка при прокрутке */
@@ -9303,7 +9292,8 @@ var qrcode = function() {
       const row = document.querySelector('#meSheet [data-action="open-history"]'); if (!row) return;
       const card = document.createElement('div'); card.className = 'card'; card.style.cssText = 'padding-top:4px; padding-bottom:4px;';
       card.innerHTML = `<button class="list-row" data-action="bk-save"><svg class="ka li" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-save"/></svg><span class="grow" style="text-align:left;"><span data-i18n="bk_save"></span><span class="faint" id="bkLast" style="display:block; margin-top:2px; font-size:13px;"></span></span><span class="chev">›</span></button>
-        <button class="list-row" data-action="bk-restore"><svg class="ka li" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-restore"/></svg><span class="grow" data-i18n="bk_restore"></span><span class="chev">›</span></button>`;
+        <button class="list-row" data-action="bk-restore"><svg class="ka li" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-restore"/></svg><span class="grow" data-i18n="bk_restore"></span><span class="chev">›</span></button>
+        <button class="list-row" data-action="mv-settings"><svg class="ka li" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-mvSheet"/></svg><span class="grow" style="text-align:left;" data-i18n="mv_bm_title"></span><span class="chev">›</span></button>`;
       $('meFid').closest('.list-row').after(...card.children);
       applyLang();
     })();
@@ -9811,11 +9801,11 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '11.2', APP_DATE = '29.12.2026';
+    const APP_VER = '11.3', APP_DATE = '29.12.2026';
     // «Что нового»: меняется вместе с APP_VER, коротко, до 3 строк: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
-      ['star', 'Окна без лишних надписей, только логотип', 'ფანჯრები ზედმეტი წარწერების გარეშე, მხოლოდ ლოგო', 'Windows show just the logo, no extra titles', 'Fenster nur mit Logo, ohne unnötige Titel'],
-      ['bag', 'Разделы теперь по центру шапки', 'განყოფილებები ახლა ზედა ნაწილის ცენტრშია', 'Sections now sit in the middle of the header', 'Bereiche jetzt in der Mitte der Kopfzeile']
+      ['grip', 'Карточки везде по 1, 2 или 3 в ряд', 'ბარათები ყველგან 1, 2 ან 3 რიგში', 'Cards in 1, 2 or 3 per row everywhere', 'Karten überall 1, 2 oder 3 pro Reihe'],
+      ['star', 'Поиск «Контента» теперь вверху справа', '„კონტენტის“ ძიება ახლა ზემოთ მარჯვნივაა', 'Content search is now at the top right', 'Suche in „Inhalte“ jetzt oben rechts']
     ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
@@ -10997,8 +10987,8 @@ var qrcode = function() {
       let items = []; try { const r = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(r)) items = r.filter(x => x && x.id); } catch (e) {}
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); return true; } catch (e) { toast(t('ws_full')); return false; } };
       const find = id => items.find(x => x.id === id);
-      const COLS = 'kvela_wish_cols'; let cols = 2; try { const n = Number(localStorage.getItem(COLS)); if (n === 3 || n === 4) cols = n; } catch (e) {}
-      const nextCols = () => cols === 4 ? 2 : cols + 1; // 2 → 3 → 4 → 2
+      const COLS = 'kvela_wish_cols'; let cols = 2; try { const n = Number(localStorage.getItem(COLS)); if (n) cols = Math.min(3, Math.max(1, n | 0)); } catch (e) {}
+      const nextCols = () => cols % 3 + 1; // 1 → 2 → 3, как в «Контенте», «Блюдах» и «Технике»
       // категории: стандартные узнаются по словам в названии, ссылке и разделе магазина; слово с точкой ищется целиком, остальные по началу
       const CATS = [
         ['perf', '<svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-perf"/></svg>', ['Духи', 'სუნამოები', 'Perfume', 'Parfum'], 'парфюм туалетная.вода духи. одеколон perfum parfum fragranc cologne edp. edt. eau.de extrait სუნამო პარფიუმ duft'],
