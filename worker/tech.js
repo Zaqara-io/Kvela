@@ -388,8 +388,8 @@ export class Tech {
       br = (slice(s, 'availabilityInStores') || []).filter(x => x.inStock).map(x => [cityRu(x.city), dec(x.branchName), dec(x.address).replace(/^ქ\.\s*[ა-ჰ]+,\s*/, ''), x.phoneNumber || '']);
       if (!br.length && p.storageQuantity > 0) br = null;
     } else {
-      const g = id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'), hx = id.slice(0, 12) + id.slice(27, 31), h = await (await this.get('https://dns-shop.ge/ru/product/' + hx + '/')).text();
-      const q = h.indexOf('"@type":"Product"'), s = q < 0 ? '' : h.slice(q), of = slice(s, 'offers'), name = (s.match(/"name":("(?:[^"\\]|\\.)*")/) || [])[1]; if (!of || !of.price || !name) throw Object.assign(new Error('gone'), { gone: 1 });
+      const g = id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'), hx = id.slice(0, 12) + id.slice(27, 31), h = await (await this.get((this.by && this.by.get(k) || {}).u || 'https://dns-shop.ge/ru/product/' + hx + '/')).text();
+      const q = h.indexOf('"@type":"Product"'), s = q < 0 ? '' : h.slice(q), of = slice(s, 'offers'), name = (s.match(/"name":("(?:[^"\\]|\\.)*")/) || [])[1]; if (!of || !of.price || !name) throw q < 0 ? new Error('parse ' + h.length) : Object.assign(new Error('gone'), { gone: 1 });
       const o = num((h.match(/purchase__previous-price">([^<]*)/) || [])[1]), im = slice(s, 'image') || [];
       r = { n: dec(JSON.parse(name)), p: +of.price, o: old(+of.price, o), i: ((h.match(/https:\/\/c\.dns-shop\.ru\/thumb\/[^"' ]*?\/fit\/500\/500\/[^"' ]+/) || [])[0]) || im[0] || '', u: 'https://dns-shop.ge' + (of.url || '/ru/product/' + hx + '/') };
       try { const j = await (await this.get('https://dns-shop.ge/avails-modal/?product=' + g + '&city=' + DNS_CITY, { 'X-Requested-With': 'XMLHttpRequest' })).json(); br = (j.branches || []).filter(x => x.nowAvailCount > 0).map(x => ['Тбилиси', dec(x.branchName), dec(x.branchAddress), '', x.nowAvailCount]); } catch (e) { br = /InStock/.test(of.availability || '') ? null : []; }
@@ -418,11 +418,11 @@ export class Tech {
   async full(bc, fresh) { // тот же вид ответа, что у продуктов: на нём работает слежение за ценой
     const k = bc.slice(3).replace('_', ''); if (!/^(z\d{1,8}|a\d{1,8}|d[0-9a-f]{32})$/.test(k)) return { ok: false, err: 'bad' };
     await this.load(); this.build(); const shop = SHOP[k[0]], x = this.by.get(k); let d, stale = 0;
-    try { d = await this.item(k, fresh); } catch (e) { d = this.one.get(k); if (x && x.p && (!d || x.t > d.t)) d = { t: x.t, r: x, b: x.b, ct: null, br: [] }; stale = d && Date.now() - d.t < 26 * 36e5 ? 0 : 1; if (!d) return { ok: false, err: 'net' }; }
+    try { d = await this.item(k, fresh); } catch (e) { d = this.one.get(k); if (x && x.p && (!d || x.t > d.t)) d = { t: x.t, r: x, b: x.b, ct: null, br: [] }; stale = d && Date.now() - d.t < 26 * 36e5 ? 0 : 1; if (!d) return { ok: false, err: 'net', why: String(e && e.message) }; if (d.gone) return { ok: false, err: 'notfound', bc }; }
     if (d.gone) return { ok: false, err: 'notfound', bc };
     const r = d.r; return { ok: true, tech: 1, bc, name: r.n, unit: '', img: r.i, url: r.u, date: new Date(d.t).toISOString(), stale, shop, price: r.p, old: r.o, b: d.b, br: d.br, offers: [{ store: shop, price: r.p, old: r.o || null, url: r.u }] };
   }
-  async stat() { await this.load(); await this.wake(); this.build(); const s = {}; for (const x of this.idx.rows) { const o = s[x.k[0]] = s[x.k[0]] || { all: 0, price: 0, sale: 0 }; o.all++; if (x.p) o.price++; if (x.o) o.sale++; } const J = this.jobs(), e = Object.entries(this.j).filter(([, v]) => v.e); return { ok: true, shops: s, jobs: J.length, done: J.filter(([n]) => this.j[n] && !this.j[n].e).length, errors: e.length, last: e.slice(-6), stop: this.m.stop, alarm: await this.st.getAlarm(), now: Date.now() }; }
+  async stat() { await this.load(); await this.wake(); this.build(); const s = {}; for (const x of this.idx.rows) { const o = s[x.k[0]] = s[x.k[0]] || { all: 0, price: 0, sale: 0 }; o.all++; if (x.p) o.price++; if (x.o) o.sale++; } const J = this.jobs(), e = Object.entries(this.j).filter(([, v]) => v.e); return { ok: true, v: 'a3', shops: s, jobs: J.length, done: J.filter(([n]) => this.j[n] && !this.j[n].e).length, errors: e.length, last: e.slice(-6), stop: this.m.stop, alarm: await this.st.getAlarm(), now: Date.now() }; }
   async handle(req) {
     const u = new URL(req.url), q = u.searchParams, m = q.get('tk'); let o;
     if (m === 'list') o = await this.list(q); else if (m === 'px') o = await this.px(q.get('ids') || ''); else if (m === 'st') o = await this.stat(); else if (m === 'item') o = await this.full(q.get('id') || '', q.get('fr') ? 6e5 : 0); else o = { ok: false, err: 'bad' };
