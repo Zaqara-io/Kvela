@@ -36,7 +36,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v19 rooms photos edit opts games barcode push pay wish ufc croco raf live series', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v20 rooms photos edit opts games barcode push pay wish ufc croco raf live series', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -1036,10 +1036,10 @@ class Pay {
 const serStub = env => env.ROOMS.get(env.ROOMS.idFromName('__ser__'));
 const SER_LATE = 12 * 3600e3, SER_MAX = 20;
 const SER_TXT = {
-  ru: (s, e) => 'Вышла серия ' + e + ', сезон ' + s,
-  ka: (s, e) => 'გამოვიდა სერია ' + e + ', სეზონი ' + s,
-  en: (s, e) => 'Season ' + s + ', episode ' + e + ' is out',
-  de: (s, e) => 'Staffel ' + s + ', Folge ' + e + ' ist da'
+  ru: (s, e) => 'Вышла новая серия\nСезон ' + s + ', серия ' + e,
+  ka: (s, e) => 'გამოვიდა ახალი სერია\nსეზონი ' + s + ', სერია ' + e,
+  en: (s, e) => 'A new episode is out\nSeason ' + s + ', episode ' + e,
+  de: (s, e) => 'Neue Folge ist da\nStaffel ' + s + ', Folge ' + e
 };
 function serClean(list, now) {
   const seen = new Set(), int = v => Number.isInteger(v) && v > 0 && v < 1e4;
