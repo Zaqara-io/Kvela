@@ -129,18 +129,20 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); transition: background 0.4s ease; }
     /* свечение каждого раздела нарисовано заранее, при переходе меняется только прозрачность слоя */
     .tint { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; will-change: opacity;
-      background: radial-gradient(circle 47.5vmax at 10.5vmax .5vmax, color-mix(in srgb, var(--c1) var(--a), transparent), color-mix(in srgb, var(--c1) calc(var(--a) * .6), transparent) 55%, transparent),
-        radial-gradient(circle 47.5vmax at calc(100% - .5vmax) 15.5vmax, color-mix(in srgb, var(--c2) var(--a), transparent), color-mix(in srgb, var(--c2) calc(var(--a) * .6), transparent) 55%, transparent),
+      background: radial-gradient(circle 47.5vmax at 7vmax 17vmax, color-mix(in srgb, var(--c1) var(--a), transparent), color-mix(in srgb, var(--c1) calc(var(--a) * .6), transparent) 55%, transparent),
+        radial-gradient(circle 47.5vmax at calc(100% - .5vmax) 27vmax, color-mix(in srgb, var(--c2) var(--a), transparent), color-mix(in srgb, var(--c2) calc(var(--a) * .6), transparent) 55%, transparent),
         radial-gradient(circle 47.5vmax at 25.5vmax calc(100% + 9.5vmax), color-mix(in srgb, #0891b2 18%, transparent), color-mix(in srgb, #0891b2 11%, transparent) 55%, transparent); }
-    .t-order { --c1: #10b981; --c2: #22c55e; --a: 16%; }
-    .t-apps { --c1: #2563eb; --c2: #9333ea; --a: 32%; }
-    .t-games { --c1: #e11d48; --c2: #f43f5e; --a: 16%; }
-    html[data-theme="light"] .tint { background: radial-gradient(circle 47.5vmax at 10.5vmax .5vmax, color-mix(in srgb, var(--c1) var(--a), transparent), color-mix(in srgb, var(--c1) calc(var(--a) * .6), transparent) 55%, transparent),
-        radial-gradient(circle 47.5vmax at calc(100% - .5vmax) 15.5vmax, color-mix(in srgb, var(--c2) var(--a), transparent), color-mix(in srgb, var(--c2) calc(var(--a) * .6), transparent) 55%, transparent),
+    .t-order { --c1: #10b981; --c2: #22c55e; --a: 24%; }
+    .t-apps { --c1: #2563eb; --c2: #9333ea; --a: 42%; }
+    .t-games { --c1: #e11d48; --c2: #f43f5e; --a: 24%; }
+    html[data-theme="light"] .tint { background: radial-gradient(circle 47.5vmax at 7vmax 17vmax, color-mix(in srgb, var(--c1) var(--a), transparent), color-mix(in srgb, var(--c1) calc(var(--a) * .6), transparent) 55%, transparent),
+        radial-gradient(circle 47.5vmax at calc(100% - .5vmax) 27vmax, color-mix(in srgb, var(--c2) var(--a), transparent), color-mix(in srgb, var(--c2) calc(var(--a) * .6), transparent) 55%, transparent),
         radial-gradient(circle 47.5vmax at 25.5vmax calc(100% + 9.5vmax), color-mix(in srgb, #22d3ee 38%, transparent), color-mix(in srgb, #22d3ee 23%, transparent) 55%, transparent); }
     html[data-theme="light"] .t-order { --c1: #34d399; --c2: #86efac; --a: 20%; }
     html[data-theme="light"] .t-apps { --c1: #60a5fa; --c2: #c084fc; --a: 38%; }
     html[data-theme="light"] .t-games { --c1: #fb7185; --c2: #fda4af; --a: 20%; }
+    /* полосу с часами красит iPhone, цвет один: --bg. Поэтому и страница начинается с него и только ниже набирает свой цвет, шва не видно */
+    .bg::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 40vh; background: linear-gradient(180deg, var(--bg) 0, color-mix(in srgb, var(--bg) 95%, transparent) 7%, color-mix(in srgb, var(--bg) 78%, transparent) 20%, color-mix(in srgb, var(--bg) 50%, transparent) 40%, color-mix(in srgb, var(--bg) 22%, transparent) 63%, color-mix(in srgb, var(--bg) 6%, transparent) 84%, transparent); }
     html[data-tab="order"] .t-order, html[data-tab="apps"] .t-apps, html[data-tab="games"] .t-games { opacity: 1; }
 
     .app { max-width: 560px; margin: 0 auto; }
@@ -739,7 +741,7 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     .mv-res.mv-mine { width: 100%; text-align: left; background: transparent; color: inherit; padding-left: 0; padding-right: 0; }
     .mv-res.mv-mine .chev { color: var(--faint); font-size: 20px; padding: 0 4px; }
     /* удалить аккаунт */
-    .del-acc { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+    .del-acc { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.2) 40px, rgba(0,0,0,.5) 130px); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
     .del-acc.show { opacity: 1; pointer-events: auto; }
     .da-card { width: min(340px, 100%); background: var(--card-solid, rgb(28, 31, 42)); border-radius: 26px; padding: 22px 18px 14px; text-align: center; transform: scale(.92); transition: transform .3s cubic-bezier(.2,.9,.3,1.2); box-shadow: 0 20px 60px rgba(0,0,0,.45); }
     html[data-theme="light"] .da-card { background: #fff; }
@@ -3560,7 +3562,7 @@ var qrcode = function() {
 </style>
 <style>
     /* всплывающая карточка */
-    .pop-ov { position: fixed; inset: 0; z-index: 210; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    .pop-ov { position: fixed; inset: 0; z-index: 210; display: grid; place-items: center; padding: 24px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.18) 40px, rgba(0,0,0,.45) 130px); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
     .pop-ov.show { opacity: 1; pointer-events: auto; }
     .pop-card { width: min(340px, 100%); max-height: 80dvh; overflow: auto; background: var(--card-solid, rgb(28,31,42)); border-radius: 28px; padding: 20px 18px 10px; text-align: center; transform: scale(.94); transition: transform .28s cubic-bezier(.2,.9,.3,1.2); box-shadow: 0 18px 50px rgba(0,0,0,.4); }
     html[data-theme="light"] .pop-card { background: #fff; }
@@ -3753,8 +3755,8 @@ var qrcode = function() {
 
     /* фон под окном: страница мягко отъезжает, поверх ложится лёгкая дымка в цвет сайта */
     .sheet, .sheet.open { background: none !important; }
-    .scrim { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(5, 7, 13, .34), rgba(5, 7, 13, .74)); transition: opacity .46s cubic-bezier(.32, .72, 0, 1); }
-    html[data-theme="light"] .scrim { background: linear-gradient(180deg, rgba(203, 211, 226, .42), rgba(126, 138, 160, .56)); }
+    .scrim { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(5, 7, 13, 0), rgba(5, 7, 13, .36) 90px, rgba(5, 7, 13, .74)); transition: opacity .46s cubic-bezier(.32, .72, 0, 1); }
+    html[data-theme="light"] .scrim { background: linear-gradient(180deg, rgba(203, 211, 226, 0), rgba(200, 208, 224, .43) 90px, rgba(126, 138, 160, .56)); }
     .sheet.open .scrim { opacity: 1; }
     .sheet.open.opening .scrim { opacity: 0; }
     .sheet.dragging .scrim { transition: none; }
@@ -4233,7 +4235,7 @@ var qrcode = function() {
     /* 10.1: окно всегда разложено и ждёт невидимым; затемнение меняется только прозрачностью, экран не перерисовывается */
     /* 10.2: пока поиск закрыт, ни одна его часть не ловит палец, и во время касания ничего не появляется: иначе iPhone отменяет нажатие */
     #gsTop { position: fixed; inset: 0; z-index: 59; } #gsTop:not(.show), #gsTop:not(.show) * { pointer-events: none !important; }
-    .gs-scrim { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: rgba(5, 7, 13, .42); transition: opacity .32s ease; will-change: opacity; } #gsTop.show .gs-scrim { opacity: 1; } html[data-theme="light"] .gs-scrim { background: rgba(126, 138, 160, .34); }
+    .gs-scrim { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(5, 7, 13, 0), rgba(5, 7, 13, .2) 40px, rgba(5, 7, 13, .42) 110px); transition: opacity .32s ease; will-change: opacity; } #gsTop.show .gs-scrim { opacity: 1; } html[data-theme="light"] .gs-scrim { background: linear-gradient(180deg, rgba(126, 138, 160, 0), rgba(126, 138, 160, .15) 40px, rgba(126, 138, 160, .34) 110px); }
     .gs-wrap { position: absolute; left: 8px; right: 8px; bottom: 100px; max-width: 560px; margin: 0 auto; pointer-events: none; transition: transform .3s cubic-bezier(.32, .72, 0, 1); }
     /* окно собирается в свой значок и раскрывается из него: форма сжимается до размера значка, гаснет только у самой цели */
     .gs-panel, #meSheet .sheet-panel { transform-origin: var(--ox, 50%) var(--oy, 110%); transform: scale(var(--sx, .1), var(--sy, .07)); opacity: 0; transition: transform .34s cubic-bezier(.5, 0, .2, 1), opacity .1s linear .23s; }
@@ -4334,7 +4336,7 @@ var qrcode = function() {
   }
     #meSheet.open .sheet-panel { transform: none; opacity: 1; transition: transform .44s cubic-bezier(.25, 1.12, .35, 1), opacity .06s linear; }
     #meSheet.open.opening.opening .sheet-panel { transform: scale(var(--sx, .1), var(--sy, .07)) !important; opacity: 0; }
-    #meSheet .scrim { background: rgba(5, 7, 13, .42); transition-duration: .3s; } html[data-theme="light"] #meSheet .scrim { background: rgba(126, 138, 160, .34); }
+    #meSheet .scrim { background: linear-gradient(180deg, rgba(5, 7, 13, 0), rgba(5, 7, 13, .2) 40px, rgba(5, 7, 13, .42) 110px); transition-duration: .3s; } html[data-theme="light"] #meSheet .scrim { background: linear-gradient(180deg, rgba(126, 138, 160, 0), rgba(126, 138, 160, .15) 40px, rgba(126, 138, 160, .34) 110px); }
     /* палец ведёт каплю: прозрачное стекло со светлой кромкой, под ним всё чуть крупнее */
     .sl-seg, .sp-seg { touch-action: pan-y; } #tabbar, .seg, .sl-seg, .sp-seg { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     .seg > .seg-thumb, .sl-seg > i, .sp-seg > i { transition: transform .42s cubic-bezier(.32,.72,0,1), translate .42s cubic-bezier(.32,.72,0,1), scale .42s cubic-bezier(.3,1.3,.5,1), width .4s var(--spring) !important; }
@@ -4356,7 +4358,8 @@ var qrcode = function() {
     #meNtfBtn { position: relative; margin-left: auto; }
     #meNtfN { position: absolute; top: -3px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ff3b30; color: #fff; font-size: 11.5px; line-height: 18px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; } #meNtfN:empty { display: none; }
     /* «Сейчас»: удержал свой значок внизу */
-    #nowBox { position: fixed; inset: 0; z-index: 60; visibility: hidden; pointer-events: none; background: rgba(4,7,16,.5); opacity: 0; transition: opacity .26s ease, visibility 0s .3s; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } #nowBox.show { visibility: visible; pointer-events: auto; opacity: 1; transition: opacity .2s ease; }
+    #nowBox { position: fixed; inset: 0; z-index: 60; visibility: hidden; pointer-events: none; background: linear-gradient(180deg, rgba(4,7,16,0), rgba(4,7,16,.2) 40px, rgba(4,7,16,.5) 130px); opacity: 0; transition: opacity .26s ease, visibility 0s .3s; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } #nowBox.show { visibility: visible; pointer-events: auto; opacity: 1; transition: opacity .2s ease; }
+    html[data-theme="light"] #nowBox { background: linear-gradient(180deg, rgba(126, 138, 160, 0), rgba(126, 138, 160, .22) 40px, rgba(126, 138, 160, .5) 130px); }
     body.now-z #tabbar { z-index: 61; }
     .nb-c { position: absolute; right: 14px; left: 14px; max-width: 360px; margin-left: auto; bottom: var(--b, 100px); padding: 8px; border-radius: 28px; background: linear-gradient(160deg, var(--gl1), rgba(255,255,255,0) 45%, var(--gl2)), var(--panel); box-shadow: var(--up), 0 24px 60px -18px rgba(0,0,0,.6); transform: scale(.12); opacity: 0; transition: transform .3s cubic-bezier(.32,.72,0,1), opacity .18s ease; } #nowBox.show .nb-c { transform: none; opacity: 1; transition: transform .44s cubic-bezier(.3,1.25,.45,1), opacity .16s ease; }
     .nb-h { padding: 10px 12px 8px; font-size: 20px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -9867,11 +9870,10 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '12.0', APP_DATE = '29.12.2026';
+    const APP_VER = '12.1', APP_DATE = '29.12.2026';
     // «Что нового»: меняется вместе с APP_VER, коротко, до 3 строк: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
-      ['bell', 'Уведомления разложены по категориям', 'შეტყობინებები კატეგორიებად', 'Notifications sorted by category', 'Mitteilungen nach Kategorien'],
-      ['grip', 'Слово под стёклышком крупнее и голубое', 'სიტყვა შუშის ქვეშ უფრო დიდი და ლურჯია', 'The word under the glass is bigger and blue', 'Das Wort unter dem Glas ist größer und blau']
+      ['star', 'Полоса с часами слилась с фоном', 'საათის ზოლი ფონს შეერწყა', 'The clock bar now blends into the background', 'Die Uhrleiste verschmilzt mit dem Hintergrund']
     ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
