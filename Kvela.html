@@ -3656,11 +3656,8 @@ var qrcode = function() {
 <style>
     /* ===== 3.0: скорость ===== */
     /* окно сначала готовится за краем экрана, потом едет одним плавным движением */
-    /* 9.5: окно разложено заранее; .paint: один раз нарисовать почти прозрачным, чтобы шрифты и значки были готовы */
+    /* 9.5: окно разложено заранее */
     .sheet.warm:not(.open, .out) { display: block !important; }
-    .sheet.paint:not(.open, .out) { display: block !important; visibility: visible !important; opacity: .004; z-index: 0; pointer-events: none !important; transition: none !important; }
-    .sheet.paint:not(.open, .out) .sheet-panel { transform: none !important; transition: none !important; pointer-events: none !important; }
-    body.calm #tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
     /* 9.6: значки внизу собираются из частей. Только сдвиг и прозрачность, каждая часть отдельным слоем: телефон не перерисовывает экран */
     .ti { position: relative; display: block; width: 25px; height: 25px; } .ti-l { width: 28px; height: 28px; }
     #tabbar .ti svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -3803,9 +3800,9 @@ var qrcode = function() {
     .sheet.dragging .scrim { transition: none; }
     .sheet:not(.open, .out, #salesSheet) { display: none; }
     .app > :is(.view, #hubBar) { transition: transform .5s cubic-bezier(.32, .72, 0, 1); }
-    body.locked .app > :is(.view, #hubBar) { transform: scale(var(--rk, .95)); }
-    body.locked .app > header:not(.hd-away) { transform: scale(.95); }
-    body.locked .app > :is(.view:not(.hidden), #hubBar:not(.hidden), header) { will-change: transform; }
+    body.locked:not(.me-in) .app > :is(.view, #hubBar) { transform: scale(var(--rk, .95)); }
+    body.locked:not(.me-in) .app > header:not(.hd-away) { transform: scale(.95); }
+    body.locked:not(.me-in) .app > :is(.view:not(.hidden), #hubBar:not(.hidden), header) { will-change: transform; }
     body.back-drag .app > :is(.view, #hubBar) { transition: none; }
     /* Бильярд и Джокер растут без пересчёта высоты: окно уже полного размера, едет по видеокарте, низ подрезан неподвижной рамкой */
     .gwrap { position: absolute; inset: 0; pointer-events: none; }
@@ -4379,7 +4376,14 @@ var qrcode = function() {
     #tabbar .tab-thumb, :is(#modeSeg, #hubSeg) .seg-thumb { transition: transform .46s cubic-bezier(.32,.72,0,1), width .4s ease, opacity .2s ease !important; }
     @keyframes jelly { 0% { scale: 1 1; } 40% { scale: 1.045 .95; } 100% { scale: 1 1; } }
     /* профиль: окно сразу нужной высоты, без подпрыгивания во время открытия */
-    #meSheet .sheet-panel { height: calc(100dvh - var(--safe-t) - 28px - max(8px, calc(var(--safe-b, env(safe-area-inset-bottom)) - 20px))); }
+    /* 9.7: профиль раскрывается из своего значка и парит над нижней панелью */
+    #meSheet .sheet-panel { left: 0; right: 0; bottom: var(--mb, 100px); width: min(344px, calc(100% - 40px)); max-width: none; height: auto; max-height: min(540px, calc(100dvh - var(--safe-t) - 120px - var(--mb, 100px))) !important; border-radius: 32px !important;
+      transform-origin: var(--ox, 80%) var(--oy, 110%); transform: scale(.09); opacity: 0; transition: transform .34s cubic-bezier(.4, 0, .3, 1), opacity .16s linear .16s; }
+    #meSheet.open .sheet-panel { transform: none; opacity: 1; transition: transform .46s cubic-bezier(.25, 1.18, .35, 1), opacity .08s linear; }
+    #meSheet.open.opening.opening .sheet-panel { transform: scale(.09) !important; opacity: 0; }
+    #meSheet .scrim { background: rgba(5, 7, 13, .42); transition-duration: .3s; } html[data-theme="light"] #meSheet .scrim { background: rgba(126, 138, 160, .34); }
+    body.me-z #tabbar { z-index: 61; }
+    body.me-bar.me-bar.locked #tabbar { transform: translateX(-50%) !important; opacity: 1; visibility: visible; pointer-events: auto; }
 
   </style>
 </head>
@@ -6184,9 +6188,10 @@ var qrcode = function() {
     /* ---------- Шторки ---------- */
     
     const backHandler = () => closeTopSheet();
-    let calmT = 0;
+    let meT = 0;
     function updateBack() {
-      clearTimeout(calmT); if (sheetStack.length) document.body.classList.add('calm'); else calmT = setTimeout(() => document.body.classList.remove('calm'), 650);
+      const c = document.body.classList, me = sheetStack.includes('meSheet'); c.toggle('me-in', me); c.toggle('me-bar', me && sheetStack[sheetStack.length - 1] === 'meSheet');
+      clearTimeout(meT); if (me) c.add('me-z'); else meT = setTimeout(() => c.remove('me-z'), 420);
       document.body.classList.toggle('locked', sheetStack.length > 0);
       if (!tg || !tg.BackButton || !tgVer('6.1')) return;
       try { sheetStack.length ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {}
@@ -6267,7 +6272,7 @@ var qrcode = function() {
         if (g) undo();
         clearTimeout(s._grT);
         const canGrow = GROW.has(s.id) && !(s.id === 'jokerSheet' && s.classList.contains('jk-on')), base = s._gm ? growNow(s) : 0;
-        g = { y: e.clientY, pid: e.pointerId, h: panel.offsetHeight, canGrow, base, full: s._gm ? base < s._gm.D / 2 : s.classList.contains('full'), dy: 0, ty: 0, pts: [[e.timeStamp, 0]], hint: !!e.target.closest('.grab-hint'), back: sheetStack.length === 1 ? backEls() : null };
+        g = { y: e.clientY, pid: e.pointerId, h: panel.offsetHeight, canGrow, base, full: s._gm ? base < s._gm.D / 2 : s.classList.contains('full'), dy: 0, ty: 0, pts: [[e.timeStamp, 0]], hint: !!e.target.closest('.grab-hint'), back: sheetStack.length === 1 && s.id !== 'meSheet' ? backEls() : null };
         s.classList.add('dragging'); panel.style.transition = 'none';
         if (s._gm) { s._gw.style.transition = ''; growY(s, base); }
         try { head.setPointerCapture(e.pointerId); } catch (er) {}
@@ -9476,7 +9481,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '9.6', APP_DATE = '29.12.2026';
+    const APP_VER = '9.7', APP_DATE = '29.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -9935,7 +9940,11 @@ var qrcode = function() {
     actions['me-fresh'] = () => meFresh();
     const meFresh = () => { if ($('meName').value !== meName) $('meName').value = meName; _rmBase(true); meFidRender(); bkRender(); };
     actions['open-me'] = () => {
+      if ($('meSheet').classList.contains('open')) { (window.userClose || closeSheet)('meSheet'); return; } // второе нажатие на значок закрывает
       meFresh(); openSheet('meSheet');
+      { const tb = $('tabbar'), b = $('meBtn'), p = $('meSheet').querySelector('.sheet-panel'), y = tb.offsetTop, st = $('meSheet').style; // откуда раскрывается: центр значка
+        st.setProperty('--mb', innerHeight - y + 12 + 'px');
+        st.setProperty('--ox', tb.offsetLeft - tb.offsetWidth / 2 + b.offsetLeft + b.offsetWidth / 2 - p.offsetLeft + 'px'); st.setProperty('--oy', y + b.offsetTop + b.offsetHeight / 2 - p.offsetTop + 'px'); }
     };
     // новый профиль с приветственного экрана: сразу открываем его настройки
     { const _wa = actions['wl-add-go']; actions['wl-add-go'] = el => { try { sessionStorage.setItem('ak_open_me', '1'); } catch (e) {} _wa(el); }; }
@@ -10072,6 +10081,7 @@ var qrcode = function() {
         }, true);
       };
       tapSwitch($('tabbar'), b => showTab(b.dataset.tab));
+      { const _st = showTab; showTab = function () { if ($('meSheet').classList.contains('open') && sheetStack[sheetStack.length - 1] === 'meSheet') (window.userClose || closeSheet)('meSheet'); return _st.apply(this, arguments); }; }
       tapSwitch($('modeSeg'), b => actions['order-mode'](b));
       tapSwitch($('hubSeg'), b => showTab(b.dataset.v));
       actions['hub-mode'] = el => showTab(el.dataset.v);
@@ -13600,16 +13610,12 @@ var qrcode = function() {
       ['pointerdown', 'pointermove', 'scroll'].forEach(n => addEventListener(n, () => { touch = Date.now(); }, { passive: true, capture: true }));
       const free = () => !document.hidden && !sheetStack.length && !uiMoving && Date.now() - touch > 900 && !$('kvSplash') && !document.querySelector('.sheet.out');
       const when = (f, ms) => setTimeout(function w() { if (free()) requestAnimationFrame(() => setTimeout(f, 0)); else setTimeout(w, 200); }, ms);
-      const paint = id => { const c = $(id).classList; if (c.contains('open')) return; c.add('paint'); setTimeout(() => c.remove('paint'), 160); };
-      const meWarm = () => { actions['me-fresh'](); $('meSheet').classList.add('warm'); paint('meSheet'); };
+      const meWarm = () => { actions['me-fresh'](); $('meSheet').classList.add('warm'); };
       const salesWarm = () => {
         const s = $('salesSheet'); if (s.classList.contains('open')) return;
         if (!document.querySelector('#salesWrap iframe')) salesOpen();
-        setTimeout(() => { if (!s.classList.contains('open')) paint('salesSheet'); }, 700);
       };
-      // по очереди: профиль, «Акции», потом остальные окна
-      const line = [meWarm, salesWarm, ...['mvSheet', 'historySheet', 'wishSheet', 'rcpSheet', 'ftSheet', 'friendsSheet', 'billiardSheet', 'jokerSheet', 'crocSheet', 'impSheet', 'duelSheet', 'speedSheet', 'dlSheet'].map(id => () => paint(id))];
-      (function next() { const f = line.shift(); if (f) when(() => { f(); setTimeout(next, f === salesWarm ? 1500 : 350); }, 0); })();
+      when(meWarm, 0); when(salesWarm, 1500);
       window.kvSalesAgain = () => when(salesWarm, 1500); // каталог выгрузили из памяти: приготовить снова
     }
 
