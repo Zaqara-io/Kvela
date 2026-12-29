@@ -4243,8 +4243,8 @@ var qrcode = function() {
     .frs-row { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 60px; border-radius: var(--r-md, 14px); background: var(--row); overflow: hidden; touch-action: pan-y; transition: margin .35s var(--spring); }
     /* 9.9: окно поиска поднимается из своего значка и парит над нижней панелью или над клавиатурой */
     /* 10.1: окно всегда разложено и ждёт невидимым; затемнение меняется только прозрачностью, экран не перерисовывается */
-    #gsTop { position: fixed; inset: 0; z-index: 59; visibility: hidden; }
-    #gsTop.on { visibility: visible; } #gsTop:not(.show) { pointer-events: none; }
+    /* 10.2: пока поиск закрыт, ни одна его часть не ловит палец, и во время касания ничего не появляется: иначе iPhone отменяет нажатие */
+    #gsTop { position: fixed; inset: 0; z-index: 59; } #gsTop:not(.show), #gsTop:not(.show) * { pointer-events: none !important; }
     .gs-scrim { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: rgba(5, 7, 13, .42); transition: opacity .32s ease; will-change: opacity; } #gsTop.show .gs-scrim { opacity: 1; } html[data-theme="light"] .gs-scrim { background: rgba(126, 138, 160, .34); }
     .gs-wrap { position: absolute; left: 8px; right: 8px; bottom: 100px; max-width: 560px; margin: 0 auto; pointer-events: none; transition: transform .3s cubic-bezier(.32, .72, 0, 1); }
     /* окно собирается в свой значок и раскрывается из него: форма сжимается до размера значка, гаснет только у самой цели */
@@ -9527,7 +9527,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '10.1', APP_DATE = '29.12.2026';
+    const APP_VER = '10.2', APP_DATE = '29.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -13220,7 +13220,7 @@ var qrcode = function() {
       xb.addEventListener('touchend', e => { e.preventDefault(); xb.click(); });
       xb.addEventListener('click', () => { if (!q.value) return gsClose(); q.value = ''; clearTimeout(timer); run(); q.focus({ preventScroll: true }); });
       /* окно стоит над нижней панелью, а с клавиатурой поднимается над ней */
-      const vv = window.visualViewport, tb = $('tabbar'), gb = $('gsBtn'); let shutT = 0, zT = 0, preT = 0, mb = 100, H = 0;
+      const vv = window.visualViewport, tb = $('tabbar'), gb = $('gsBtn'); let shutT = 0, zT = 0, preT = 0, ready = false, hitT = 0, late = false, mb = 100, H = 0;
       const shown = () => top.classList.contains('show');
       const fit = () => {
         if (!shown()) return;
@@ -13238,12 +13238,16 @@ var qrcode = function() {
       // палец только коснулся кнопки: всё измерено и нарисовано ещё до нажатия
       const pre = () => {
         if (shown()) return; clearTimeout(shutT); clearTimeout(preT); fresh(); panel.style.transform = '';
-        H = top.clientHeight; mb = H - tb.offsetTop + 12; wrap.style.bottom = mb + 'px'; wrap.style.transform = ''; aim(); top.classList.add('on');
-        preT = setTimeout(() => { if (!shown()) top.classList.remove('on'); }, 1500);
+        H = top.clientHeight; mb = H - tb.offsetTop + 12; wrap.style.bottom = mb + 'px'; wrap.style.transform = ''; aim(); ready = true; preT = setTimeout(() => { ready = false; }, 1500);
       };
       gb.addEventListener('pointerdown', pre, { passive: true });
+      // на iPhone после касания стекла click иногда не приходит: тогда открываем сами по отпусканию пальца
+      { let d = null;
+        gb.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, id: e.pointerId }; clearTimeout(hitT); late = false; });
+        addEventListener('pointerup', e => { if (!d || e.pointerId !== d.id) return; const far = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14; d = null; if (!far) hitT = setTimeout(() => actions['gs-open'](), 120); }, true);
+        addEventListener('pointercancel', () => { d = null; }, true); }
       const gsOpen = () => {
-        if (shown()) return; if (!top.classList.contains('on') || q.value) pre(); clearTimeout(preT); clearTimeout(shutT); clearTimeout(zT);
+        if (shown()) return; if (!ready || q.value) pre(); ready = false; clearTimeout(preT); clearTimeout(shutT); clearTimeout(zT);
         void panel.offsetWidth; top.classList.add('show'); tb.classList.add('gs-in', 'gs-z'); icon();
         q.focus({ preventScroll: true }); fit();
       };
@@ -13251,7 +13255,7 @@ var qrcode = function() {
         if (!shown()) return;
         stopA(); aim(); q.blur(); top.classList.remove('show'); panel.classList.remove('drag'); panel.style.transform = ''; wrap.style.transform = '';
         tb.classList.remove('gs-in'); iconCatch(gb.querySelector('.ti')); zT = setTimeout(() => tb.classList.remove('gs-z'), 460);
-        shutT = setTimeout(() => { top.classList.remove('on'); fresh(); }, 430);
+        shutT = setTimeout(fresh, 430);
       };
       { const _st = showTab; showTab = function () { gsClose(); return _st.apply(this, arguments); }; }
       { const _me = actions['open-me']; actions['open-me'] = function () { gsClose(); return _me.apply(this, arguments); }; }
@@ -13276,7 +13280,7 @@ var qrcode = function() {
       const leave = () => {};
       const openApp = v => actions['open-app']({ dataset: { v } });
       Object.assign(actions, {
-        'gs-open': () => { haptic('light'); if (shown()) return gsClose(); if ($('meSheet').classList.contains('open')) (window.userClose || closeSheet)('meSheet'); gsOpen(); },
+        'gs-open': el => { clearTimeout(hitT); if (el && late) { late = false; return; } late = !el; haptic('light'); if (shown()) return gsClose(); if ($('meSheet').classList.contains('open')) (window.userClose || closeSheet)('meSheet'); gsOpen(); },
         'gs-app': el => { const tile = document.querySelector(`.game-tile[data-v="${el.dataset.v}"]`); leave(); if (tile) setTimeout(() => tile.click(), 250); },
         'gs-mv': el => { const { id, n, mine } = el.dataset; openApp('mvSheet'); (window.gsFrom = window.gsFrom || new Set()).add('mvSheet'); if (mine) { setTimeout(() => { if (mvFind(id)) mvOpen(id); }, 380); return; } $('mvQ').value = n; $('mvQ').dispatchEvent(new Event('input', { bubbles: true })); },
         'gs-friend': el => actions['open-friend'](el),
