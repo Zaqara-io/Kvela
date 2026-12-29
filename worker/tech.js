@@ -423,9 +423,18 @@ export class Tech {
     const r = d.r; return { ok: true, tech: 1, bc, name: r.n, unit: '', img: r.i, url: r.u, date: new Date(d.t).toISOString(), stale, shop, price: r.p, old: r.o, b: d.b, br: d.br, offers: [{ store: shop, price: r.p, old: r.o || null, url: r.u }] };
   }
   async stat() { await this.load(); await this.wake(); this.build(); const s = {}; for (const x of this.idx.rows) { const o = s[x.k[0]] = s[x.k[0]] || { all: 0, price: 0, sale: 0 }; o.all++; if (x.p) o.price++; if (x.o) o.sale++; } const J = this.jobs(), e = Object.entries(this.j).filter(([, v]) => v.e); return { ok: true, v: 'a3', shops: s, jobs: J.length, done: J.filter(([n]) => this.j[n] && !this.j[n].e).length, errors: e.length, last: e.slice(-6), stop: this.m.stop, alarm: await this.st.getAlarm(), now: Date.now() }; }
+  // Пускает ли магазин сервер, когда он честно называет себя программой. Адреса заданы здесь, ответ хранится час
+  async probe() {
+    if (this.pr && Date.now() - this.pr.t < 36e5) return this.pr;
+    const L = [['ispace', 'https://ispace.ge/'], ['ee', 'https://ee.ge/'], ['itechnics', 'https://itechnics.ge/'],
+      ['kontakt', 'https://kontakt.ge/mobilurebi-da-aksesuarebi/mobiluri-telefonebi?p=2'], ['kontakt', 'https://kontakt.ge/kompiuteruli-teknika/leptopebi'], ['kontakt', 'https://kontakt.ge/canon-pixma-g3410-2315c009aa'],
+      ['metromart', 'https://metromart.ge/shop/product/6559-TV-Toshiba-85-215cm-85M450RE-Smart-4K-UHD-25185']];
+    const r = await Promise.all(L.map(async ([n, u]) => { const t = Date.now(); try { const h = await (await this.get(u)).text(); return { n, ok: 1, ms: Date.now() - t, len: h.length, cards: h.split('prodItem product-item"').length - 1, was: (h.match(/<strong>\s*<i>[^<]*₾<\/i>/g) || []).length, now: (h.match(/<b>[\d\s.,]+₾<\/b>/g) || []).length, ld: (h.match(/"price":"([\d.]+)"/) || [])[1] || null, stores: h.split('class="store-item"').length - 1 }; } catch (e) { return { n, ok: 0, ms: Date.now() - t, e: String(e && e.message) }; } }));
+    return this.pr = { ok: true, t: Date.now(), r };
+  }
   async handle(req) {
     const u = new URL(req.url), q = u.searchParams, m = q.get('tk'); let o;
-    if (m === 'list') o = await this.list(q); else if (m === 'px') o = await this.px(q.get('ids') || ''); else if (m === 'st') o = await this.stat(); else if (m === 'item') o = await this.full(q.get('id') || '', q.get('fr') ? 6e5 : 0); else o = { ok: false, err: 'bad' };
+    if (m === 'try') o = await this.probe(); else if (m === 'list') o = await this.list(q); else if (m === 'px') o = await this.px(q.get('ids') || ''); else if (m === 'st') o = await this.stat(); else if (m === 'item') o = await this.full(q.get('id') || '', q.get('fr') ? 6e5 : 0); else o = { ok: false, err: 'bad' };
     return Response.json(o);
   }
 }
