@@ -1,8 +1,8 @@
-// v22: раздел «Техника»: товары Zoommer, Alta и DNS. Живёт в объекте '__tech__' (см. index.js).
+// v23: раздел «Техника»: товары Zoommer, Alta, DNS, Kontakt, EE и iSpace. Живёт в объекте '__tech__' (см. index.js).
 // Сайты обходим медленно (одна страница раз в 3 секунды) и только там, где разрешает их robots.txt. Если магазин отвечает отказом, не обходим, а ждём.
 const TUA = 'Mozilla/5.0 (compatible; price-index/1.0)';
 const DAY = 864e5, STEP = 3000, DNS_CITY = '7b747964-a013-11f0-95fe-bc2411149721';
-export const SHOP = { z: 'Zoommer', a: 'Alta', d: 'DNS' };
+export const SHOP = { z: 'Zoommer', a: 'Alta', d: 'DNS', k: 'Kontakt', e: 'EE', i: 'iSpace' };
 const CITY_KA = { 'თბილისი': 'Тбилиси', 'ქუთაისი': 'Кутаиси', 'ბათუმი': 'Батуми', 'რუსთავი': 'Рустави', 'გორი': 'Гори', 'ზუგდიდი': 'Зугдиди', 'ფოთი': 'Поти', 'თელავი': 'Телави', 'ახალციხე': 'Ахалцихе', 'ბორჯომი': 'Боржоми', 'ზესტაფონი': 'Зестафони', 'მარნეული': 'Марнеули', 'მცხეთა': 'Мцхета', 'ოზურგეთი': 'Озургети', 'სამტრედია': 'Самтредиа', 'სენაკი': 'Сенаки', 'ქობულეთი': 'Кобулети', 'წყალტუბო': 'Цхалтубо', 'ჭიათურა': 'Чиатура', 'ხაშური': 'Хашури' };
 const cityRu = c => { c = String(c || '').trim(); return CITY_KA[c] || c || 'Тбилиси'; };
 const dec = t => String(t || '').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
@@ -32,6 +32,57 @@ const RULES = [
   ['pc', /компьют|звуковые карты|периферии|процессор|материнск|видеокарт|оператив|накопит|диск|корпус|блоки питания|кулер|охлажден|термо|клавиат|мыш|веб-кам|роутер|wi-fi|сетев|коммут|poe|патч|витая|принтер|мфу|сканер|картридж|тонер|чернил|бумаг|ламинир|моноблок|платы|ибп|бесперебой|докуп|док-стан|графическ|^it|kompiuter|pc-|procesori|klaviatur|mausi|qselu|routeri|svichi|printeri|skaneri|kartrij|bechdva|sistemuri|paneluri|kvebis|ram|ssd|терминал|рамки|носител|bluetooth|3d/]
 ];
 export function groupOf(...cats) { for (let c of cats) { c = String(c || '').toLowerCase(); if (!c) continue; for (const [g, re] of RULES) if (re.test(c)) return GI[g]; } return GI.other; }
+
+// ---------- Kontakt и EE: категории записаны латиницей по-разному («saretskhi», «sareckhi»), приводим к одному виду ----------
+const lat = s => String(s || '').toLowerCase().replace(/ts/g, 'c').replace(/kh/g, 'h').replace(/ph/g, 'f').replace(/gh/g, 'g').replace(/[qy]/g, 'k');
+const LAT = [ // [что в адресе, категория ('' не берём), русские слова для поиска]
+  [/aveji|divan|savardzeli-c33|kavis-magida|televizoris-magida|konsoli-c|karada|benchi|pufi|^magida-c|^skami|desau|sasadilo|^sacoli|matrasi|komodi|^tumbo-|sagarderobe|makiazhis|gare-(?!mkari)|shezlong|balish|shirma|sanati-|halicha|^samzareulo-c|samrechao|abazana|sabani|pledi|pirsahoci-c|sufra|nigabi|katis|dzaglis|satamasho-?ebi|satamashoebi|lego|cansacmlis-aks|tansacmlis-aks|shadrevan|sakvebis-dispens|grumingis|fartdeli|tansacmeli|sakancelario/, ''],
+  [/autleti|onlain-ekskluz/, ''],
+  [/smart-saatis|saatis-aks|planshetis|planshetebis-|mobiluris|ekranis-dam|damteni|damtene|kabel(?!iani)|sadgur|adapter|stilusi|klaviaturiani|keisi|keiseb|airtag|power-bank|kursasmenis-(aks|kei|sad)|chanta|chantebi|chemodani|elementi|elementebi|utskveti-kvebis|ucveti-kvebis|uckveti|sadgam|gadamkvan|gamanacil|mausis-dafa|maus-?pad|sakidi|charcho/, 'acc', 'аксессуар'],
+  [/kamera|binokl|durbind|teleskop|foto|dron|shtativ|linzeb|gopro|dji-osmo|insta360|stabilizat|video-da/, 'photo', 'камера фото'],
+  [/geiming-(noutb)|gaming-leptop/, 'laptop', 'ноутбук игровой'],
+  [/monitor/, 'tv', 'монитор'],
+  [/geiming|gaming|satamasho|joistik|fleisteish|plaistation|playstation|ps-disk|ps5|xbox|ikboks|ikbok|ikksboks|iksboks|ikbo|nintendo|nitro-blaze/, 'game', 'игровой'],
+  [/^sabavshvo-kvadro/, 'auto', 'детский транспорт'],
+  [/dzidza|satumbo|satsveli|sacveli|sterilizat|bavshv|chvilis|botlis-gam|aspirator|inhalat|masazh|tonometr|termometr|tmis|epilat|cversapars|trimer|jagris|irigat|frchhil|^kanis|sascor|kosmetik|tavis-movl|sakrechebi|savarchel/, 'beauty', 'уход красота'],
+  [/smart-saat|saatebi/, 'watch', 'часы'],
+  [/robot.*mtversasrut/, 'clean', 'пылесос робот'],
+  [/mtversasrut|kimcmend|ortkl?it|ortklit|shushis-sac|sacmend|auzis/, 'clean', 'пылесос уборка'],
+  [/uto|sautov|ksovil/, 'clean', 'утюг'],
+  [/kondici|rekomendirebuli-fart|tipi\/(inv|on)/, 'climate', 'кондиционер'],
+  [/ventilat/, 'climate', 'вентилятор'],
+  [/gamatbob|gatbob|gamachel|gamachelebel/, 'climate', 'обогреватель водонагреватель'],
+  [/haeris|tenis-amo|pirsahocis/, 'climate', 'воздух увлажнитель очиститель'],
+  [/chanteb/, 'acc', 'сумка'],
+  [/kursasmen|headfone|earfone|buds/, 'audio', 'наушники'],
+  [/dinamik|saundbar|spiker|audio|kinoteatr/, 'audio', 'колонка звук'],
+  [/mikro(f|ph)on/, 'audio', 'микрофон'],
+  [/televizor|tv-bok/, 'tv', 'телевизор'],
+  [/proektor/, 'tv', 'проектор'],
+  [/noutbuk|leptopebi|leptopis/, 'laptop', 'ноутбук'],
+  [/planshet|tabebi/, 'tabs', 'планшет'],
+  [/mobiluri|gilakiani|racia/, 'phones', 'телефон смартфон'],
+  [/skuter|velosiped|transport|kvadrocikl|mankanis-aks|gps/, 'auto', 'транспорт'],
+  [/chkviani|usafrthoeb|smart-satvale|camrtvel/, 'smart', 'умный дом'],
+  [/churchlis/, 'big', 'посудомоечная'],
+  [/maciv|sakinul/, 'big', 'холодильник'],
+  [/^hilis-/, 'kitchen', 'сушилка фруктов'],
+  [/sashrob(?!eb).*c50|sareck?hi-mank|sareckhi|sarechi|sarechis-mank/, 'big', 'стиральная'],
+  [/sashrobi-mank|sashrobi-c50|sashrobi$/, 'big', 'сушильная'],
+  [/gamcov/, 'big', 'вытяжка'],
+  [/gazkur|chasashen/, 'big', 'плита варочная духовка'],
+  [/baltk|baltak|balah|fotleb|herhi|elektroherh|gazon|cochali|gobis|cnevit|baghis|bagis/, 'tools', 'инструмент сад'],
+  [/kavis|kafsul/, 'kitchen', 'кофе кофемашина'],
+  [/chaidan/, 'kitchen', 'чайник'],
+  [/mikrotal/, 'kitchen', 'микроволновка'],
+  [/aero|blender|choper|chofer|mikser|kombain|multi|ortklsah|kverch|gumel|popkorn|sendvich|vafl|gril|purti|puris|dehidrat|slaiser|toster|cvensac|slash|nakin|kinul|rdzis|horc|vakuum|sashrob|dispenser|tafa|tafeb|tafis|kvab|chikeb|dana|daneb|dafeb|kovz|satlel|konteiner|doki|filtr|botl|gvinis|termo|samzareul|churchel|sachrel|makinis/, 'kitchen', 'кухня'],
+  [/mausi|mauseb/, 'pc', 'мышь'],
+  [/klaviatur|seteb/, 'pc', 'клавиатура'],
+  [/printer|kartrij|kagald/, 'pc', 'принтер'],
+  [/router|wi-?fi|ksel/, 'pc', 'роутер'],
+  [/kompiuter|disk|mehsier|usb|vebkam|web|plc|kuler/, 'pc', 'компьютер']
+];
+export function latCat(slug) { const s = lat(slug), tail = s.split('/').pop(); for (const t of tail === s ? [s] : [tail, s]) for (const [re, g, w] of LAT) if (re.test(t)) return g ? { g: GI[g], w: w + ' ' + String(slug).split('/').pop().replace(/-c\d+[a-z]?$/, '').replace(/-/g, ' ') } : null; return /^(teknikis|cifruli|kosmetika|)$/.test(tail) ? null : { g: GI.other, w: String(slug).split('/').pop().replace(/-/g, ' ') }; }
 
 // ---------- поиск: ka, ru, en приводим к одному виду ----------
 const KA = { 'ა': 'a', 'ბ': 'b', 'გ': 'g', 'დ': 'd', 'ე': 'e', 'ვ': 'v', 'ზ': 'z', 'თ': 't', 'ი': 'i', 'კ': 'k', 'ლ': 'l', 'მ': 'm', 'ნ': 'n', 'ო': 'o', 'პ': 'p', 'ჟ': 'zh', 'რ': 'r', 'ს': 's', 'ტ': 't', 'უ': 'u', 'ფ': 'f', 'ქ': 'k', 'ღ': 'gh', 'ყ': 'y', 'შ': 'sh', 'ჩ': 'ch', 'ც': 'c', 'ძ': 'dz', 'წ': 'ts', 'ჭ': 'ch', 'ხ': 'h', 'ჯ': 'j', 'ჰ': 'h' };
@@ -268,6 +319,34 @@ export function slice(html, key) { // достаём один объект ил�
 const aRow = (p, slug) => ({ k: 'a' + p.id, n: dec(p.name), p: +p.price || 0, o: old(+p.price, +p.previousPrice || 0), i: p.imageUrl || '', u: 'https://alta.ge/' + p.route, b: p.storageQuantity > 0 ? null : 0, g: groupOf(String(p.route || '').split('/')[0], slug), c: String(p.route || '').split('/')[0].replace(/-/g, ' ') + ' ' + String(slug || '').replace(/-/g, ' ') });
 export function aList(html, slug) { const a = html.indexOf('"initialListingData"'), b = html.indexOf('"initialSales"'), l = (a >= 0 && slice(html.slice(a), 'products')) || (b >= 0 && slice(html.slice(b), 'items')) || []; return l.filter(p => p && p.id && p.price && p.route).map(p => aRow(p, slug)); }
 export function aMap(xml) { const out = []; for (const m of xml.matchAll(/<loc>https:\/\/alta\.ge\/((?!en\/)[^<\/]+)\/([^<\/]+)-p(\d+)<\/loc>/g)) { let n; try { n = nice(m[2]); } catch (e) { continue; } out.push({ k: 'a' + m[3], n, p: 0, o: 0, i: '', u: 'https://alta.ge/' + m[1] + '/' + m[2] + '-p' + m[3], b: null, g: groupOf(m[1]), c: m[1].replace(/-/g, ' ') }); } return out; }
+// EE сделан на той же платформе, что Alta: данные лежат в странице готовым списком
+export function eList(html) {
+  const a = html.indexOf('"initialListingData"'), s = a < 0 ? '' : html.slice(a), l = slice(s, 'products') || [], n = +(s.match(/"productsCount":(\d+)/) || [])[1] || 0;
+  return { rows: l.filter(p => p && p.id && p.price && p.route).map(p => { const c = latCat(String(p.route).split('/')[0]); return c && { k: 'e' + p.id, n: dec(p.name), p: +p.price, o: old(+p.price, +p.previousPrice || 0), i: p.imageUrl || '', u: 'https://ee.ge/' + p.route, b: p.storageQuantity > 0 ? null : 0, g: c.g, c: c.w }; }).filter(Boolean), pages: Math.min(60, Math.ceil(n / Math.max(16, l.length))) };
+}
+export function kList(html, path) {
+  const c = latCat(path), out = []; if (!c) return { rows: out, pages: 1 };
+  html.split('prodItem product-item"').slice(1).forEach(b => {
+    const id = (b.match(/^\s*id="(\d+)"/) || [])[1], u = (b.match(/href="(https:\/\/kontakt\.ge\/[a-z0-9_.%-]+)"/i) || [])[1], n = dec((b.match(/prodItem__title">([^<]*)/) || [])[1]);
+    const q = (b.match(/prodItem__prices[^>]*>\s*<strong>([\s\S]*?)<\/strong>/) || [])[1] || '', p = num((q.match(/<b[^>]*>([^<]*)/) || [])[1]), o = num((q.match(/<i>([^<]*)/) || [])[1]);
+    const i = (b.match(/(https:\/\/kontakt\.ge\/media\/catalog\/product\/[^" ,]+\.(?:jpg|jpeg|png|webp)) 350w/i) || b.match(/<img src="(https:\/\/kontakt\.ge\/media\/catalog\/product\/[^"]+)"/) || [])[1] || '';
+    if (id && u && n && p) out.push({ k: 'k' + id, n, p, o: old(p, o), i, u, b: /კალათაში/.test(b) ? null : 0, g: c.g, c: c.w });
+  });
+  return { rows: out, pages: Math.min(60, Math.max(1, ...[...html.matchAll(/[?&;]p=(\d+)/g)].map(m => +m[1]))) };
+}
+// у товаров iSpace нет номеров, ключ считаем из адреса
+export const iKey = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const c of s) { const x = c.charCodeAt(0); a = Math.imul(a ^ x, 2654435761); b = Math.imul(b ^ x, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return 'i' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
+const ICAT = { iphone: ['phones', 'телефон смартфон'], ipad: ['tabs', 'планшет'], mac: ['laptop', 'ноутбук'], 'apple-watch': ['watch', 'часы'], airpods: ['audio', 'наушники'], tv: ['tv', 'приставка'], accessories: ['acc', 'аксессуар'] };
+const iCat = (cat, s) => /case|strap|band|cable|adapter|charger|glass|protector|sleeve|cover|film|stand|holder|applecare|setup|service/.test(s) ? ['acc', 'аксессуар'] : /headphone|earphone|airpods|beoplay|headset/.test(s) ? ['audio', 'наушники'] : /speaker|beosound|beolit|homepod|soundbar/.test(s) ? ['audio', 'колонка'] : /keyboard|mouse|trackpad|ssd|hub/.test(s) ? ['pc', 'компьютер'] : cat === 'mac' && /imac|mini|studio|display/.test(s) ? /display/.test(s) ? ['tv', 'монитор'] : ['pc', 'компьютер'] : ICAT[cat] || ['acc', ''];
+export function iList(html, cat) {
+  const out = [];
+  html.split('<div class="entity-card"').slice(1).forEach(b => {
+    const s = (b.match(/href="\/product\/([a-z0-9-]+)"/) || [])[1], n = dec((b.match(/entity-card_name-text"[^>]*>([^<]*)/) || [])[1]), v = [...b.matchAll(/class="[^"]*price-value[^"]*"[^>]*>([^<]*)/g)].map(m => num(m[1])).filter(Boolean);
+    const p = Math.min(...v), o = Math.max(...v), i = (b.match(/(https:\/\/prod-cdn\.prod\.asbis\.io\/[^" ]+) 400w/) || b.match(/src="(https:\/\/[^"]+)"/) || [])[1] || '';
+    if (!s || !n || !v.length || /service|gift/.test(s)) return; const c = iCat(cat, s); out.push({ k: iKey(s), n, p, o: old(p, o), i, u: 'https://ispace.ge/product/' + s, b: /add-to-cart/.test(b) ? null : 0, g: GI[c[0]], c: c[1] });
+  });
+  return { rows: out, pages: Math.min(80, Math.max(1, ...[...html.matchAll(/[?&;]page=(\d+)/g)].map(m => +m[1]))) };
+}
 export function dList(html) {
   const t = dec((html.match(/<title>([^<]*)/) || [])[1]), cat = t.split(' - DNS')[0], g = groupOf(cat), out = [];
   html.split('<li js--product-list__product').slice(1).forEach(b => {
@@ -282,6 +361,7 @@ export function dList(html) {
 // ---------- сборщик ----------
 // ключи: c:<работа> строки товаров, i:<код> точные данные одного товара, j состояние работ, m настройки
 const LIVE = 30 * 6e4;
+const KBRAND = /\/(acer|asus|hp|lenovo|msi|apple|lg|dell-alienware|2e|canon|epson|eta|gree|hoffmann|midea|panasonic|samsung|honor|realme|tecno|xiaomi|sigma|chuwi|doogee|canyon|kieslect|weofly)$|rekomendirebuli-farti|konditsionerebi\/tipi/; // те же товары лежат в общей категории
 const kindOf = n => /^z[hp]/.test(n) ? 'zp' : n[0]; // отказ в каталоге не мешает странице акций
 export class Tech {
   constructor(st) { this.st = st; this.idx = null; this.busy = new Map(); }
@@ -289,7 +369,7 @@ export class Tech {
     if (this.rowsBy) return;
     const [c, i, j, m] = await Promise.all([this.st.list({ prefix: 'c:' }), this.st.list({ prefix: 'i:' }), this.st.get('j'), this.st.get('m')]);
     if (this.rowsBy) return;
-    this.j = j || {}; this.m = m || { zp: 32, dns: { '/ru/catalog/': 1 }, alta: {}, stop: {} };
+    this.j = j || {}; this.m = m || { zp: 32, dns: { '/ru/catalog/': 1 }, alta: {}, stop: {} }; if (!this.m.it) this.m.it = Object.fromEntries(Object.keys(ICAT).map(c => [c, 1]));
     this.rowsBy = new Map([...c].map(([k, v]) => [k, v])); this.one = new Map([...i].map(([k, v]) => [k.slice(2), v])); this.dirty = true;
   }
   build() { // собираем общий список; позже записанное важнее
@@ -307,6 +387,9 @@ export class Tech {
     l.push(['ac', 7 * DAY]); for (let i = 1; i <= 4; i++) l.push(['as:' + i, 7 * DAY]);
     for (const c in m.alta) l.push(['a:' + c, 3 * DAY]);
     for (const c in m.dns) { const n = m.dns[c]; l.push(['d:' + c + ':1', n ? 4 * DAY : 7 * DAY]); for (let p = 2; p <= n; p++) l.push(['d:' + c + ':' + p, 4 * DAY]); }
+    for (const [s, t] of [['k', 'kt'], ['e', 'et'], ['i', 'it']]) { // Kontakt, EE, iSpace: категория и её страницы
+      if (s !== 'i') l.push([s + 'c', 7 * DAY]); const c = m[t] || {}; for (const x in c) for (let p = 1; p <= Math.max(1, c[x]); p++) l.push([s + ':' + x + ':' + p, c[x] ? 3 * DAY : 14 * DAY]);
+    }
     return l;
   }
   next() {
@@ -316,20 +399,21 @@ export class Tech {
       if (!best || at < best[1]) best = [n, at]; if (at === 0) break;
     }
     // магазины по очереди, чтобы не стучаться в один подряд
-    const free = this.jobs().filter(([n]) => !this.j[n] && !((this.m.stop[kindOf(n)] || 0) > now)); if (free.length) { const sh = 'zad', k = sh.indexOf(this.last) + 1; for (let i = 0; i < 3; i++) { const o = free.find(([n]) => n[0] === sh[(k + i) % 3]); if (o) return [o[0], 0]; } }
+    const free = this.jobs().filter(([n]) => !this.j[n] && !((this.m.stop[kindOf(n)] || 0) > now)); if (free.length) { const sh = 'zadkei', k = sh.indexOf(this.last) + 1; for (let i = 0; i < 6; i++) { const o = free.find(([n]) => n[0] === sh[(k + i) % 6]); if (o) return [o[0], 0]; } }
     return best;
   }
   async wake() { if (!(await this.st.getAlarm())) await this.st.setAlarm(Date.now() + 1000); }
   async tick() {
     await this.load(); const nx = this.next(); if (!nx) return;
     if (nx[1] <= Date.now()) { this.last = nx[0][0]; await this.run(nx[0]); }
-    const n2 = this.next(); await this.st.setAlarm(Math.max(Date.now() + STEP, n2 ? Math.min(n2[1], Date.now() + DAY / 4) : 0));
+    const n2 = this.next(); await this.st.setAlarm(Math.max(Date.now() + (n2 && n2[0][0] === 'e' && this.last === 'e' ? 5500 : STEP), n2 ? Math.min(n2[1], Date.now() + DAY / 4) : 0));
   }
   async get(u, h) {
     const r = await fetch(u, { headers: { 'User-Agent': TUA, 'Accept-Language': 'ru,ka;q=0.8,en;q=0.6', Accept: '*/*', ...h }, redirect: 'follow', signal: AbortSignal.timeout(25e3) });
     if (!r.ok) { const e = new Error('http ' + r.status); e.s = r.status; throw e; } return r;
   }
   async put(name, r) { const v = { t: Date.now(), r }; this.rowsBy.set('c:' + name, v); await this.st.put('c:' + name, v); this.dirty = true; }
+  async cats(s, t, a) { const was = this.m[t] || {}; for (const c in was) if (!(c in a)) for (let p = 1; p <= Math.max(1, was[c]); p++) { await this.drop(s + ':' + c + ':' + p); delete this.j[s + ':' + c + ':' + p]; } this.m[t] = a; }
   async drop(name) { if (this.rowsBy.delete('c:' + name)) { await this.st.delete('c:' + name); this.dirty = true; } }
   async run(name) {
     const m = this.m, shop = kindOf(name), [kind, ...rest] = name.split(':'), arg = rest.join(':'); let n = 0;
@@ -352,7 +436,24 @@ export class Tech {
         const r = aMap(await (await this.get('https://alta.ge/sitemap-products-' + arg + '.xml')).text()); n = r.length; if (!n) throw new Error('empty');
         for (let i = 0; i < 6; i++) { const p = r.slice(i * 1000, i * 1000 + 1000); if (p.length) await this.put('as' + arg + '_' + i, p); else await this.drop('as' + arg + '_' + i); }
       } else if (kind === 'a') { const s = arg.split('/').pop().replace(/-c\d+[st]$/, ''), r = aList(await (await this.get('https://alta.ge/' + arg)).text(), s); n = r.length; if (n) await this.put(name, r); else await this.drop(name); }
-      else if (kind === 'd') {
+      else if (kind === 'kc') {
+        const x = await (await this.get('https://kontakt.ge/media/sitemap/sitemap_ge-2-1.xml')).text(), a = {};
+        for (const q of x.matchAll(/<loc>https:\/\/kontakt\.ge\/([a-z0-9-]+\/[a-z0-9-]+(?:\/[a-z0-9-]+)?)<\/loc>/g)) if (!/^catalog\//.test(q[1]) && !KBRAND.test(q[1]) && latCat(q[1])) a[q[1]] = (m.kt || {})[q[1]] || 1;
+        n = Object.keys(a).length; if (!n) throw new Error('empty'); await this.cats('k', 'kt', a);
+      } else if (kind === 'ec') {
+        const x = await (await this.get('https://ee.ge/')).text(), a = {}, was = {}; for (const c in m.et || {}) was[c.match(/c\d+t$/)[0]] = c;
+        for (const q of x.matchAll(/"(?:route|url|href)[A-Za-z]*":"\/?([a-z0-9-]+-(c\d+t))"/g)) { if (a[q[2]]) continue; a[q[2]] = was[q[2]] || q[1]; }
+        const b = {}; for (const c of Object.values(a)) if (latCat(c)) b[c] = (m.et || {})[c] || 1; n = Object.keys(b).length; if (!n) throw new Error('empty'); await this.cats('e', 'et', b);
+      } else if (kind === 'k' || kind === 'e' || kind === 'i') {
+        const i = arg.lastIndexOf(':'), c = arg.slice(0, i), pg = +arg.slice(i + 1), t = { k: 'kt', e: 'et', i: 'it' }[kind], r = await this.get({ k: 'https://kontakt.ge/' + c + (pg > 1 ? '?p=' + pg : ''), e: 'https://ee.ge/' + c + (pg > 1 ? '?page=' + pg : ''), i: 'https://ispace.ge/category/' + c + (pg > 1 ? '?page=' + pg : '') }[kind]), h = await r.text();
+        const d = kind === 'k' ? kList(h, c) : kind === 'e' ? eList(h) : iList(h, c); n = d.rows.length;
+        const real = kind === 'e' && (r.url.match(/^https:\/\/ee\.ge\/([a-z0-9-]+-c\d+t)/) || [])[1]; // EE переадресует на верное имя, иначе «?page=» теряется
+        if (real && real !== c && real.match(/c\d+t$/)[0] === c.match(/c\d+t$/)[0]) { delete m.et[c]; for (const x in this.j) if (x.startsWith('e:' + c + ':')) { delete this.j[x]; await this.drop(x); } m.et[real] = Math.max(1, d.pages); name = 'e:' + real + ':1'; if (pg > 1) return; }
+        else if (pg === 1) { for (let p = d.pages + 1; p <= m[t][c]; p++) { await this.drop(kind + ':' + c + ':' + p); delete this.j[kind + ':' + c + ':' + p]; } m[t][c] = n ? d.pages : 0; }
+        else if (kind === 'k' && d.pages > m.kt[c]) m.kt[c] = d.pages; // Kontakt показывает номера страниц по частям
+        else if (kind === 'i' && d.pages > m.it[c]) m.it[c] = d.pages;
+        if (n) await this.put(name, d.rows); else await this.drop(name);
+      } else if (kind === 'd') {
         const i = arg.lastIndexOf(':'), path = arg.slice(0, i), pg = +arg.slice(i + 1), d = dList(await (await this.get('https://dns-shop.ge' + path + (pg > 1 ? '?page=' + pg : ''))).text()); n = d.rows.length;
         if (d.leaf) { if (pg === 1) { for (let p = d.pages + 1; p <= (m.dns[path] || 0); p++) { await this.drop('d:' + path + ':' + p); delete this.j['d:' + path + ':' + p]; } m.dns[path] = d.pages; } if (n) await this.put(name, d.rows); }
         else { m.dns[path] = 0; await this.drop(name); d.kids.forEach(k => { if (!(k in m.dns) && Object.keys(m.dns).length < 900) m.dns[k] = 0; }); n = d.kids.length; }
@@ -360,6 +461,7 @@ export class Tech {
       this.j[name] = { t: Date.now(), n }; m.bad = { ...m.bad, [shop]: 0 };
     } catch (e) {
       if (e.s === 404 && kind === 'd') { const p = arg.slice(0, arg.lastIndexOf(':')); await this.drop(name); if (arg.endsWith(':1')) delete m.dns[p]; }
+      if (e.s === 404 && /^[kei]$/.test(kind)) { const p = arg.lastIndexOf(':'), t = { k: 'kt', e: 'et', i: 'it' }[kind]; await this.drop(name); if (arg.slice(p + 1) === '1') delete m[t][arg.slice(0, p)]; else m[t][arg.slice(0, p)] = +arg.slice(p + 1) - 1; }
       if (e.s === 404 && kind === 'a') { await this.drop(name); delete m.alta[arg]; }
       this.j[name] = { t: Date.now(), f: Math.min(5, ((this.j[name] || {}).f || 0) + 1), e: String(e && e.message || e).slice(0, 80) };
       const b = ((m.bad || {})[shop] || 0) + 1; m.bad = { ...m.bad, [shop]: b };
@@ -387,6 +489,21 @@ export class Tech {
       r = { n: dec(p.name), p: +p.price, o: old(+p.price, +p.previousPrice || 0), i: p.imageUrl || '', u: 'https://alta.ge/' + p.route };
       br = (slice(s, 'availabilityInStores') || []).filter(x => x.inStock).map(x => [cityRu(x.city), dec(x.branchName), dec(x.address).replace(/^ქ\.\s*[ა-ჰ]+,\s*/, ''), x.phoneNumber || '']);
       if (!br.length && p.storageQuantity > 0) br = null;
+    } else if (k[0] === 'k' || k[0] === 'e' || k[0] === 'i') {
+      const x0 = (this.by && this.by.get(k)) || (this.one.get(k) || {}).r; if (!x0 || !x0.u) throw new Error('nourl');
+      const h = await (await this.get(x0.u + (k[0] === 'i' ? '.md' : ''))).text(), lost = why => Object.assign(new Error(why), { gone: 1 }); let ok;
+      if (k[0] === 'k') {
+        const q = h.indexOf('"@type":"Product"'), s = q < 0 ? '' : h.slice(q, q + 9000), p = +(s.match(/"price":"?([\d.]+)/) || [])[1] || 0; if (!p) throw q < 0 ? new Error('parse ' + h.length) : lost('gone');
+        r = { n: x0.n, p, o: old(p, +(h.match(/id="product-price-\d+" data-price-amount="([\d.]+)"/) || [])[1] || 0), i: x0.i, u: x0.u }; ok = /InStock/.test(s);
+      } else if (k[0] === 'e') {
+        const a = h.indexOf('"initialProductData"'), s = a < 0 ? '' : h.slice(a), p = slice(s, 'product'); if (!p || !p.price || String(p.id) !== id) throw a < 0 ? new Error('parse ' + h.length) : lost('gone');
+        r = { n: dec(p.name), p: +p.price, o: old(+p.price, +p.previousPrice || 0), i: p.imageUrl || x0.i, u: p.route ? 'https://ee.ge/' + p.route : x0.u }; ok = p.storageQuantity > 0;
+        br = (slice(s, 'availabilityInStores') || []).filter(x => x.inStock).map(x => { const c = dec(x.city), a = dec(x.address).replace(new RegExp('^(ქ\\.\\s*)?' + c + ',\\s*'), ''); return [cityRu(c), a, '', x.phoneNumber || '']; });
+      } else {
+        const f = w => num((h.match(new RegExp('\\*\\*' + w + ':\\*\\*([^\\n]*)')) || [])[1]), p = f('Price'); if (!p) throw /^---/.test(h) ? lost('gone') : new Error('parse ' + h.length);
+        r = { n: x0.n, p, o: old(p, f('Old price')), i: x0.i, u: x0.u }; ok = /\*\*Availability:\*\*\s*In stock/i.test(h);
+      }
+      if (!br.length && ok) br = null;
     } else {
       const g = id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'), hx = id.slice(0, 12) + id.slice(27, 31), h = await (await this.get((this.by && this.by.get(k) || {}).u || 'https://dns-shop.ge/ru/product/' + hx + '/')).text();
       const q = h.indexOf('"@type":"Product"'), s = q < 0 ? '' : h.slice(q), of = slice(s, 'offers'), name = (s.match(/"name":("(?:[^"\\]|\\.)*")/) || [])[1]; if (!of || !of.price || !name) throw q < 0 ? new Error('parse ' + h.length) : Object.assign(new Error('gone'), { gone: 1 });
@@ -416,13 +533,13 @@ export class Tech {
     return { ok: true, items: out };
   }
   async full(bc, fresh) { // тот же вид ответа, что у продуктов: на нём работает слежение за ценой
-    const k = bc.slice(3).replace('_', ''); if (!/^(z\d{1,8}|a\d{1,8}|d[0-9a-f]{32})$/.test(k)) return { ok: false, err: 'bad' };
+    const k = bc.slice(3).replace('_', ''); if (!/^(z\d{1,8}|a\d{1,8}|d[0-9a-f]{32}|[ke]\d{1,8}|i[0-9a-z]{4,14})$/.test(k)) return { ok: false, err: 'bad' };
     await this.load(); this.build(); const shop = SHOP[k[0]], x = this.by.get(k); let d, stale = 0;
     try { d = await this.item(k, fresh); } catch (e) { d = this.one.get(k); if (x && x.p && (!d || x.t > d.t)) d = { t: x.t, r: x, b: x.b, ct: null, br: [] }; stale = d && Date.now() - d.t < 26 * 36e5 ? 0 : 1; if (!d) return { ok: false, err: 'net', why: String(e && e.message) }; if (d.gone) return { ok: false, err: 'notfound', bc }; }
     if (d.gone) return { ok: false, err: 'notfound', bc };
     const r = d.r; return { ok: true, tech: 1, bc, name: r.n, unit: '', img: r.i, url: r.u, date: new Date(d.t).toISOString(), stale, shop, price: r.p, old: r.o, b: d.b, br: d.br, offers: [{ store: shop, price: r.p, old: r.o || null, url: r.u }] };
   }
-  async stat() { await this.load(); await this.wake(); this.build(); const s = {}; for (const x of this.idx.rows) { const o = s[x.k[0]] = s[x.k[0]] || { all: 0, price: 0, sale: 0 }; o.all++; if (x.p) o.price++; if (x.o) o.sale++; } const J = this.jobs(), e = Object.entries(this.j).filter(([, v]) => v.e); return { ok: true, v: 'a3', shops: s, jobs: J.length, done: J.filter(([n]) => this.j[n] && !this.j[n].e).length, errors: e.length, last: e.slice(-6), stop: this.m.stop, alarm: await this.st.getAlarm(), now: Date.now() }; }
+  async stat() { await this.load(); await this.wake(); this.build(); const s = {}; for (const x of this.idx.rows) { const o = s[x.k[0]] = s[x.k[0]] || { all: 0, price: 0, sale: 0 }; o.all++; if (x.p) o.price++; if (x.o) o.sale++; } const J = this.jobs(), e = Object.entries(this.j).filter(([, v]) => v.e); return { ok: true, v: 'b1', shops: s, jobs: J.length, done: J.filter(([n]) => this.j[n] && !this.j[n].e).length, errors: e.length, last: e.slice(-6), stop: this.m.stop, alarm: await this.st.getAlarm(), now: Date.now() }; }
   // Пускает ли магазин сервер, когда он честно называет себя программой. Адреса заданы здесь, ответ хранится час
   async probe() {
     if (this.pr && Date.now() - this.pr.t < 36e5) return this.pr;
