@@ -4425,6 +4425,10 @@ var qrcode = function() {
     @media (prefers-reduced-motion: reduce) { .game-tile { animation: none; } }
     [data-action="mv-settings"] svg { width: 19px; height: 19px; }
     #wishSheet .btn-paste { background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,0) 62%), var(--accent); }
+    /* ряды с прокруткой: место под тень, чтобы низ кнопок не срезался */
+    .ppl-row, #dishConsumers, .ws-vars { padding-top: 2px; padding-bottom: 8px; margin-bottom: -8px; } .ppl-row { min-height: 46px; margin-top: 6px; } #dishConsumers { margin-top: -2px; }
+    .ana-cats { padding: 2px 2px 8px; margin: -2px -2px 0; }
+    .fu-chips { padding-bottom: 8px; margin-bottom: 6px; } .stick > .fu-chips { margin-bottom: -2px; } .mv-tools .fu-chips { padding-bottom: 0; margin-bottom: 0; }
 </style>
 
 </head>
