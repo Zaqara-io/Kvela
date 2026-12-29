@@ -26,15 +26,15 @@ window.kvIdbOpen=function(){return mig.then(function(){return op(N)})};
     html { background: #05070d; }
     #kvSplash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #05070d; transition: opacity .42s ease, visibility 0s .42s; animation: kvsSafe 0s 9s forwards; }
     #kvSplash.go { opacity: 0; visibility: hidden; pointer-events: none; }
-    #kvSplash svg { width: 148px; height: 148px; overflow: visible; transition: transform .42s cubic-bezier(.32,.72,0,1); }
-    #kvSplash.go svg { transform: scale(1.12); }
-    #kvSplash g { transform-box: view-box; transform-origin: 90px 90px; opacity: 0; animation: kvsDrop .62s cubic-bezier(.22,.9,.28,1) forwards; will-change: transform, opacity; }
-    #kvSplash g:nth-of-type(2) { animation-delay: .14s; } #kvSplash g:nth-of-type(3) { animation-delay: .28s; } #kvSplash g:nth-of-type(4) { animation-delay: .42s; }
-    #kvSplash g:nth-of-type(5) { animation: kvsK .5s .62s cubic-bezier(.22,.9,.28,1) forwards; }
+    #kvSplash div { position: relative; width: 148px; height: 148px; transition: transform .42s cubic-bezier(.32,.72,0,1); }
+    #kvSplash.go div { transform: scale(1.12); }
+    #kvSplash svg { position: absolute; inset: 0; width: 148px; height: 148px; overflow: visible; opacity: 0; animation: kvsDrop .62s cubic-bezier(.22,.9,.28,1) .06s forwards; will-change: transform, opacity; }
+    #kvSplash svg:nth-of-type(2) { animation-delay: .2s; } #kvSplash svg:nth-of-type(3) { animation-delay: .34s; } #kvSplash svg:nth-of-type(4) { animation-delay: .48s; }
+    #kvSplash svg:nth-of-type(5) { animation: kvsK .5s .68s cubic-bezier(.22,.9,.28,1) forwards; }
     @keyframes kvsDrop { from { opacity: 0; transform: translateY(-34px) scale(1.22); } to { opacity: 1; transform: none; } }
     @keyframes kvsK { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
     @keyframes kvsSafe { to { visibility: hidden; } }
-    @media (prefers-reduced-motion: reduce) { #kvSplash g { animation: none !important; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { #kvSplash svg { animation: none !important; opacity: 1; } }
   </style>
   <title>Kvela</title>
   <meta name="apple-mobile-web-app-title" content="Kvela" />
@@ -4352,10 +4352,26 @@ var qrcode = function() {
     #pzView.on { display: block; } #pzView.show { opacity: 1; }
     #pzView img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; will-change: transform; transform: scale(.94); transition: transform .26s cubic-bezier(.32,.72,0,1); -webkit-user-drag: none; }
     #pzView.show img { transform: none; }
+    /* ===== 8.8 ===== */
+    #rcpList .rcp-row { background: linear-gradient(var(--fill), var(--fill)), var(--sheet-solid, var(--card-solid)); text-align: left; color: var(--text); font-size: 17px; font-weight: 600; min-height: 60px; }
+    .rcp-ic { font-size: 26px; width: 34px; text-align: center; flex: none; } .rcp-go { color: var(--muted); font-size: 22px; }
+    .rcp-sec { font-size: 13px; font-weight: 700; color: var(--muted); margin: 14px 4px 8px; }
+    ul.rcp-txt, ol.rcp-txt { margin: 0; padding: 14px 16px 14px 36px; font-size: 16.5px; line-height: 1.45; } .rcp-txt li { margin: 0 0 8px; } .rcp-txt li:last-child { margin: 0; }
+    .rcp-btns { display: flex; gap: 8px; margin-top: 16px; } .rcp-btns button { flex: 1; } .rcp-red { color: var(--danger, #ff453a) !important; }
+    .rcp-form { display: flex; flex-direction: column; } .rcp-form input, .rcp-form textarea { width: 100%; box-sizing: border-box; font-size: 16px; } .rcp-form textarea { resize: none; line-height: 1.45; } .rcp-form .btn-primary { margin-top: 14px; }
+    /* «Итоги года»: палец на карточке листает только вбок */
+    .wr-track { touch-action: pan-x; overscroll-behavior: contain; }
+    .wr-card, .wr-card img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none !important; } .wr-card img { pointer-events: none; }
+    /* таблетка переключателей: тянется одинаково на любой вкладке и не выходит за края */
+    #tabbar .tab-thumb, :is(#modeSeg, #hubSeg) .seg-thumb { transition: transform .46s cubic-bezier(.32,.72,0,1), width .4s ease, opacity .2s ease !important; }
+    @keyframes jelly { 0% { scale: 1 1; } 40% { scale: 1.045 .95; } 100% { scale: 1 1; } }
+    /* профиль: окно сразу нужной высоты, без подпрыгивания во время открытия */
+    #meSheet .sheet-panel { height: calc(100dvh - var(--safe-t) - 28px - max(8px, calc(var(--safe-b, env(safe-area-inset-bottom)) - 20px))); }
+
   </style>
 </head>
 <body>
-  <div id="kvSplash" aria-hidden="true"><svg viewBox="0 0 180 180"><g><rect x="12" y="12" width="156" height="156" rx="39" fill="#2a2e3a" stroke="rgba(255,255,255,.34)" stroke-width="1.6"/></g><g><rect x="30" y="30" width="120" height="120" rx="30" fill="#3a3f4d" stroke="rgba(255,255,255,.38)" stroke-width="1.6"/></g><g><rect x="47" y="47" width="86" height="86" rx="22" fill="#4b5161" stroke="rgba(255,255,255,.42)" stroke-width="1.6"/></g><g><rect x="62" y="62" width="56" height="56" rx="14" fill="#8a93ab" stroke="rgba(255,255,255,.6)" stroke-width="1.6"/></g><g fill="#fff"><path d="M76 76h8v28h-8z"/><path d="M86 90l11-14h10L95 90z"/><path d="M86 92h9l12 12H97z"/></g></svg></div>
+  <div id="kvSplash" aria-hidden="true"><div><svg viewBox="0 0 180 180"><rect x="12" y="12" width="156" height="156" rx="39" fill="#2a2e3a" stroke="rgba(255,255,255,.34)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180"><rect x="30" y="30" width="120" height="120" rx="30" fill="#3a3f4d" stroke="rgba(255,255,255,.38)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180"><rect x="47" y="47" width="86" height="86" rx="22" fill="#4b5161" stroke="rgba(255,255,255,.42)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180"><rect x="62" y="62" width="56" height="56" rx="14" fill="#8a93ab" stroke="rgba(255,255,255,.6)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180" fill="#fff"><path d="M76 76h8v28h-8z"/><path d="M86 90l11-14h10L95 90z"/><path d="M86 92h9l12 12H97z"/></svg></div></div>
   <script>window.__kvT0 = performance.now();</script>
   <div class="bg"><i class="tint t-order"></i><i class="tint t-apps"></i><i class="tint t-games"></i></div>
   <div class="toast glass" id="toast"><span id="toastText"></span><button id="toastBtn" class="hidden"></button></div>
@@ -4546,6 +4562,10 @@ var qrcode = function() {
         <button class="game-tile wide" data-action="open-app" data-v="wishSheet" style="animation-delay:240ms">
           <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.800 4.900 12.900a4.700 4.700 0 0 1 0-6.700 4.700 4.700 0 0 1 6.600 0l.5.5.5-.5a4.700 4.700 0 0 1 6.600 6.700z" fill="currentColor" fill-opacity=".16"/></svg></div>
           <div><div class="gt" data-i18n="ws_title"></div><div class="gs ellipsis" data-i18n="ws_sub"></div></div><span class="tile-q" data-action="tile-help" data-v="ws_help" role="button" aria-label="?">!</span>
+        </button>
+        <button class="game-tile wide" data-action="open-app" data-v="rcpSheet" style="animation-delay:270ms">
+          <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z" fill="currentColor" fill-opacity=".16"/><path d="M8 7.500c-.8-1 .8-2 0-3M12 7.500c-.8-1 .8-2 0-3M16 7.500c-.8-1 .8-2 0-3"/></svg></div>
+          <div><div class="gt" data-i18n="rcp_title"></div><div class="gs ellipsis" data-i18n="rcp_sub"></div></div><span class="tile-q" data-action="tile-help" data-v="rcp_help" role="button" aria-label="?">!</span>
         </button>
         <button class="game-tile wide" data-action="open-app" data-v="sport" style="animation-delay:300ms">
           <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0z" fill="currentColor" fill-opacity=".16"/><path d="M7.500 5.500H4.200c0 3.200 1.300 5 3.800 5.300M16.500 5.500h3.300c0 3.200-1.300 5-3.800 5.300M12 14v3.500M8.500 20.500h7M9.800 20.500c0-1.800.8-3 2.200-3s2.200 1.200 2.200 3"/></svg></div>
@@ -5048,6 +5068,25 @@ var qrcode = function() {
     </div>
   </div>
 
+  <!-- Шторка: Блюда -->
+  <div class="sheet" id="rcpSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 data-i18n="rcp_title"></h2></div></div>
+      <div class="sheet-body"><div class="stick"><button class="btn-primary btn-block btn-lg" data-action="rcp-new" data-i18n="rcp_add" style="margin-bottom:8px;"></button></div><div id="rcpList"></div></div>
+    </div>
+  </div>
+  <div class="sheet" id="rcpItem">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="rcpHead"></h2></div></div>
+      <div class="sheet-body"><div id="rcpBody"></div></div>
+    </div>
+  </div>
+  <div class="sheet" id="rcpEdit">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 id="rcpEditHead"></h2></div></div>
+      <div class="sheet-body"><div class="rcp-form"><input id="rcpName" type="text" maxlength="80" autocomplete="off" data-i18n-ph="rcp_name"><div class="rcp-sec" data-i18n="rcp_ing"></div><textarea id="rcpIng" rows="6" data-i18n-ph="rcp_ingph"></textarea><div class="rcp-sec" data-i18n="rcp_how"></div><textarea id="rcpHow" rows="8" data-i18n-ph="rcp_howph"></textarea><button class="btn-primary btn-block btn-lg" data-action="rcp-save" data-i18n="rcp_save"></button></div></div>
+    </div>
+  </div>
   <!-- Шторка: Итоги года -->
   <div class="sheet" id="wrapSheet">
     <div class="sheet-panel">
@@ -9447,7 +9486,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '8.7', APP_DATE = '28.12.2026';
+    const APP_VER = '8.8', APP_DATE = '29.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -10006,7 +10045,9 @@ var qrcode = function() {
 
     /* ===== 1.30: стекло — синхронизация капли, шапка-таблетка ===== */
     (() => {
-      const jelly = el => { if (!el) return; el.classList.remove('jelly'); void el.offsetWidth; el.classList.add('jelly'); clearTimeout(el._jT); el._jT = setTimeout(() => el.classList.remove('jelly'), 600); };
+      const jelly = el => { if (!el) return; el.classList.remove('jelly'); void el.offsetWidth;
+        const m = /translateX\((-?[\d.]+)(%|px)\)/.exec(el.style.transform); if (m) el.style.transformOrigin = m[2] === '%' ? `${+m[1] + 50}% 50%` : `calc(50% + ${m[1]}px) 50%`;
+        el.classList.add('jelly'); clearTimeout(el._jT); el._jT = setTimeout(() => { el.classList.remove('jelly'); el.style.transformOrigin = ''; }, 600); };
       const _st = showTab; showTab = function (tab) { const was = currentTab; _st(tab); if (tabGroup(was) !== tabGroup(currentTab)) jelly($('tabThumb')); };
       const _ss = setSeg; setSeg = function (id, v) { const seg = $(id), on = seg && seg.querySelector('button.on'); _ss(id, v); const now = seg && seg.querySelector('button.on'); if (on && now && on !== now) jelly(seg.querySelector('.seg-thumb')); };
       // таблетка
@@ -10594,6 +10635,8 @@ var qrcode = function() {
       };
       let catMemo = {};
       const catOf = x => { const l = catList(); if (x.cat && l.some(c => c.id === x.cat)) return x.cat; const k = [x.t, x.k, x.u].join('|'), m = catMemo[x.id]; if (m && m.k === k) return m.c; const c = guessCat(x); catMemo[x.id] = { k, c }; return c; };
+      // объём нужен духам и еде; у остального показываем, только если это настоящий вес или литры; у часов никогда
+      const volOk = x => { const c = catOf(x); return c !== 'watch' && (c === 'perf' || c === 'food' || /\d\s*(ml|мл|l|л|g|г|kg|кг|oz)(?![\p{L}])/iu.test(x.v || '')); };
       let only = '';
       const busy = new Set(), pics = {}; let cur = '';
       const isOpen = id => $(id).classList.contains('open');
@@ -10633,7 +10676,7 @@ var qrcode = function() {
 
       const card = x => {
         const wait = busy.has(x.id), g = gel(x);
-        return `<button class="ws-card ${wait ? 'wait' : ''}" data-action="ws-item" data-id="${esc(x.id)}"><span class="ws-pic ${picOf(x) ? 'has' : ''}">${NOPIC}${img(x)}${x.v && !wait ? `<span class="ws-vol">${esc(x.v)}</span>` : ''}</span>${wait ? '<span class="ln"></span><span class="ln"></span>'
+        return `<button class="ws-card ${wait ? 'wait' : ''}" data-action="ws-item" data-id="${esc(x.id)}"><span class="ws-pic ${picOf(x) ? 'has' : ''}">${NOPIC}${img(x)}${x.v && !wait && volOk(x) ? `<span class="ws-vol">${esc(x.v)}</span>` : ''}</span>${wait ? '<span class="ln"></span><span class="ln"></span>'
           : `<span class="pr ${x.p ? '' : 'no'}">${x.p ? esc(money(x.p, x.c)) + (x.op > x.p ? ` <s>${esc(money(x.op, x.c))}</s>` : '') + (g ? ` <small>${esc(g)}</small>` : '') : esc(t('ws_noprice'))}</span><span class="nm">${esc(x.t || t('ws_neu'))}</span>`}${x.h ? `<span class="sh">${esc(x.h)}</span>` : ''}</button>`;
       };
       const drawAdd = () => { $('wsPaste').textContent = t($('wsUrl').value.trim() ? 'ws_add' : 'ws_paste'); };
@@ -10650,6 +10693,7 @@ var qrcode = function() {
       }
       function drawItem() {
         const x = find(cur); if (!x || !isOpen('wishItem')) return;
+        $('wsVol').parentElement.classList.toggle('hidden', !volOk(x));
         $('wsHead').textContent = x.h || t('ws_title');
         $('wsPic').classList.toggle('has', !!picOf(x)); $('wsPic').softHTML = NOPIC + img(x) + CAM;
         if (document.activeElement !== $('wsName')) $('wsName').value = x.t || '';
@@ -12068,6 +12112,7 @@ var qrcode = function() {
         salesSheet: () => { let b = ''; try { const w = salesWin(); b = w && w.akBusy ? w.akBusy() : ''; } catch (e) {} return b ? up(t('bg_open_x', { x: b }), 'done') : null; },
         sport: () => { const u = ufcInfo(), f = ftInfo(); return f && f.live ? up(`${f.a} ${f.sc} ${f.b} · ${f.k}`) : u && u.live ? up(u.a ? `${u.a} – ${u.b}` : t('uf_live')) : null; },
         wishSheet: () => wishInfo().busy ? up(t('ws_find')) : null,
+        rcpSheet: () => null,
         billiard: () => { const b = state.billiard, c = Number(b.cur1) || Number(b.cur2); return c || BC().run ? up(`${t('g_live')} · ${Number(b.cur1) || 0} : ${Number(b.cur2) || 0}`) : null; },
         impostor: () => imp.phase !== 'setup' ? up(t('g_live')) : null,
         joker: () => { if (!jkIsLive()) return null; const g = state.joker.current; return up(`${t('g_live')} · ${g.deals.length}/${jkPlan(g.type).length}`); },
@@ -12078,6 +12123,8 @@ var qrcode = function() {
 
       const kept = new Map(); let salesT = 0; // окно закрыто во время дела → вернётся в то же место
       window.userClose = id => {
+        // открыто из общего поиска: посмотрел и закрыл, ничего не остаётся «запущенным»
+        if (window.gsFrom && window.gsFrom.has(id) && isOpen(id)) { window.gsFrom.delete(id); kept.delete(id); if (id === 'mvSheet') actions['mv-q-clear'](); closeSheet(id); tilesRefresh(); return; }
         const f = sheetLive(id); if (!f || !isOpen(id)) { closeSheet(id); return; }
         const sb = $(id).querySelector('.sheet-body');
         if (f() || id === 'mvSheet') kept.set(id, sb ? sb.scrollTop : 0); else kept.delete(id);
@@ -12090,7 +12137,7 @@ var qrcode = function() {
       };
       const back = (id, run) => { const top = kept.get(id); kept.delete(id); run(); const sb = $(id).querySelector('.sheet-body'); if (sb && top) sb.scrollTop = top; };
       const _os45 = openSheet; openSheet = function (id) { if (id in seen) seen[id] = true; if (id === 'salesSheet') clearTimeout(salesT); return _os45.apply(this, arguments); };
-      const _oa45 = actions['open-app']; actions['open-app'] = el => { if (el.dataset.v === 'sport') el = { dataset: { v: window.sportId() } }; back(el.dataset.v, () => _oa45(el)); };
+      const _oa45 = actions['open-app']; actions['open-app'] = el => { if (window.gsFrom) window.gsFrom.delete(el.dataset.v); if (el.dataset.v === 'sport') el = { dataset: { v: window.sportId() } }; back(el.dataset.v, () => _oa45(el)); };
       const _og45 = actions['open-game']; actions['open-game'] = el => {
         const v = el.dataset.v, id = GAME_SHEET[v];
         back(id, () => { if (v === 'impostor' && imp.phase !== 'setup') openSheet(id); else _og45(el); });
@@ -12186,6 +12233,10 @@ var qrcode = function() {
           small: () => { const u = spNext(); return u ? `<b>${esc(u.s)}</b> ${esc(u.when)}` : esc(t('ft_ssub')); },
           line: big => { const u = spNext(); return !u ? t('ft_ssub') : big || !u.a ? `${u.s} · ${u.when}` : `${u.a} – ${u.b} · ${u.when}`; },
           big: () => { const u = spNext(); return u && u.a ? `<div class="tw-uf"><div>${u.pa}<b>${esc(u.a)}</b></div><span class="${u.uf ? '' : 'ft-x'}">${esc(u.uf ? 'VS' : u.sc || '–')}</span><div>${u.pb}<b>${esc(u.b)}</b></div></div>` : hint(t('ft_shelp')); } },
+        rcpSheet: {
+          small: () => esc(t('rcp_n', { n: window.rcpCount ? window.rcpCount() : 0 })),
+          line: () => t('rcp_sub'),
+          big: () => hint(t('rcp_sub')) },
         wishSheet: {
           small: () => { const w = wishInfo(); return w.n ? esc(t('ws_want', { n: '\u0001' })).replace('\u0001', `<b>${w.n}</b>`) : esc(t('ws_sub')); },
           line: big => { const w = wishInfo(); return !w.n ? t('ws_sub') : big ? t('ws_want', { n: w.n }) : w.sum.filter(Boolean).join(' · '); },
@@ -13314,12 +13365,12 @@ var qrcode = function() {
       Object.assign(actions, {
         'gs-open': () => { haptic('light'); gsOpen(); },
         'gs-app': el => { const tile = document.querySelector(`.game-tile[data-v="${el.dataset.v}"]`); leave(); if (tile) setTimeout(() => tile.click(), 250); },
-        'gs-mv': el => { const { id, n, mine } = el.dataset; openApp('mvSheet'); if (mine) { setTimeout(() => { if (mvFind(id)) mvOpen(id); }, 380); return; } $('mvQ').value = n; $('mvQ').dispatchEvent(new Event('input', { bubbles: true })); },
+        'gs-mv': el => { const { id, n, mine } = el.dataset; openApp('mvSheet'); (window.gsFrom = window.gsFrom || new Set()).add('mvSheet'); if (mine) { setTimeout(() => { if (mvFind(id)) mvOpen(id); }, 380); return; } $('mvQ').value = n; $('mvQ').dispatchEvent(new Event('input', { bubbles: true })); },
         'gs-friend': el => actions['open-friend'](el),
         'gs-hist': () => actions['open-history'](),
         'gs-fx': el => { fxUi().rateCur = el.dataset.v; fxSave(); gsClose(); showTab('order'); actions['order-mode']($('modeSeg').querySelector('[data-v="fx"]')); renderFx(); window.scrollTo({ top: 0 }); },
         'gs-fuel': () => { gsClose(); showTab('order'); actions['order-mode']($('modeSeg').querySelector('[data-v="fuel"]')); window.scrollTo({ top: 0 }); },
-        'gs-sale': el => { const id = el.dataset.id; openApp('salesSheet'); let n = 0; (function w() { const s = salesW(); if (s && s.akOpenBc) return s.akOpenBc(id); if (++n < 60) setTimeout(w, 100); })(); }
+        'gs-sale': el => { const id = el.dataset.id; openApp('salesSheet'); (window.gsFrom = window.gsFrom || new Set()).add('salesSheet'); let n = 0; (function w() { const s = salesW(); if (s && s.akOpenBc) return s.akOpenBc(id); if (++n < 60) setTimeout(w, 100); })(); }
       });
       { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); q.placeholder = t('gs_ph'); }; }
       q.placeholder = t('gs_ph');
@@ -13427,6 +13478,91 @@ var qrcode = function() {
       ['alSheet', 'sigSheet', 'salesSheet'].forEach(id => mo.observe($(id), { attributes: true, attributeFilter: ['class'] }));
       const al = applyLang; applyLang = function () { al.apply(this, arguments); draw(); };
       draw();
+    }
+
+    /* ===== 8.8: «Блюда»: что нужно и как готовить ===== */
+    {
+      const L = {
+        ru: { title: 'Блюда', sub: 'Что нужно и как готовить', help: 'Нажми на блюдо: увидишь, что нужно и как готовить. «Добавить блюдо»: запиши свой рецепт. Смахни влево, чтобы удалить.', add: 'Добавить блюдо', ing: 'Что нужно', how: 'Как готовить', name: 'Название', ingph: 'Каждый продукт с новой строки', howph: 'Каждый шаг с новой строки', save: 'Сохранить', edit: 'Изменить', del: 'Удалить', gone: 'Удалено: {x}', n: 'Блюд: {n}', empty: 'Пока пусто' },
+        ka: { title: 'კერძები', sub: 'რა გჭირდება და როგორ მოამზადო', help: 'დააჭირე კერძს: ნახავ, რა გჭირდება და როგორ მოამზადო. „კერძის დამატება“: ჩაწერე შენი რეცეპტი. წასაშლელად გაუსვი მარცხნივ.', add: 'კერძის დამატება', ing: 'რა გჭირდება', how: 'მომზადება', name: 'სახელი', ingph: 'თითო პროდუქტი ახალ ხაზზე', howph: 'თითო ნაბიჯი ახალ ხაზზე', save: 'შენახვა', edit: 'შეცვლა', del: 'წაშლა', gone: 'წაიშალა: {x}', n: 'კერძები: {n}', empty: 'ჯერ ცარიელია' },
+        en: { title: 'Dishes', sub: 'What you need and how to cook', help: 'Tap a dish to see what you need and how to cook it. “Add dish” saves your own recipe. Swipe left to delete.', add: 'Add dish', ing: 'Ingredients', how: 'Method', name: 'Name', ingph: 'One product per line', howph: 'One step per line', save: 'Save', edit: 'Edit', del: 'Delete', gone: 'Deleted: {x}', n: 'Dishes: {n}', empty: 'Nothing yet' },
+        de: { title: 'Gerichte', sub: 'Zutaten und Zubereitung', help: 'Tippe auf ein Gericht: Zutaten und Zubereitung. „Gericht hinzufügen“ speichert dein Rezept. Nach links wischen zum Löschen.', add: 'Gericht hinzufügen', ing: 'Zutaten', how: 'Zubereitung', name: 'Name', ingph: 'Ein Produkt pro Zeile', howph: 'Ein Schritt pro Zeile', save: 'Speichern', edit: 'Ändern', del: 'Löschen', gone: 'Gelöscht: {x}', n: 'Gerichte: {n}', empty: 'Noch leer' }
+      };
+      Object.keys(L).forEach(k => { if (I18N[k]) Object.keys(L[k]).forEach(n => { I18N[k]['rcp_' + n] = L[k][n]; }); });
+      /* готовые примеры (ka и ru); их можно изменить или удалить */
+      const BASE = [
+        ['b1', '🫓', ['ხაჭაპური იმერული', 'Хачапури по-имеретински'],
+          ['ფქვილი — 500 გ\nმაწონი — 250 მლ\nკვერცხი — 1\nზეთი — 2 ს.კ.\nსოდა — ½ ჩ.კ.\nმარილი, შაქარი — თითო ½ ჩ.კ.\nიმერული ყველი — 500 გ\nკარაქი — 30 გ', 'Мука — 500 г\nМацони — 250 мл\nЯйцо — 1\nРастительное масло — 2 ст. л.\nСода — ½ ч. л.\nСоль и сахар — по ½ ч. л.\nИмеретинский сыр — 500 г\nСливочное масло — 30 г'],
+          ['მაწონში ჩაყარე სოდა, დაამატე კვერცხი, ზეთი, მარილი და შაქარი.\nდაამატე ფქვილი და მოზილე რბილი ცომი. გააჩერე 30 წუთი.\nყველი გახეხე.\nცომი გაყავი 2 ნაწილად, შუაში ჩადე ყველი, შეკარი და გააბრტყელე.\nგამოაცხვე ტაფაზე, თავდახურული, დაბალ ცეცხლზე, თითო მხარე 5–6 წუთი.\nცხელს წაუსვი კარაქი.', 'В мацони всыпь соду, добавь яйцо, масло, соль и сахар.\nДобавь муку и замеси мягкое тесто. Дай постоять 30 минут.\nСыр натри.\nРаздели тесто на 2 части, в середину положи сыр, собери края и расплющи.\nЖарь на сковороде под крышкой на малом огне по 5–6 минут с каждой стороны.\nГорячий смажь сливочным маслом.']],
+        ['b2', '🫘', ['ლობიო', 'Лобио'],
+          ['წითელი ლობიო — 500 გ\nხახვი — 2\nნიორი — 3 კბილი\nქინძი — 1 შეკვრა\nზეთი — 3 ს.კ.\nუცხო სუნელი, ქონდარი, წიწაკა\nმარილი', 'Красная фасоль — 500 г\nЛук — 2\nЧеснок — 3 зубчика\nКинза — 1 пучок\nРастительное масло — 3 ст. л.\nУцхо-сунели, чабер, перец\nСоль'],
+          ['ლობიო დაალბე ღამით.\nმოხარშე ახალ წყალში, დაბალ ცეცხლზე, 1.5–2 საათი, სანამ კარგად დარბილდება.\nხახვი მოშუშე ზეთში.\nლობიოს ნაწილი დაჭყლიტე.\nდაამატე ხახვი, ნიორი, სანელებლები და მარილი, ადუღე კიდევ 10 წუთი.\nბოლოს ჩაყარე ქინძი.', 'Фасоль замочи на ночь.\nВари в свежей воде на малом огне 1,5–2 часа, до мягкости.\nЛук обжарь на масле.\nЧасть фасоли разомни.\nДобавь лук, чеснок, специи и соль, вари ещё 10 минут.\nВ конце всыпь кинзу.']],
+        ['b3', '🍲', ['ხარჩო', 'Харчо'],
+          ['საქონლის ხორცი — 700 გ\nბრინჯი — 100 გ\nხახვი — 2\nტომატის პასტა — 1 ს.კ.\nტყემალი — 2 ს.კ.\nნიგოზი — 80 გ\nნიორი — 3 კბილი\nხმელი სუნელი, წიწაკა, მარილი\nქინძი', 'Говядина — 700 г\nРис — 100 г\nЛук — 2\nТоматная паста — 1 ст. л.\nТкемали — 2 ст. л.\nГрецкие орехи — 80 г\nЧеснок — 3 зубчика\nХмели-сунели, перец, соль\nКинза'],
+          ['ხორცი დაჭერი და ხარშე 2.5 ლ წყალში 1.5 საათი, ქაფი მოხადე.\nხახვი მოშუშე ტომატის პასტასთან ერთად.\nბულიონში ჩაამატე ბრინჯი და ხახვი, ხარშე 15 წუთი.\nდაამატე ტყემალი, დაფქული ნიგოზი და სანელებლები.\nბოლოს ნიორი და ქინძი. გააჩერე 10 წუთი.', 'Мясо нарежь и вари в 2,5 л воды 1,5 часа, снимая пену.\nЛук обжарь с томатной пастой.\nВ бульон положи рис и лук, вари 15 минут.\nДобавь ткемали, молотые орехи и специи.\nВ конце чеснок и кинзу. Дай настояться 10 минут.']],
+        ['b4', '🍆', ['ბადრიჯანი ნიგვზით', 'Баклажаны с орехами'],
+          ['ბადრიჯანი — 3\nნიგოზი — 200 გ\nნიორი — 2 კბილი\nძმარი — 1 ს.კ.\nუცხო სუნელი, ყვითელი ყვავილი, წიწაკა\nმარილი, ზეთი\nბროწეული', 'Баклажаны — 3\nГрецкие орехи — 200 г\nЧеснок — 2 зубчика\nУксус — 1 ст. л.\nУцхо-сунели, имеретинский шафран, перец\nСоль, растительное масло\nГранат'],
+          ['ბადრიჯანი დაჭერი სიგრძეზე, მოაყარე მარილი და გააჩერე 30 წუთი.\nგაწურე და შეწვი ორივე მხრიდან.\nნიგოზი და ნიორი დაფქვი, დაამატე სანელებლები, ძმარი და ცოტა წყალი.\nწაუსვი ბადრიჯანს და დაახვიე.\nზემოდან მოაყარე ბროწეული.', 'Баклажаны нарежь вдоль, посоли и оставь на 30 минут.\nОтожми и обжарь с двух сторон.\nОрехи и чеснок измельчи, добавь специи, уксус и немного воды.\nНамажь баклажаны и сверни.\nПосыпь гранатом.']],
+        ['b5', '🥘', ['აჯაფსანდალი', 'Аджапсандал'],
+          ['ბადრიჯანი — 2\nკარტოფილი — 3\nბულგარული წიწაკა — 2\nპომიდორი — 4\nხახვი — 2\nნიორი — 3 კბილი\nქინძი, რეჰანი\nზეთი, მარილი, წიწაკა', 'Баклажаны — 2\nКартофель — 3\nСладкий перец — 2\nПомидоры — 4\nЛук — 2\nЧеснок — 3 зубчика\nКинза, базилик\nРастительное масло, соль, перец'],
+          ['ბოსტნეული დაჭერი კუბებად.\nხახვი მოშუშე, დაამატე კარტოფილი, შემდეგ ბადრიჯანი და წიწაკა.\nდაამატე პომიდორი და ჩააცხე თავდახურული 25–30 წუთი.\nბოლოს ნიორი, მწვანილი და მარილი.', 'Овощи нарежь кубиками.\nОбжарь лук, добавь картофель, потом баклажаны и перец.\nДобавь помидоры и туши под крышкой 25–30 минут.\nВ конце чеснок, зелень и соль.']],
+        ['b6', '🥟', ['ხინკალი', 'Хинкали'],
+          ['ფქვილი — 1 კგ\nწყალი — 500 მლ (ცომისთვის)\nფარში (საქონელი და ღორი) — 800 გ\nხახვი — 2\nწყალი — 300 მლ (ფარშისთვის)\nძირა, წიწაკა, მარილი', 'Мука — 1 кг\nВода — 500 мл (для теста)\nФарш (говядина и свинина) — 800 г\nЛук — 2\nВода — 300 мл (в фарш)\nТмин, перец, соль'],
+          ['მოზილე მაგარი ცომი და გააჩერე 30 წუთი.\nფარშს დაამატე ხახვი და სანელებლები, ნელ-ნელა ჩაასხი წყალი და აურიე.\nცომი გააბრტყელე, ამოჭერი წრეები, ჩადე ფარში და შეკარი ნაოჭებით.\nხარშე მარილიან მდუღარე წყალში 12–15 წუთი.', 'Замеси крутое тесто и дай постоять 30 минут.\nВ фарш добавь лук и специи, понемногу влей воду и вымешай.\nРаскатай тесто, вырежи круги, положи фарш и собери складками.\nВари в кипящей подсоленной воде 12–15 минут.']]
+      ];
+      const KEY = 'kvela_recipes';
+      let db = { own: [], off: [] };
+      try { const r = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; db = { own: Array.isArray(r.own) ? r.own : [], off: Array.isArray(r.off) ? r.off : [] }; } catch (e) {}
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+      const li = () => state.lang === 'ka' ? 0 : 1;
+      const all = () => [
+        ...db.own,
+        ...BASE.filter(b => !db.off.includes(b[0])).map(b => ({ id: b[0], ic: b[1], n: b[2][li()], ing: b[3][li()], how: b[4][li()] }))
+      ];
+      const find = id => all().find(d => d.id === id);
+      let cur = '', editing = '';
+      const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+      const draw = () => {
+        const l = all();
+        $('rcpList').softHTML = l.length ? l.map(d => `<div class="frs"><div class="frs-del"><button data-action="rcp-del" data-id="${esc(d.id)}">${t('delete')}</button></div><button class="frs-row rcp-row" data-action="rcp-open" data-id="${esc(d.id)}"><span class="rcp-ic">${esc(d.ic || '🍽')}</span><span class="grow">${esc(d.n)}</span><span class="rcp-go">›</span></button></div>`).join('') : `<div class="muted" style="text-align:center; padding:28px 0;">${t('rcp_empty')}</div>`;
+      };
+      const drawItem = () => {
+        const d = find(cur); if (!d) return;
+        $('rcpHead').textContent = d.n;
+        const sec = (title, list, tag) => list.length ? `<div class="rcp-sec">${title}</div><${tag} class="card rcp-txt">${list.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>` : '';
+        $('rcpBody').innerHTML = sec(t('rcp_ing'), lines(d.ing), 'ul') + sec(t('rcp_how'), lines(d.how), 'ol') + `<div class="rcp-btns"><button class="btn-plain" data-action="rcp-edit">${t('rcp_edit')}</button><button class="btn-plain rcp-red" data-action="rcp-del" data-id="${esc(d.id)}">${t('rcp_del')}</button></div>`;
+      };
+      const form = d => {
+        editing = d ? d.id : '';
+        $('rcpEditHead').textContent = d ? d.n : t('rcp_add');
+        $('rcpName').value = d ? d.n : ''; $('rcpIng').value = d ? d.ing : ''; $('rcpHow').value = d ? d.how : '';
+        openSheet('rcpEdit');
+      };
+      Object.assign(actions, {
+        'rcp-open': el => { cur = el.dataset.id; drawItem(); openSheet('rcpItem'); },
+        'rcp-new': () => form(null),
+        'rcp-edit': () => form(find(cur)),
+        'rcp-save': () => {
+          const n = $('rcpName').value.trim(); if (!n) { $('rcpName').focus(); return; }
+          const old = editing && find(editing), d = { id: 'd' + uid(), ic: old ? old.ic : '🍽', n: n.slice(0, 80), ing: $('rcpIng').value.trim(), how: $('rcpHow').value.trim() };
+          const i = db.own.findIndex(x => x.id === editing);
+          if (i >= 0) db.own[i] = { ...d, id: editing };
+          else { if (editing) db.off.push(editing); db.own.unshift(d); }
+          cur = i >= 0 ? editing : d.id; save(); draw(); drawItem(); closeSheet('rcpEdit'); haptic('success'); tilesRefresh();
+        },
+        'rcp-del': el => {
+          const id = el.dataset.id, d = find(id); if (!d) return;
+          const snap = JSON.stringify(db), i = db.own.findIndex(x => x.id === id);
+          if (i >= 0) db.own.splice(i, 1); else db.off.push(id);
+          save(); draw(); closeSheet('rcpItem'); tilesRefresh(); haptic('medium');
+          toast(t('rcp_gone', { x: d.n }), { label: t('undo'), fn: () => { db = JSON.parse(snap); save(); draw(); tilesRefresh(); } });
+        }
+      });
+      const words = () => { document.querySelectorAll('#rcpSheet [data-i18n], #rcpEdit [data-i18n], #appGrid [data-v="rcpSheet"] [data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); }); document.querySelectorAll('#rcpEdit [data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); }); };
+      { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); words(); draw(); }; }
+      { const _oa = actions['open-app']; actions['open-app'] = el => { if (el.dataset.v === 'rcpSheet') { draw(); openSheet('rcpSheet'); } else _oa(el); }; }
+      window.rcpCount = () => all().length;
+      words(); draw();
     }
 
     /* ---------- Старт ---------- */
