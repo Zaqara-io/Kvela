@@ -4291,7 +4291,8 @@ var qrcode = function() {
     .wr-banner { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transform: none !important; translate: none !important; scale: none !important; }
     /* 9.2: проверка скорости (временная) */
     #spGuard { position: fixed; inset: 0; z-index: 600; touch-action: none; } #spGuard span { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + 18px); transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: rgba(20, 22, 28, .88); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; }
-    .sp-t { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 13px; font-variant-numeric: tabular-nums; } .sp-t th { color: var(--muted); font-weight: 600; font-size: 11px; } .sp-t :is(th, td) { padding: 5px 2px; text-align: right; } .sp-t :is(th, td):first-child { text-align: left; } .sp-t tr + tr { border-top: .5px solid var(--hairline); } .sp-t .hot { color: var(--danger, #ff453a); font-weight: 700; } .sp-i { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .sp-t { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 13px; font-variant-numeric: tabular-nums; } .sp-t th { color: var(--muted); font-weight: 600; font-size: 11px; } .sp-t :is(th, td) { padding: 5px 2px; text-align: right; } .sp-t :is(th, td):first-child { text-align: left; } .sp-t tr + tr { border-top: .5px solid var(--hairline); } .sp-t .hot { color: var(--danger, #ff453a); font-weight: 700; } .sp-i { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .sp-c { position: relative; } .sp-c .sp-t { font-size: 15px; margin: 2px 0 0; } .sp-c .sp-t td { padding: 8px 2px; } .sp-c .sp-t td:last-child { white-space: nowrap; padding-left: 12px; } .sp-n { font-size: 52px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; } .sp-n.ok { color: var(--ok, #30d158); } .sp-n.hot { color: var(--danger, #ff453a); } .sp-s { font-size: 15px; font-weight: 800; text-align: left; margin-top: 16px; } .sp-h { text-align: left; margin-top: 12px; } .sp-q { position: absolute; right: 16px; top: 16px; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--fill); color: var(--muted); font-weight: 800; font-size: 15px; }
     /* «Блюда»: список или карточки по две и по три в ряд */
     #rcpList { position: relative; display: grid; gap: 8px; align-items: start; padding-bottom: 4px; }
     #rcpList.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; } #rcpList.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
@@ -6389,7 +6390,7 @@ var qrcode = function() {
     };
     function growTo(id, on) {
       const s = $(id), full = s.classList.contains('full'); if (full === on || !s.classList.contains('open')) { growSet(s, on); return; }
-      growY(s, full ? 0 : growEnter(s).D); growSettle(s, on);
+      const D = growEnter(s).D; growY(s, full ? 0 : D); growSettle(s, on);
     }
     /* 11.4: раскрытие поиска. Место в шапке меняется сразу, а соседи и сама полоса доезжают только сдвигом (transform): его ведёт видеочип */
     const kvFind = (() => {
@@ -9839,11 +9840,11 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '11.7', APP_DATE = '29.12.2026';
+    const APP_VER = '11.8', APP_DATE = '29.12.2026';
     // «Что нового»: меняется вместе с APP_VER, коротко, до 3 строк: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
-      ['fast', '«Спорт» открывается быстрее', '«სპორტი» უფრო სწრაფად იხსნება', 'Sport opens faster', 'Sport öffnet schneller'],
-      ['bag', 'Акции: размер карточек кнопкой в шапке', 'აქციები: ბარათების ზომა ზედა ღილაკით', 'Sales: card size button at the top', 'Angebote: Kartengröße oben umschalten']
+      ['fast', 'Большая проверка плавности в профиле', 'სირბილის დიდი შემოწმება პროფილში', 'Full smoothness check in Profile', 'Große Flüssigkeitsprüfung im Profil'],
+      ['star', '«Спорт» открывается быстрее', '«სპორტი» უფრო სწრაფად იხსნება', 'Sport opens faster', 'Sport öffnet schneller']
     ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
@@ -13999,66 +14000,174 @@ var qrcode = function() {
       words();
     }
 
-    /* ===== 9.2: проверка скорости на самом телефоне (временная). Открывает разделы, ничего не меняет и никуда не отправляет ===== */
+    /* ===== 11.8: плавность. Запись рывков во время обычного использования и большая проверка. Всё лежит только в телефоне; в отчёте названия окон и кнопок и числа, без имён, сумм и текстов ===== */
     {
+      const KEY = 'kv_perf', now = () => performance.now(), chan = new MessageChannel(), after = []; chan.port1.onmessage = () => { const f = after.shift(); if (f) f(); };
+      const post = f => { after.push(f); chan.port2.postMessage(0); };
+      let P = null; try { P = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+      if (!P || P.v !== APP_VER) P = { v: APP_VER, t: Date.now(), m: {}, x: {}, e: {} }; // новая версия: запись с нуля
+      let saveT = 0, on = false, S = null, scrollAt = 0;
+      const saveNow = () => { clearTimeout(saveT); saveT = 0; const k = Object.keys(P.m); if (k.length > 160) k.sort((a, b) => P.m[a].w + P.m[a].r - P.m[b].w - P.m[b].r).slice(0, k.length - 160).forEach(x => delete P.m[x]); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+      const save = () => { if (!saveT) saveT = setTimeout(saveNow, 4000); }; addEventListener('pagehide', () => { if (saveT) saveNow(); });
+      const lost = d => d > 25 ? Math.round(d / 16.7) - 1 : 0; // сколько кадров не показано
+      const ctx = () => sheetStack[sheetStack.length - 1] || ($('gsTop').classList.contains('show') ? 'gsTop' : currentTab);
+
+      /* запись: кадры считаются только после нажатия, при прокрутке и пока тянут окно */
+      const end = s => {
+        if (S === s) S = null; if (on || s.dead || s.n < 3) return;
+        const m = P.m[s.k] || (P.m[s.k] = { n: 0, r: 0, rs: 0, j: 0, w: 0, at: 0, b: 0, l: 0 });
+        m.n++; m.rs += Math.round(s.r); m.r = Math.max(m.r, Math.round(s.r)); m.j = Math.max(m.j, Math.round(s.j)); m.l += s.l; if (s.w > m.w) { m.w = Math.round(s.w); m.at = Math.round(s.at); } if (s.r > 100 || s.w > 50) m.b++;
+        save();
+      };
+      const watch = (k, ms, start) => {
+        if (on) return null; if (S) { const o = S; o.stop = true; end(o); }
+        const s = S = { k, t: start || now(), n: 0, r: 0, j: 0, w: 0, at: 0, l: 0, till: now() + ms }; let last = s.t;
+        const f = () => {
+          if (s.stop) return; const n = now(), d = n - last; last = n;
+          if (d > 1500 || document.hidden) { s.dead = s.stop = true; if (S === s) S = null; return; } // телефон отвлёкся: звонок, меню «Поделиться»
+          if (!s.n++) s.r = start ? d : 0; else { if (d > s.w) { s.w = d; s.at = n - s.t; } s.l += lost(d); }
+          if (n < s.till) requestAnimationFrame(f); else end(s);
+        };
+        requestAnimationFrame(f); return s;
+      };
+      const SAFE = /^(open-app|open-game|tab|order-mode|sp-tab|sl-tab|mv-tab|theme|lang)$/;
+      const nameOf = el => { const a = el.closest('[data-action]'); if (a) return a.dataset.action + (SAFE.test(a.dataset.action) ? ':' + a.dataset.v : ''); const i = el.closest('[id]'); return i ? '#' + i.id.replace(/\d{2,}/g, 'N') : 'x'; };
+      let clicks = 0;
+      const listen = (doc, box) => {
+        const where = () => box || ctx(), key = el => (el && el.closest ? where() + '>' + nameOf(el) : where());
+        doc.addEventListener('click', e => { clicks++; if (on || !e.isTrusted) return; const t0 = now(), s = watch(key(e.target), 700, t0); if (s) post(() => { s.j = now() - t0; }); }, { capture: true, passive: true });
+        let d = null;
+        doc.addEventListener('pointerdown', e => { d = null; if (on || !e.isTrusted || Date.now() - scrollAt < 350 || !e.target.closest) return; const b = e.target.closest('button, [data-action]'); if (b && !b.disabled && !b.closest('[data-hold], .end-all, #askBox')) d = { x: e.clientX, y: e.clientY, t: now(), k: key(b) }; const h = !box && e.target.closest('.sheet-head'); if (h && !b) d = { h: 1 }; }, { capture: true, passive: true });
+        doc.addEventListener('pointermove', () => { if (d && d.h) { if (d.h === 1) { d.h = 2; d.s = watch(where() + '>drag', 900); } else if (d.s) d.s.till = now() + 600; } }, { capture: true, passive: true });
+        doc.addEventListener('pointerup', e => { const q = d; d = null; if (!q || q.h || now() - q.t > 350 || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 8) return; const c = clicks; setTimeout(() => { if (clicks === c && !on && !document.hidden) { P.x[q.k] = (P.x[q.k] || 0) + 1; save(); } }, 600); }, { capture: true, passive: true });
+        doc.addEventListener('pointercancel', () => { d = null; }, { capture: true, passive: true });
+        doc.addEventListener('scroll', () => { scrollAt = Date.now(); if (on) return; const k = where() + '>scroll'; if (S && S.k === k) S.till = now() + 200; else if (!S) watch(k, 200); }, { capture: true, passive: true });
+      };
+      listen(document);
+      const errs = (w, box) => { const add = (m, l) => { const k = (box ? box + ': ' : '') + String(m).replace(/https?:\S+/g, 'url').replace(/(["'«]).*?["'»]/g, '…').slice(0, 110) + (l ? ' @' + l : ''); if (Object.keys(P.e).length < 30 || P.e[k]) { P.e[k] = (P.e[k] || 0) + 1; save(); } }; w.addEventListener('error', e => { if (e.message) add(e.message, e.lineno); }); w.addEventListener('unhandledrejection', e => { const r = e.reason; if (r && r.name !== 'AbortError') add(r.message || r.name || r, r.line || 0); }); };
+      errs(window);
+      new MutationObserver(() => { const f = document.querySelector('#salesWrap iframe'); if (!f || f._pf) return; f._pf = 1; f.addEventListener('load', () => { try { listen(f.contentDocument, 'salesSheet'); errs(f.contentWindow, 'sales'); } catch (e) {} }); }).observe($('salesWrap'), { childList: true });
+
+      /* проверка: сама открывает окна, листает и переключает. Ничего не меняет, в конце всё как было */
       const T = {
-        ru: ['Проверка скорости', 'Проверяю {n}, нажмите для остановки', 'мс', 'отклик', 'рывок', 'повтор', 'Запуск', 'Экран', 'к/с', 'Прокрутка', 'Фильмы', 'Желания'],
-        ka: ['სიჩქარის შემოწმება', 'ვამოწმებ {n}, შესაჩერებლად დააჭირე', 'მწ', 'რეაქცია', 'შეფერხება', 'ისევ', 'გაშვება', 'ეკრანი', 'კ/წმ', 'გადახვევა', 'ფილმები', 'სურვილები'],
-        en: ['Speed check', 'Checking {n}, tap to stop', 'ms', 'response', 'stutter', 'again', 'Launch', 'Screen', 'fps', 'Scrolling', 'Movies', 'Wishes'],
-        de: ['Tempo prüfen', 'Prüfe {n}, zum Stoppen tippen', 'ms', 'Reaktion', 'Ruckler', 'erneut', 'Start', 'Bild', 'fps', 'Scrollen', 'Filme', 'Wünsche']
-      }, L = i => (T[state.lang] || T.ru)[i];
+        ru: ['Проверка плавности', 'Проверяю {n}, нажмите для остановки', 'плавных кадров', 'Где тормозит', 'Всё плавно', 'Пока ты пользовался', 'нажатие не сработало', 'ошибка', 'Отправить отчёт', 'Запуск {a} мс, экран {b} к/с', 'вкладки', 'размер карточек', 'поиск', 'прокрутка', 'развернуть', 'свернуть', 'разделы', 'мс', 'Чем больше число, тем заметнее задержка. До 50 мс глазом не видно, от 100 уже чувствуется. Приложение само записывает рывки, пока ты им пользуешься. Запись хранится только в телефоне. В отчёте названия кнопок и числа, без имён и сумм.', 'Отчёт скопирован', 'перетаскивание'],
+        ka: ['სირბილის შემოწმება', 'ვამოწმებ {n}, შესაჩერებლად დააჭირე', 'რბილი კადრი', 'სად იჭედება', 'ყველაფერი რბილადაა', 'სანამ იყენებდი', 'დაჭერამ არ იმუშავა', 'შეცდომა', 'რეპორტის გაგზავნა', 'გაშვება {a} მწ, ეკრანი {b} კ/წმ', 'ჩანართები', 'ბარათების ზომა', 'ძიება', 'გადახვევა', 'გაშლა', 'დაკეცვა', 'განყოფილებები', 'მწ', 'რაც მეტია რიცხვი, მით შესამჩნევია შეფერხება. 50 მწ-მდე თვალით არ ჩანს, 100-დან უკვე იგრძნობა. აპი თვითონ იწერს შეფერხებებს, სანამ იყენებ. ჩანაწერი მხოლოდ ტელეფონშია. რეპორტში ღილაკების სახელები და რიცხვებია, სახელებისა და თანხების გარეშე.', 'რეპორტი დაკოპირდა', 'გადათრევა'],
+        en: ['Smoothness check', 'Checking {n}, tap to stop', 'smooth frames', 'Where it lags', 'All smooth', 'While you were using it', 'tap did not work', 'error', 'Send report', 'Launch {a} ms, screen {b} fps', 'tabs', 'card size', 'search', 'scrolling', 'expand', 'fold', 'sections', 'ms', 'The bigger the number, the more visible the delay. Under 50 ms you cannot see it, from 100 you feel it. The app records stutters while you use it. The record stays on this phone. The report has button names and numbers, no names or amounts.', 'Report copied', 'dragging'],
+        de: ['Flüssigkeit prüfen', 'Prüfe {n}, zum Stoppen tippen', 'flüssige Bilder', 'Wo es hakt', 'Alles flüssig', 'Während der Nutzung', 'Tippen ohne Wirkung', 'Fehler', 'Bericht senden', 'Start {a} ms, Bild {b} fps', 'Tabs', 'Kartengröße', 'Suche', 'Scrollen', 'ausklappen', 'einklappen', 'Bereiche', 'ms', 'Je größer die Zahl, desto sichtbarer die Verzögerung. Unter 50 ms sieht man sie nicht, ab 100 spürt man sie. Die App notiert Ruckler während der Nutzung. Alles bleibt auf diesem Telefon. Im Bericht stehen Tastennamen und Zahlen, keine Namen oder Beträge.', 'Bericht kopiert', 'Ziehen']
+      }, L = (i, o) => { let s = (T[state.lang] || T.ru)[i]; Object.entries(o || {}).forEach(([k, v]) => { s = s.replace(`{${k}}`, v); }); return s; };
       const wait = ms => new Promise(r => setTimeout(r, ms));
       const btn = document.createElement('button'); btn.className = 'btn-plain btn-block'; btn.dataset.action = 'speed-check'; btn.textContent = L(0); btn.style.marginBottom = '8px'; if ($('appVer')) $('appVer').after(btn);
-      let on = false;
-      // отклик: от нажатия до первого кадра; рывок: самый долгий кадр за время движения
+      let go = false, fAll = 0, fLost = 0;
+      // r: от нажатия до первого кадра, j: работа кода, p: раскладка и рисование первого кадра, w: самый долгий кадр, at: когда он был, l: потеряно кадров
       const measure = (run, ms) => new Promise(res => {
-        const t0 = performance.now(); let first = 0, last = t0, worst = 0;
-        const f = () => { const n = performance.now(); if (!first) first = n - t0; else worst = Math.max(worst, n - last); last = n; if (n - t0 < ms) requestAnimationFrame(f); else res([first, worst]); };
-        run(); requestAnimationFrame(f);
+        const t0 = now(), o = { r: 0, j: 0, p: 0, w: 0, at: 0, l: 0 }; let last = t0, first = true;
+        const f = () => { const n = now(), d = n - last; last = n; if (first) { first = false; o.r = d; post(() => { o.p = now() - n; }); } else { if (d > o.w) { o.w = d; o.at = n - t0; } o.l += lost(d); fLost += lost(d); } if (n - t0 < ms) requestAnimationFrame(f); else { fAll += (n - t0) / 16.7; res(o); } };
+        run(); o.j = now() - t0; requestAnimationFrame(f);
       });
-      const scroll = (el, ms) => { let y = 0; return measure(() => { const t0 = performance.now(), go = () => { y += 14; el.scrollTop = y; if (performance.now() - t0 < ms - 60) requestAnimationFrame(go); }; go(); }, ms); };
-      const nm = v => { const x = document.querySelector(`.game-tile[data-v="${v}"] .gt`); return x ? x.textContent.trim() : v; };
+      const nm = v => { const x = document.querySelector(`.game-tile[data-v="${v}"] .gt`); return x ? x.textContent.trim() : ''; };
+      const TITLE = { fx: () => $('modeSeg').querySelector('[data-v="fx"]').textContent.trim(), order: () => TITLE.fx(), apps: () => t('tab_hub'), gsTop: () => L(12), historySheet: () => t('tab_history'), meSheet: () => t('me_title'), billiardSheet: () => t('tab_billiard'), impSheet: () => nm('impostor'), crocSheet: () => nm('croc'), jokerSheet: () => nm('joker') };
+      const title = id => { try { if (TITLE[id]) return TITLE[id]() || id; if (/^ft|^ufc/.test(id)) return nm('sport'); if (/^mv/.test(id)) return nm('mvSheet'); if (/^ws|^wish/.test(id)) return nm('wishSheet'); if (/^rcp/.test(id)) return nm('rcpSheet'); return nm(id) || id.replace('Sheet', ''); } catch (e) { return id; } };
+      const human = k => { const [w, a = ''] = k.split('>'), v = a.split(':')[1], x = a === 'scroll' ? L(13) : a === 'drag' ? L(20) : /^open-(app|game)/.test(a) ? '' : /tab|seg/i.test(a) ? L(10) : /cols/i.test(a) ? L(11) : /kf-open|gs-open/.test(a) ? L(12) : /^#|^x$/.test(a) ? '' : a; return /^open-(app|game)/.test(a) ? nm(v) || v : /^open-me/.test(a) ? t('me_title') : /^open-history/.test(a) ? t('tab_history') : title(w) + (x ? ', ' + x : ''); };
       const topId = () => sheetStack[sheetStack.length - 1];
       const closeAll = async () => { for (let i = 0; i < 6 && sheetStack.length; i++) { userClose(topId()); await wait(120); } };
+      const frames = n => new Promise(r => { const a = []; let l = now(); const f = () => { const x = now(); a.push(x - l); l = x; a.length < n ? requestAnimationFrame(f) : r(1000 / a.slice(4).sort((p, q) => p - q)[(n - 4) >> 1]); }; requestAnimationFrame(f); });
+
+      const jobs = () => {
+        const tile = v => () => document.querySelector(`#appGrid .game-tile[data-v="${v}"]`).click(), sw = () => document.querySelector('#salesWrap iframe'), hub = () => showTab('apps');
+        const inside = v => async () => { const id = v === 'sport' ? sportId() : v; if (topId() === id) return; await closeAll(); hub(); await wait(350); tile(v)(); await wait(900); };
+        const page = (k, n, run) => ({ k, n, run, pre: async () => { await closeAll(); hub(); }, close: true });
+        const seg = id => { const b = [...$(id).children].filter(x => x.nodeName === 'BUTTON'), i = b.findIndex(x => x.classList.contains('on')); b[(i + 1) % b.length].click(); };
+        const has = v => document.querySelector(`#appGrid .game-tile[data-v="${v}"]`);
+        const scr = (k, n, pre, el) => ({ k, n, pre, one: true, ms: 1300, run: () => { const e = el(); if (!e) return; const t0 = now(); let y = 0; const f = () => { y += 16; e.scrollTop = y; if (now() - t0 < 1200) requestAnimationFrame(f); else e.scrollTop = 0; }; f(); } });
+        const body = id => () => $(id).querySelector('.sheet-body');
+        return [
+          ...['fx', 'fuel', 'bill'].map(v => { const b = $('modeSeg').querySelector(`[data-v="${v}"]`); return b && { k: 'order-' + v, n: b.textContent.trim(), pre: async () => { await closeAll(); showTab('order'); if (b.classList.contains('on')) actions['order-mode']($('modeSeg').querySelector(`[data-v="${v === 'fx' ? 'fuel' : 'fx'}"]`)); }, run: () => actions['order-mode'](b) }; }),
+          scr('order-scroll', TITLE.fx() + ', ' + L(13), async () => { showTab('order'); actions['order-mode']($('modeSeg').querySelector('[data-v="fx"]')); await wait(300); }, () => document.scrollingElement),
+          { k: 'hub', n: t('tab_hub'), pre: async () => showTab('order'), run: hub },
+          { k: 'search', n: L(12), pre: async () => { await closeAll(); hub(); }, run: () => actions['gs-open']({ dataset: {} }) },
+          has('mvSheet') && page('mv', nm('mvSheet'), tile('mvSheet')),
+          has('mvSheet') && { k: 'mv-tab', n: nm('mvSheet') + ', ' + L(10), x: 3, pre: inside('mvSheet'), run: () => seg('mvSeg') },
+          has('mvSheet') && { k: 'mv-cols', n: nm('mvSheet') + ', ' + L(11), x: 3, pre: inside('mvSheet'), run: () => actions['mv-cols']() },
+          has('mvSheet') && { k: 'mv-find', n: nm('mvSheet') + ', ' + L(12), pre: inside('mvSheet'), run: () => { const b = $('mvFindBox'); b.classList.contains('on') ? kvFind.close(b) : kvFind.open(b); } },
+          has('mvSheet') && scr('mv-scroll', nm('mvSheet') + ', ' + L(13), inside('mvSheet'), body('mvSheet')),
+          has('salesSheet') && page('sales', nm('salesSheet'), tile('salesSheet')),
+          has('salesSheet') && { k: 'sales-tab', n: nm('salesSheet') + ', ' + L(16), pre: inside('salesSheet'), run: () => seg('slSeg') },
+          has('salesSheet') && { k: 'sales-cols', n: nm('salesSheet') + ', ' + L(11), x: 3, pre: inside('salesSheet'), run: () => actions['sl-cols']() },
+          has('salesSheet') && scr('sales-scroll', nm('salesSheet') + ', ' + L(13), inside('salesSheet'), () => sw() && sw().contentDocument.scrollingElement),
+          has('sport') && page('sport', nm('sport'), tile('sport')),
+          has('sport') && { k: 'sport-tab', n: nm('sport') + ', ' + L(16), pre: inside('sport'), run: () => $(sportId()).querySelector('.sp-seg button:not(.on)').click() },
+          has('sport') && scr('sport-scroll', nm('sport') + ', ' + L(13), inside('sport'), () => $(sportId()).querySelector('.sheet-body')),
+          has('wishSheet') && page('wish', nm('wishSheet'), tile('wishSheet')),
+          has('rcpSheet') && page('rcp', nm('rcpSheet'), tile('rcpSheet')),
+          page('history', t('tab_history'), () => actions['open-history']()),
+          { ...scr('history-scroll', t('tab_history') + ', ' + L(13), async () => { if (topId() !== 'historySheet') { await closeAll(); actions['open-history'](); await wait(1000); } }, body('historySheet')) },
+          page('me', t('me_title'), () => actions['open-me']($('meBtn'))),
+          // игры: окно открывается без начала партии, счётчики не трогаем
+          page('billiard', t('tab_billiard'), () => { renderBilliard(); openSheet('billiardSheet'); }),
+          { k: 'billiard-grow', n: t('tab_billiard') + ', ' + L(14), pre: async () => { if (topId() !== 'billiardSheet') { await closeAll(); renderBilliard(); openSheet('billiardSheet'); await wait(700); } if ($('billiardSheet').classList.contains('full')) { growTo('billiardSheet', false); await wait(600); } }, run: () => growTo('billiardSheet', true) },
+          { k: 'billiard-fold', n: t('tab_billiard') + ', ' + L(15), pre: async () => { if (topId() !== 'billiardSheet') { await closeAll(); renderBilliard(); openSheet('billiardSheet'); await wait(700); } if (!$('billiardSheet').classList.contains('full')) { growTo('billiardSheet', true); await wait(600); } }, run: () => growTo('billiardSheet', false) },
+          !jkIsLive() && page('joker', nm('joker') || 'Joker', () => { renderJoker(); openSheet('jokerSheet'); }),
+          imp.phase === 'setup' && page('impostor', nm('impostor') || 'Impostor', () => { renderImp(); openSheet('impSheet'); })
+        ].filter(Boolean);
+      };
+
+      let R = null; // последний итог
+      const report = () => {
+        const f = x => Math.round(x), nav = performance.getEntriesByType('navigation')[0] || {}, fcp = (performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime, os = (navigator.userAgent.match(/Version\/([\d.]+)/) || [])[1] || '', d = new Date(), one = o => `${f(o.r)}/${f(o.j)}/${f(o.p)}/${f(o.w)}@${f(o.at)}/${o.l}`;
+        const kb = (() => { let n = 0; try { for (let i = 0; i < localStorage.length; i++) n += localStorage.key(i).length + localStorage.getItem(localStorage.key(i)).length; } catch (e) {} return f(n / 1024); })();
+        const l = [`Kvela ${APP_VER}, плавность, ${localISO()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+          `Safari ${os}, ${innerWidth}x${innerHeight}@${devicePixelRatio}, ${document.documentElement.dataset.theme}, ${state.lang}, ${matchMedia('(display-mode: standalone)').matches ? 'с экрана Домой' : 'в браузере'}`,
+          `Запуск: ответ ${f(nav.responseEnd || 0)}, первый кадр ${f(fcp || 0)}, готово ${f(window.__kvReady || 0)}`,
+          `Данные: фильмов ${mv.items.length}, узлов ${document.getElementsByTagName('*').length}, память ${kb} КБ`];
+        if (R) l.push(`Экран ${f(R.fps)} к/с, без снега ${f(R.fps0)}. Плавных ${R.score}%`, 'ПРОВЕРКА: отклик/код/рисование/рывок@когда/потеряно', ...R.rows.map(x => `${x.k} ${x.r.map(one).join(' | ')}`));
+        const m = Object.entries(P.m).sort((a, b) => b[1].b - a[1].b || b[1].w + b[1].r - a[1].w - a[1].r).slice(0, 40);
+        l.push(`ЗАПИСЬ с ${new Date(P.t).toLocaleDateString('ru-RU')}: раз, плохих, отклик средний/худший, код, рывок@когда, потеряно`, ...m.map(([k, x]) => `${k} ${x.n}, ${x.b}, ${f(x.rs / x.n)}/${x.r}, ${x.j}, ${x.w}@${x.at}, ${x.l}`));
+        const lst = (h, o) => { const e = Object.entries(o).sort((a, b) => b[1] - a[1]); if (e.length) l.push(h, ...e.map(([k, n]) => `${k} x${n}`)); }; lst('НАЖАТИЯ БЕЗ ОТВЕТА', P.x); lst('ОШИБКИ', P.e);
+        return l.join('\n');
+      };
+      const show = () => {
+        const bad = R.rows.map(x => ({ n: x.n, v: Math.max(...x.r.map(o => Math.max(o.w, o.r > 100 ? o.r : 0))) })).filter(x => x.v > 50).sort((a, b) => b.v - a.v).slice(0, 6);
+        const used = Object.entries(P.m).filter(([, x]) => x.b).map(([k, x]) => ({ n: human(k), v: Math.max(x.w, x.r), b: x.b })).sort((a, b) => b.b - a.b || b.v - a.v).slice(0, 4);
+        const row = (n, v, hot) => `<tr><td>${esc(n)}</td><td class="${hot ? 'hot' : ''}">${esc(v)}</td></tr>`, ms = v => `${Math.round(v)} ${L(17)}`, sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+        const u = used.map(x => row(x.n, ms(x.v), x.v > 100)).join('') + (sum(P.x) ? row(L(6), '×' + sum(P.x), 1) : '') + (sum(P.e) ? row(L(7), '×' + sum(P.e), 1) : '');
+        popCard(`<button class="sp-q" data-sp="q" aria-label="?">?</button><div class="qr-t">${esc(L(0))}</div><div class="sp-n ${R.score >= 95 ? 'ok' : R.score >= 85 ? '' : 'hot'}">${R.score}%</div><div class="sp-i">${esc(L(2))}</div><div class="sp-i sp-h hidden">${esc(L(18))}</div>
+          ${bad.length ? `<div class="sp-s">${esc(L(3))}</div><table class="sp-t">${bad.map(x => row(x.n, ms(x.v), x.v > 100)).join('')}</table>` : `<div class="sp-s">${esc(L(4))}</div>`}${u ? `<div class="sp-s">${esc(L(5))}</div><table class="sp-t">${u}</table>` : ''}
+          <div class="sp-i" style="margin:10px 0 14px">${esc(L(9, { a: Math.round(window.__kvReady || 0), b: Math.round(R.fps) }))}</div><button class="btn-primary btn-block btn-lg" data-sp="send">${esc(L(8))}</button><button class="btn-plain btn-block" data-pop-close>OK</button>`, 'sp-c');
+        $('popCard').querySelector('.sp-c').addEventListener('click', e => {
+          const b = e.target.closest('[data-sp]'); if (!b) return; if (b.dataset.sp === 'q') { $('popCard').querySelector('.sp-h').classList.toggle('hidden'); return; }
+          const text = report(), copy = () => copyText(text).then(ok => { if (ok) toast(L(19)); });
+          if (navigator.share) navigator.share({ text }).catch(er => { if (!er || er.name !== 'AbortError') copy(); }); else copy();
+        });
+      };
       async function check() {
-        if (on) return; on = true; const rows = [];
-        const g = document.createElement('div'); g.id = 'spGuard'; g.innerHTML = '<span></span>'; const lab = g.firstChild; document.body.appendChild(g);
-        g.addEventListener('click', () => { on = false; });
+        if (on) return; on = go = true; fAll = fLost = 0; const rows = [], keep = { tab: mv.tab, cols: mv.cols, sp: sportId() };
+        if (S) { S.stop = true; S = null; } // то, что записывали, не относится к проверке
+        const sl = $('slSeg').classList.contains('tech'), slc = (() => { try { return JSON.parse(localStorage.getItem('kvela_sales_tech') || '{}').cols || 2; } catch (e) { return 2; } })();
+        const g = document.createElement('div'); g.id = 'spGuard'; g.innerHTML = '<span></span>'; const lab = g.firstChild; document.body.appendChild(g); g.addEventListener('click', () => { go = false; });
         try {
-          lab.textContent = L(1).replace('{n}', ''); await closeAll(); await wait(800);
-          const fr = []; await new Promise(r => { let l = performance.now(); const f = () => { const n = performance.now(); fr.push(n - l); l = n; fr.length < 50 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
-          const mid = fr.slice(5).sort((a, b) => a - b)[22];
-          const tile = v => () => document.querySelector(`#appGrid .game-tile[data-v="${v}"]`).click();
-          const jobs = [
-            ...['fx', 'fuel', 'bill'].map(v => { const b = $('modeSeg').querySelector(`[data-v="${v}"]`); return b && { n: b.textContent.trim(), pre: () => { showTab('order'); if (b.classList.contains('on')) actions['order-mode']($('modeSeg').querySelector(`[data-v="${v === 'fx' ? 'fuel' : 'fx'}"]`)); }, run: () => actions['order-mode'](b) }; }).filter(Boolean),
-            { n: t('tab_hub'), pre: () => showTab('order'), run: () => showTab('apps') },
-            ...['mvSheet', 'salesSheet', 'wishSheet', 'rcpSheet', 'sport'].map(v => ({ n: nm(v), pre: () => showTab('apps'), run: tile(v) })),
-            { n: t('tab_history'), pre: () => showTab('apps'), run: () => actions['open-history']() },
-            { n: t('me_title'), pre: () => showTab('apps'), run: () => actions['open-me']($('meBtn')) }
-          ];
-          for (let k = 0; k < jobs.length && on; k++) {
-            const j = jobs[k], row = { n: j.n, r: [] };
-            for (let i = 0; i < 2 && on; i++) {
-              lab.textContent = L(1).replace('{n}', `${k + 1}/${jobs.length + 1}`); j.pre(); await wait(650);
-              const a = await measure(j.run, 700), id = topId();
-              if (id) { const c = await measure(() => userClose(id), 600); a[1] = Math.max(a[1], c[1]); await closeAll(); await wait(200); }
-              row.r.push(a);
+          lab.textContent = L(1, { n: '' }); await closeAll(); await wait(700);
+          const fps = await frames(45), sn = $('kvSnow'); let fps0 = fps; if (sn) { sn.style.display = 'none'; await wait(120); fps0 = await frames(45); sn.style.display = ''; }
+          const J = jobs();
+          for (let k = 0; k < J.length && go; k++) {
+            const j = J[k], row = { k: j.k, n: j.n, r: [] };
+            for (let i = 0; i < (j.one ? 1 : j.x || 2) && go; i++) {
+              lab.textContent = L(1, { n: `${k + 1}/${J.length}` });
+              try { await j.pre(); await wait(420); const a = await measure(j.run, j.ms || 620); row.r.push(a); if (j.close && topId()) { const c = await measure(() => userClose(topId()), 520); if (c.w > a.w) { a.w = c.w; a.at = -c.at; } a.l += c.l; await closeAll(); await wait(120); } } catch (e) { P.e['check ' + j.k + ': ' + String(e && e.message).slice(0, 80)] = 1; break; }
             }
-            if (row.r.length === 2) rows.push(row);
+            if (row.r.length) rows.push(row);
           }
-          if (on) { // прокрутка: длинный список фильмов
-            lab.textContent = L(1).replace('{n}', `${jobs.length + 1}/${jobs.length + 1}`); showTab('apps'); await wait(300); tile('mvSheet')(); await wait(1000);
-            const a = await scroll($('mvSheet').querySelector('.sheet-body'), 1500); $('mvSheet').querySelector('.sheet-body').scrollTop = 0; rows.push({ n: L(9), r: [[null, a[1]], null] });
-          }
-          if (!on) return;
-          await closeAll(); await wait(500);
-          const v = (x, lim) => x == null ? '–' : `<span class="${x > lim ? 'hot' : ''}">${Math.round(x)}</span>`;
-          const os = (navigator.userAgent.match(/Version\/([\d.]+)/) || [])[1] || '', wl = (() => { try { return JSON.parse(localStorage.getItem('kvela_wish') || '[]').length; } catch (e) { return 0; } })();
-          popCard(`<div class="qr-t">${esc(L(0))}</div><div class="sp-i">Kvela ${APP_VER} · Safari ${esc(os)} · ${innerWidth}×${innerHeight}<br>${esc(L(6))}: ${Math.round(window.__kvReady || 0)} ${esc(L(2))} · ${esc(L(7))}: ${Math.round(1000 / mid)} ${esc(L(8))}<br>${esc(L(10))}: ${mv.items.length} · ${esc(L(11))}: ${wl}</div>
-            <table class="sp-t"><tr><th>${esc(L(2))}</th><th>${esc(L(3))}</th><th>${esc(L(4))}</th><th>${esc(L(5))}</th></tr>${rows.map(x => `<tr><td>${esc(x.n)}</td><td>${v(x.r[0][0], 100)}</td><td>${v(x.r[0][1], 50)}</td><td>${x.r[1] ? v(x.r[1][0], 100) + ' / ' + v(x.r[1][1], 50) : '–'}</td></tr>`).join('')}</table><button class="btn-plain btn-block" data-pop-close>OK</button>`);
-        } finally { on = false; g.remove(); await closeAll(); }
+          if (!go) return;
+          await closeAll(); await wait(400);
+          R = { fps, fps0, rows, score: Math.max(0, Math.min(100, Math.round(100 - fLost / fAll * 100))) }; show();
+        } finally {
+          if (mv.tab !== keep.tab || mv.cols !== keep.cols) { mv.tab = keep.tab; mv.cols = keep.cols; mvSave(true); applyViews(); renderMovies(); }
+          kvFind.close($('mvFindBox'), 1); if (sportId() !== keep.sp) sportSet(keep.sp); if ($('slSeg').classList.contains('tech') !== sl) slTab(sl);
+          const f = document.querySelector('#salesWrap iframe'), w = f && f.contentWindow; for (let i = 0; i < 2 && w && w.akCols; i++) { let c = 2; try { c = JSON.parse(localStorage.getItem('kvela_sales_tech') || '{}').cols || 2; } catch (e) {} if (c === slc) break; w.akCols(); }
+          await closeAll(); g.remove(); on = false; save();
+        }
       }
       actions['speed-check'] = () => { haptic('light'); check(); };
+      window.kvPerf = { report, show, data: () => P };
       { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); btn.textContent = L(0); }; }
     }
 
