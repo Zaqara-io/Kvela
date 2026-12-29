@@ -36,7 +36,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v20 rooms photos edit opts games barcode push pay wish ufc croco raf live series', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v21 rooms photos edit opts games barcode push pay wish ufc croco raf live series', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -1035,18 +1035,27 @@ class Pay {
 // Моменты выхода считает телефон (его часовой пояс), здесь только будильник на ближайший.
 const serStub = env => env.ROOMS.get(env.ROOMS.idFromName('__ser__'));
 const SER_LATE = 12 * 3600e3, SER_MAX = 20;
+// несколько серий разом приходят одним уведомлением: [одна, несколько, «Сезон, серия», «серия» в списке, «и ещё»]
 const SER_TXT = {
-  ru: (s, e) => 'Вышла новая серия\nСезон ' + s + ', серия ' + e,
-  ka: (s, e) => 'გამოვიდა ახალი სერია\nსეზონი ' + s + ', სერია ' + e,
-  en: (s, e) => 'A new episode is out\nSeason ' + s + ', episode ' + e,
-  de: (s, e) => 'Neue Folge ist da\nStaffel ' + s + ', Folge ' + e
+  ru: { one: 'Вышла новая серия', many: 'Вышли новые серии', at: (s, e, m) => 'Сезон ' + s + (m ? ', серии ' : ', серия ') + e, ep: (e, m) => (m ? 'серии ' : 'серия ') + e, more: n => 'и ещё ' + n },
+  ka: { one: 'გამოვიდა ახალი სერია', many: 'გამოვიდა ახალი სერიები', at: (s, e, m) => 'სეზონი ' + s + (m ? ', სერიები ' : ', სერია ') + e, ep: (e, m) => (m ? 'სერიები ' : 'სერია ') + e, more: n => 'და კიდევ ' + n },
+  en: { one: 'A new episode is out', many: 'New episodes are out', at: (s, e, m) => 'Season ' + s + (m ? ', episodes ' : ', episode ') + e, ep: (e, m) => (m ? 'episodes ' : 'episode ') + e, more: n => 'and ' + n + ' more' },
+  de: { one: 'Neue Folge ist da', many: 'Neue Folgen sind da', at: (s, e, m) => 'Staffel ' + s + (m ? ', Folgen ' : ', Folge ') + e, ep: (e, m) => (m ? 'Folgen ' : 'Folge ') + e, more: n => 'und ' + n + ' weitere' }
 };
+// l = [{ x: сериал, s, f: первая серия, e: последняя }]
+function serMsg(lang, l) {
+  const T = SER_TXT[lang] || SER_TXT.ru, rng = a => a.f < a.e ? a.f + '–' + a.e : String(a.e), many = a => a.f < a.e;
+  const url = './Kvela.html#ser=' + l.map(a => a.x.id + '.' + a.s + '.' + (many(a) ? a.f + '-' + a.e : a.e)).join(',');
+  if (l.length === 1) { const a = l[0]; return { title: a.x.n, body: (many(a) ? T.many : T.one) + '\n' + T.at(a.s, rng(a), many(a)), tag: 'ser-' + a.x.id, url, hi: 1, ...(a.x.p ? { img: a.x.p } : {}) }; }
+  const show = l.length > 4 ? 3 : l.length, cutN = n => n.length > 26 ? n.slice(0, 25).trim() + '…' : n;
+  return { title: T.many, body: l.slice(0, show).map(a => cutN(a.x.n) + ' · ' + T.ep(rng(a), many(a))).concat(l.length > show ? [T.more(l.length - show)] : []).join('\n'), tag: 'ser', url, hi: 1 };
+}
 function serClean(list, now) {
   const seen = new Set(), int = v => Number.isInteger(v) && v > 0 && v < 1e4;
   return (Array.isArray(list) ? list : []).slice(0, 40).map(x => ({
     id: String(x && x.id || '').replace(/[^\w-]/g, '').slice(0, 40), n: String(x && x.n || '').slice(0, 80),
     p: /^https:\/\/[^\s"'<>]{5,300}$/.test(x && x.p || '') ? x.p : '',
-    q: (Array.isArray(x && x.q) ? x.q : []).slice(0, 60).filter(a => Array.isArray(a) && Number.isInteger(a[0]) && a[0] > now && a[0] < now + 1200 * 864e5 && int(a[1]) && int(a[2])).map(a => [a[0], a[1], a[2]]).sort((a, b) => a[0] - b[0])
+    q: (Array.isArray(x && x.q) ? x.q : []).slice(0, 60).filter(a => Array.isArray(a) && Number.isInteger(a[0]) && a[0] > now && a[0] < now + 1200 * 864e5 && int(a[1]) && int(a[2])).map(a => int(a[3]) && a[3] < a[2] ? [a[0], a[1], a[2], a[3]] : [a[0], a[1], a[2]]).sort((a, b) => a[0] - b[0])
   })).filter(x => { if (!x.id || !x.n || !x.q.length || seen.has(x.id)) return false; seen.add(x.id); return true; });
 }
 async function serSave(st, req) {
@@ -1068,12 +1077,14 @@ async function serWake(st) {
 async function serTick(st, env) {
   const now = Date.now(), out = [];
   for (const [key, d] of await st.list({ prefix: 'u:' })) {
-    let ch = false;
+    let ch = false; const due = [];
+    if (out.length >= SER_MAX) break; // остальное через полсекунды, следующим будильником
     for (const x of d.l) {
-      if (!x.q.length || x.q[0][0] > now) continue; if (out.length >= SER_MAX) break; // остальное через полсекунды, следующим будильником
-      const due = x.q.filter(a => a[0] <= now), a = due[due.length - 1]; x.q = x.q.slice(due.length); ch = true;
-      if (now - a[0] < SER_LATE) out.push([key, d.sub, { title: x.n, body: SER_TXT[d.lang](a[1], a[2]), tag: 'ser-' + x.id, url: './Kvela.html#ser=' + x.id + '.' + a[1] + '.' + a[2], hi: 1, ...(x.p ? { img: x.p } : {}) }]);
+      const q = x.q.filter(a => a[0] <= now); if (!q.length) continue; x.q = x.q.slice(q.length); ch = true;
+      const f = q.filter(a => now - a[0] < SER_LATE), z = f[f.length - 1]; if (!z) continue;
+      const g = f.find(a => a[1] === z[1]); due.push({ x, s: z[1], f: g[3] || g[2], e: z[2] });
     }
+    if (due.length) out.push([key, d.sub, serMsg(d.lang, due)]);
     if (!ch) continue;
     d.l = d.l.filter(x => x.q.length); if (d.l.length) await st.put(key, d); else await st.delete(key); // сначала запоминаем, потом отправляем: дважды не придёт
   }

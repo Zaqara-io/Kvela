@@ -4493,9 +4493,13 @@ var qrcode = function() {
     .mv-rows .danger { color: var(--danger, #ff453a); }
     #srBox .sr-w { text-align: center; }
     /* «Блюда»: значок ≡, за который переносят карточку */
-    .rcp-grip { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 44px; margin-right: -8px; color: var(--muted); touch-action: none; cursor: grab; } .rcp-grip::after { content: ''; position: absolute; inset: -8px -8px -8px -6px; } .rcp-grip svg { width: 22px; height: 22px; }
+    .rcp-grip { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 44px; margin-right: -8px; color: var(--muted); cursor: grab; } .rcp-grip::after { content: ''; position: absolute; inset: -8px -8px -8px -6px; } .rcp-grip svg { width: 22px; height: 22px; }
     .rcp-ph .rcp-grip { position: absolute; z-index: 1; top: 8px; right: 8px; width: 34px; height: 34px; margin: 0; border-radius: 50%; color: #fff; background: rgba(28, 28, 32, .42); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .3); } .rcp-ph .rcp-grip::after { inset: -8px; } .rcp-ph .rcp-grip svg { width: 18px; height: 18px; }
     .c3 .rcp-ph .rcp-grip { top: 6px; right: 6px; width: 28px; height: 28px; } .c3 .rcp-ph .rcp-grip svg { width: 15px; height: 15px; }
+    /* ===== 10.6 ===== */
+    #rcpList.moving > * { transition: transform .32s cubic-bezier(.32,.72,0,1); } #rcpList.moving > .lift { transition: none; will-change: transform; } #rcpList.still > * { transition: none; }
+    .sr-pop .sr-many { display: grid; gap: 4px; margin: 12px 0 14px; max-height: 46vh; overflow-y: auto; } .sr-pop .sr-many button { display: flex; align-items: center; gap: 12px; height: auto; margin: 0; padding: 6px; border-radius: 14px; background: transparent; color: var(--text); text-align: left; }
+    .sr-many .mv-poster { width: 44px; flex: none; border-radius: 9px; font-size: 18px; } .sr-pop .sr-many img { width: 100%; height: 100%; margin: 0; border-radius: inherit; box-shadow: none; aspect-ratio: auto; } .sr-many span { min-width: 0; } .sr-pop .sr-many b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sr-many small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted); }
 </style>
 
 </head>
@@ -8193,40 +8197,51 @@ var qrcode = function() {
     function srCount(it, m) {
       const now = Date.now(), v = (m.videos || []).map(srEp).filter(q => q[0] > 0), c = {};
       v.forEach(q => { if (!(q[2] > now)) c[q[0]] = (c[q[0]] || 0) + 1; });
-      it.ss = Object.keys(c).map(Number).sort((a, b) => a - b).map(k => c[k]);
+      it.sk = Object.keys(c).map(Number).sort((a, b) => a - b); it.ss = it.sk.map(k => c[k]);
       it.sc = v.filter(q => q[1] > 0 && q[2] > now - 9 * 864e5).sort((a, b) => a[2] - b[2] || a[0] - b[0] || a[1] - b[1]).slice(0, 60);
       it.sl = it.sc.length ? Math.max(...v.filter(q => q[0] === it.sc[it.sc.length - 1][0]).map(q => q[1] || 0)) : 0;
       const g = it.sr && it.sr.rel; if (g && !v.some(q => q[0] === g.s && q[1] === g.e)) srAdd(it, g.s, g.e);
       it.ck = now;
     }
-    function srAdd(it, s, e) { const a = it.ss || (it.ss = []); if (s <= a.length) a[s - 1] = Math.max(a[s - 1], e); else if (s === a.length + 1) a.push(e); }
+    function srAdd(it, s, e) { const a = it.ss || (it.ss = []), k = it.sk && it.sk.length === a.length ? it.sk : (it.sk = a.map((_, i) => i + 1)), i = k.indexOf(s); if (i >= 0) a[i] = Math.max(a[i], e); else if (!k.length || s > k[k.length - 1]) { k.push(s); a.push(e); } }
     // какая серия следующая: первая, что вышла после прошлого уведомления; без данных: следующая по счёту
     function srPlan(it) {
       const sr = it.sr; if (!sr) return; const now = Date.now(), prev = srOcc(sr, now - 8 * 864e5, 99, now).pop() || now - 864e5;
       const q = (it.sc || []).find(x => x[2] > prev + 432e5 && !(sr.rel && (x[0] < sr.rel.s || (x[0] === sr.rel.s && x[1] <= sr.rel.e))));
       if (q) { const last = Math.max(...it.sc.filter(x => x[0] === q[0]).map(x => x[1])); sr.l = last > q[1] || sr.l === last ? last : 0; sr.s = q[0]; sr.e = q[1]; }
       else if (sr.l && sr.e > sr.l) return;
-      else if (!sr.rel) { const a = it.ss || []; sr.s = a.length || 1; sr.e = (a[a.length - 1] || 0) + 1; sr.l = 0; }
+      else if (!sr.rel) { const a = it.ss || [], k = it.sk || []; sr.s = (k.length === a.length && k[k.length - 1]) || a.length || 1; sr.e = (a[a.length - 1] || 0) + 1; sr.l = 0; }
     }
     function srOcc(sr, from, n, till) {
       const out = [], b = new Date(from); if (!sr.d || !sr.d.length) return out;
       for (let i = 0; i < 4000 && out.length < n; i++) { const x = new Date(b.getFullYear(), b.getMonth(), b.getDate() + i, 0, sr.m), ts = x.getTime(); if (till && ts > till) break; if (ts > from && sr.d.includes(new Date(b.getFullYear(), b.getMonth(), b.getDate() + i).getDay())) out.push(ts); }
       return out;
     }
+    // что выйдет в эти моменты: [когда, сезон, первая серия, последняя]; всё, что вышло к одному моменту, идёт вместе
+    function srSim(it, occ) {
+      const sr = it.sr, out = []; let e = sr.e;
+      for (const ts of occ) {
+        if (sr.l && e > sr.l) break;
+        const z = (it.sc || []).reduce((a, x) => x[0] === sr.s && x[1] > a && x[2] <= ts + 432e5 ? x[1] : a, e), last = sr.l ? Math.min(z, sr.l) : z;
+        out.push([ts, sr.s, e, last]); e = last + 1;
+      }
+      return out;
+    }
+    const srRange = (a, b) => a < b ? a + '–' + b : String(b);
     function srRoll(it) {
       const sr = it.sr, now = Date.now(); if (!sr || !sr.on) return;
       const p = srOcc(sr, sr.a, 1e4, now); if (!p.length) return;
-      const n = sr.l ? Math.min(p.length, sr.l - sr.e + 1) : p.length;
-      if (n > 0) { sr.rel = { s: sr.s, e: sr.e + n - 1, t: p[n - 1] }; sr.e += n; srAdd(it, sr.rel.s, sr.rel.e); }
+      const q = srSim(it, p), z = q[q.length - 1];
+      if (z) { sr.rel = { s: z[1], e: z[3], f: z[2], t: z[0] }; sr.e = z[3] + 1; srAdd(it, z[1], z[3]); }
       sr.a = now; srPlan(it); mvSave();
     }
-    function srNext(it) { const sr = it.sr; if (!mvIsNow(it) || !sr || !sr.on) return null; srRoll(it); if (sr.l && sr.e > sr.l) return { fin: 1 }; const ts = srOcc(sr, Date.now(), 1)[0]; return ts ? { t: ts, s: sr.s, e: sr.e } : null; }
+    function srNext(it) { const sr = it.sr; if (!mvIsNow(it) || !sr || !sr.on) return null; srRoll(it); if (sr.l && sr.e > sr.l) return { fin: 1 }; const z = srSim(it, srOcc(sr, Date.now(), 1))[0]; return z ? { t: z[0], s: z[1], e: srRange(z[2], z[3]) } : null; }
     const srHot = it => { if (it.sr && it.sr.on) srRoll(it); const g = it.sr && it.sr.rel; return mvIsNow(it) && g && g.t > (it.sv || 0) ? 1 : 0; };
     const srDays = { ru: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], ka: ['კვ', 'ორ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], de: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] };
     const srDay = d => (srDays[state.lang] || srDays.en)[d], srHm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const srWhen = ts => { const d = new Date(ts); return srDay(d.getDay()) + ' ' + srHm(d.getHours() * 60 + d.getMinutes()); };
     const srLine = it => { const n = srNext(it); return n && n.t ? `<b class="sr-n">${esc(srWhen(n.t))}</b>${esc(t('sr_se', n))}` : esc(it.y || ''); };
-    const mvCard = it => mv.tab === 'now' ? `<button class="mv-card" data-action="mv-open" data-id="${esc(it.id)}">${mvPosterHtml(it, srHot(it) ? t('sr_ep', { n: it.sr.rel.e }) : '').replace('class="badge"', 'class="badge hot"')}<div class="nm">${esc(mvTitle(it))}</div><div class="yr">${srLine(it)}</div></button>` : `<button class="mv-card" data-action="mv-open" data-id="${esc(it.id)}">${mvPosterHtml(it, it.k === 'tv' ? 'TV' : '')}<div class="nm">${esc(mvTitle(it))}</div><div class="yr">${it.ir ? `<b>★ ${esc(it.ir)}</b>` : ''}${esc(it.y || '')}${mv.cols === 1 ? ' · ' + esc(it.k === 'tv' ? t('mv_series') : t('mv_movies')) : ''}</div></button>`;
+    const mvCard = it => mv.tab === 'now' ? `<button class="mv-card" data-action="mv-open" data-id="${esc(it.id)}">${mvPosterHtml(it, srHot(it) ? t('sr_ep', { n: srRange(it.sr.rel.f || it.sr.rel.e, it.sr.rel.e) }) : '').replace('class="badge"', 'class="badge hot"')}<div class="nm">${esc(mvTitle(it))}</div><div class="yr">${srLine(it)}</div></button>` : `<button class="mv-card" data-action="mv-open" data-id="${esc(it.id)}">${mvPosterHtml(it, it.k === 'tv' ? 'TV' : '')}<div class="nm">${esc(mvTitle(it))}</div><div class="yr">${it.ir ? `<b>★ ${esc(it.ir)}</b>` : ''}${esc(it.y || '')}${mv.cols === 1 ? ' · ' + esc(it.k === 'tv' ? t('mv_series') : t('mv_movies')) : ''}</div></button>`;
     function renderMovies() {
       const nDone = mv.items.filter(x => x.w).length, nNow = mvNow().length, nTodo = mv.items.length - nDone - nNow;
       const sb = $('mvSeg').querySelectorAll('button');
@@ -8428,7 +8443,7 @@ var qrcode = function() {
     const mvIc = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const MV_IC = { type: mvIc('<rect x="3.500" y="5" width="17" height="14" rx="3"/><path d="M8 5v14M16 5v14M3.500 9.700H8M3.500 14.300H8M16 9.700h4.500M16 14.300h4.500"/>'), link: mvIc('<circle cx="12" cy="12" r="8.600"/><path d="M3.400 12h17.200M12 3.400c2.400 2.400 3.600 5.300 3.600 8.600s-1.200 6.200-3.600 8.600c-2.400-2.400-3.600-5.300-3.600-8.600s1.200-6.200 3.600-8.600z"/>'),
       del: mvIc('<path d="M4.500 7h15M9.500 7V5.200c0-.7.5-1.200 1.200-1.200h2.600c.7 0 1.200.5 1.200 1.200V7M6.500 7l.8 11.200c.1 1 .9 1.800 1.900 1.800h5.600c1 0 1.800-.8 1.900-1.800L17.500 7M10.300 11v5M13.700 11v5"/>'), pick: mvIc('<path d="m8.500 9.500 3.500-3.500 3.500 3.500M8.500 14.500 12 18l3.500-3.500"/>'), out: mvIc('<path d="M8 16 16 8M9.500 8H16v6.500"/>') };
-    const mvSsHtml = it => it.ss && it.ss.length ? `<div class="field-label">${esc(t('mv_seasons_n', { n: it.ss.length }))} · ${esc(t('mv_eps_n', { n: it.ss.reduce((a, b) => a + b, 0) }))}</div><div class="chips" style="margin-bottom:14px;">${it.ss.map((n, i) => `<span class="chip">${esc(t('mv_season_x', { s: i + 1, n }))}</span>`).join('')}</div>` : '';
+    const mvSsHtml = it => it.ss && it.ss.length ? `<div class="field-label">${esc(t('mv_seasons_n', { n: it.ss.length }))} · ${esc(t('mv_eps_n', { n: it.ss.reduce((a, b) => a + b, 0) }))}</div><div class="chips" style="margin-bottom:14px;">${it.ss.map((n, i) => `<span class="chip">${esc(t('mv_season_x', { s: it.sk && it.sk[i] || i + 1, n }))}</span>`).join('')}</div>` : '';
     const srWrap = it => mvIsNow(it) && (it.k !== 'movie' && it.k !== 'mv' || (it.ss && it.ss.length) || (it.sr && it.sr.on)) ? `<div id="srBox" data-id="${esc(it.id)}">${srBox(it)}</div>` : '';
     function mvOpen(id) {
       const it = mvFind(id); if (!it) return; if (mvIsNow(it)) srRoll(it);
@@ -8452,10 +8467,10 @@ var qrcode = function() {
     }
     {
       const L = {
-        ru: { mv_now: 'Смотрю', mv_in_now: 'смотрю', mv_empty_now: 'Здесь будет то, что смотришь сейчас. Найди сериал и нажми ▶', sr_se: 'С{s} · {e} серия', sr_ep: '{n} серия', sr_on: 'Сообщать о новых сериях', sr_time: 'Время', sr_next: 'Сообщу {d} в {t}', sr_fin: 'Сезон закончился', sr_noday: 'Выбери день', sr_out: 'Вышла новая серия', sr_out2: 'Сезон {s}, серия {e}', sr_ok: 'Готово' },
-        ka: { mv_now: 'ვუყურებ', mv_in_now: 'ვუყურებ', mv_empty_now: 'აქ იქნება ის, რასაც ახლა უყურებ. მოძებნე სერიალი და დააჭირე ▶', sr_se: 'ს{s} · სერია {e}', sr_ep: 'სერია {n}', sr_on: 'შემატყობინე ახალი სერიები', sr_time: 'დრო', sr_next: 'შეგატყობინებ {d}, {t}', sr_fin: 'სეზონი დასრულდა', sr_noday: 'აირჩიე დღე', sr_out: 'გამოვიდა ახალი სერია', sr_out2: 'სეზონი {s}, სერია {e}', sr_ok: 'მზადაა' },
-        en: { mv_now: 'Watching', mv_in_now: 'watching', mv_empty_now: 'What you are watching now will be here. Find a series and tap ▶', sr_se: 'S{s} · E{e}', sr_ep: 'Ep. {n}', sr_on: 'Notify about new episodes', sr_time: 'Time', sr_next: 'I’ll notify you {d} at {t}', sr_fin: 'The season is over', sr_noday: 'Pick a day', sr_out: 'A new episode is out', sr_out2: 'Season {s}, episode {e}', sr_ok: 'Done' },
-        de: { mv_now: 'Schaue ich', mv_in_now: 'schaue ich', mv_empty_now: 'Hier steht, was du gerade schaust. Suche eine Serie und tippe auf ▶', sr_se: 'S{s} · F{e}', sr_ep: 'Folge {n}', sr_on: 'Neue Folgen melden', sr_time: 'Uhrzeit', sr_next: 'Ich melde mich {d} um {t}', sr_fin: 'Die Staffel ist zu Ende', sr_noday: 'Wähle einen Tag', sr_out: 'Neue Folge ist da', sr_out2: 'Staffel {s}, Folge {e}', sr_ok: 'Fertig' }
+        ru: { mv_now: 'Смотрю', mv_in_now: 'смотрю', mv_empty_now: 'Здесь будет то, что смотришь сейчас. Найди сериал и нажми ▶', sr_se: 'С{s} · {e} серия', sr_ep: '{n} серия', sr_on: 'Сообщать о новых сериях', sr_time: 'Время', sr_next: 'Сообщу {d} в {t}', sr_fin: 'Сезон закончился', sr_noday: 'Выбери день', sr_out: 'Вышла новая серия', sr_outs: 'Вышли новые серии', sr_outs2: 'Сезон {s}, серии {e}', sr_out2: 'Сезон {s}, серия {e}', sr_ok: 'Готово' },
+        ka: { mv_now: 'ვუყურებ', mv_in_now: 'ვუყურებ', mv_empty_now: 'აქ იქნება ის, რასაც ახლა უყურებ. მოძებნე სერიალი და დააჭირე ▶', sr_se: 'ს{s} · სერია {e}', sr_ep: 'სერია {n}', sr_on: 'შემატყობინე ახალი სერიები', sr_time: 'დრო', sr_next: 'შეგატყობინებ {d}, {t}', sr_fin: 'სეზონი დასრულდა', sr_noday: 'აირჩიე დღე', sr_out: 'გამოვიდა ახალი სერია', sr_outs: 'გამოვიდა ახალი სერიები', sr_outs2: 'სეზონი {s}, სერიები {e}', sr_out2: 'სეზონი {s}, სერია {e}', sr_ok: 'მზადაა' },
+        en: { mv_now: 'Watching', mv_in_now: 'watching', mv_empty_now: 'What you are watching now will be here. Find a series and tap ▶', sr_se: 'S{s} · E{e}', sr_ep: 'Ep. {n}', sr_on: 'Notify about new episodes', sr_time: 'Time', sr_next: 'I’ll notify you {d} at {t}', sr_fin: 'The season is over', sr_noday: 'Pick a day', sr_out: 'A new episode is out', sr_outs: 'New episodes are out', sr_outs2: 'Season {s}, episodes {e}', sr_out2: 'Season {s}, episode {e}', sr_ok: 'Done' },
+        de: { mv_now: 'Schaue ich', mv_in_now: 'schaue ich', mv_empty_now: 'Hier steht, was du gerade schaust. Suche eine Serie und tippe auf ▶', sr_se: 'S{s} · F{e}', sr_ep: 'Folge {n}', sr_on: 'Neue Folgen melden', sr_time: 'Uhrzeit', sr_next: 'Ich melde mich {d} um {t}', sr_fin: 'Die Staffel ist zu Ende', sr_noday: 'Wähle einen Tag', sr_out: 'Neue Folge ist da', sr_outs: 'Neue Folgen sind da', sr_outs2: 'Staffel {s}, Folgen {e}', sr_out2: 'Staffel {s}, Folge {e}', sr_ok: 'Fertig' }
       };
       Object.keys(L).forEach(k => Object.assign(I18N[k], L[k]));
     }
@@ -8463,7 +8478,7 @@ var qrcode = function() {
       const sr = it.sr || {}, n = srNext(it), on = !!sr.on, warn = on && window.akSer ? akSer.why() : '';
       return `<div class="card"><label class="sr-r"><span>${esc(t('sr_on'))}</span><span class="switch"><input type="checkbox" id="srOn" ${on ? 'checked' : ''}/><span></span></span></label>
         ${on ? `<div class="sr-d">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="chip ${sr.d.includes(d) ? 'on' : ''}" data-action="sr-day" data-d="${d}">${esc(srDay(d))}</button>`).join('')}</div>
-          <div class="sr-r"><span>${esc(t('sr_time'))}</span><input type="time" id="srTime" data-val="${srHm(sr.m)}" /></div>
+          <div class="sr-r"><span>${esc(t('sr_time'))}</span><input type="time" id="srTime" value="${srHm(sr.m)}" data-val="${srHm(sr.m)}" /></div>
           <div class="sr-w ${warn ? 'bad' : ''}">${esc(warn || (!sr.d.length ? t('sr_noday') : n && n.fin ? t('sr_fin') : n ? t('sr_next', { d: srDay(new Date(n.t).getDay()) + ' ' + localISO(new Date(n.t)).slice(5).split('-').reverse().join('.'), t: srHm(sr.m) }) : ''))}</div>` : ''}</div>`;
     }
     const srIt = () => { const b = $('srBox'); return b && mvFind(b.dataset.id); };
@@ -8492,7 +8507,7 @@ var qrcode = function() {
     });
     $('mvActBody').addEventListener('change', e => {
       const it = srIt(), x = e.target; if (!it) return;
-      if (x.id === 'srTime') { const m = /^(\d+):(\d+)/.exec(x.value); if (!m) return; srRoll(it); delete it.sr.auto; it.sr.m = m[1] * 60 + +m[2]; it.sr.a = Date.now(); srPlan(it); mvSave(); srDraw(it); renderMovies(); return; }
+      if (x.id === 'srTime') { const m = /^(\d+):(\d+)/.exec(x.value); if (!m) { x.value = srHm(it.sr.m); return; } srRoll(it); delete it.sr.auto; it.sr.m = m[1] * 60 + +m[2]; it.sr.a = Date.now(); srPlan(it); mvSave(); srDraw(it); renderMovies(); return; }
       if (x.id !== 'srOn') return;
       haptic('select');
       if (!x.checked) { it.sr.on = 0; mvSave(true); srDraw(it); renderMovies(); return; }
@@ -8507,7 +8522,7 @@ var qrcode = function() {
     window.akSer = (() => {
       const FL = 'kvela_series_on'; let sent = '', tm = 0, chain = Promise.resolve();
       const list = () => mvNow().filter(it => it.sr && it.sr.on), perm = () => window.akPush ? akPush.status() : 'unsupported';
-      const load = () => list().slice(0, 40).map(it => { const n = srNext(it); if (!n || !n.t) return null; const sr = it.sr, q = srOcc(sr, Date.now(), sr.l ? Math.min(60, sr.l - sr.e + 1) : 60).map((ts, i) => [ts, sr.s, sr.e + i]); return { id: String(it.id), n: mvTitle(it).slice(0, 80), p: /^https:/.test(it.p || '') ? it.p : '', q }; }).filter(Boolean);
+      const load = () => list().slice(0, 40).map(it => { const n = srNext(it); if (!n || !n.t) return null; const sr = it.sr, q = srSim(it, srOcc(sr, Date.now(), sr.l ? Math.min(60, sr.l - sr.e + 1) : 60)).map(z => z[2] < z[3] ? [z[0], z[1], z[3], z[2]] : [z[0], z[1], z[3]]); return { id: String(it.id), n: mvTitle(it).slice(0, 80), p: /^https:/.test(it.p || '') ? it.p : '', q }; }).filter(Boolean);
       const sync = () => (chain = chain.catch(() => {}).then(async () => {
         if (perm() !== 'granted') return false;
         const l = load(), key = state.lang + JSON.stringify(l); if (key === sent) return true; if (!l.length && !localStorage.getItem(FL)) return true;
@@ -8521,10 +8536,18 @@ var qrcode = function() {
         return (s === 'granted' ? Promise.resolve() : akPush.enable()).then(sync).then(() => toast(t('al_saved'))).catch(e => { haptic('warning'); toast(t(perm() !== 'granted' ? 'sg_noperm' : e && e.message === 'path' ? 'sg_old' : 'sg_net')); }); };
       const show = id => { actions['open-app']({ dataset: { v: 'mvSheet' } }); setTimeout(() => { const it = mvFind(id); if (!it) return; mv.tab = it.w ? 'done' : it.now ? 'now' : 'todo'; renderMovies(); mvOpen(id); }, 380); };
       const from = u => {
-        const m = String(u || '').match(/#ser=([\w-]+)\.(\d+)\.(\d+)/); if (!m) return; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+        const h = String(u || '').match(/#ser=([\w.,-]+)/); if (!h) return; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
         setTimeout(() => {
-          const it = mvFind(m[1]); if (!it) return; while (sheetStack.length) closeSheet(sheetStack[sheetStack.length - 1]); showTab('apps'); show(it.id);
-          setTimeout(() => popCard(`<div class="sr-pop">${it.p ? `<img src="${esc(it.p)}" alt="">` : ''}<b>${esc(mvTitle(it))}</b><p>${esc(t('sr_out'))}<br>${esc(t('sr_out2', { s: m[2], e: m[3] }))}</p><button class="btn-primary" style="color:#fff;" data-pop-close>${esc(t('sr_ok'))}</button></div>`), 900);
+          const l = h[1].split(',').map(x => x.match(/^([\w-]+)\.(\d+)\.(\d+)(?:-(\d+))?$/)).filter(Boolean).map(m => ({ it: mvFind(m[1]), s: m[2], e: srRange(+m[3], +(m[4] || m[3])), many: !!m[4] })).filter(x => x.it); if (!l.length) return;
+          while (sheetStack.length) closeSheet(sheetStack[sheetStack.length - 1]); showTab('apps');
+          const ep = x => esc(t(x.many ? 'sr_outs2' : 'sr_out2', x)), ok = `<button class="btn-primary" style="color:#fff;" data-pop-close>${esc(t('sr_ok'))}</button>`;
+          if (l.length === 1) {
+            const x = l[0], it = x.it; show(it.id);
+            setTimeout(() => popCard(`<div class="sr-pop">${it.p ? `<img src="${esc(it.p)}" alt="">` : ''}<b>${esc(mvTitle(it))}</b><p>${esc(t(x.many ? 'sr_outs' : 'sr_out'))}<br>${ep(x)}</p>${ok}</div>`), 900);
+          } else {
+            actions['open-app']({ dataset: { v: 'mvSheet' } }); setTimeout(() => { mv.tab = 'now'; renderMovies(); }, 380);
+            setTimeout(() => popCard(`<div class="sr-pop"><b>${esc(t('sr_outs'))}</b><div class="sr-many">${l.map(x => `<button data-pop-close data-action="mv-open" data-id="${esc(x.it.id)}">${mvPosterHtml(x.it)}<span><b>${esc(mvTitle(x.it))}</b><small>${ep(x)}</small></span></button>`).join('')}</div>${ok}</div>`), 900);
+          }
         }, 500);
       };
       if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.akOpen) from(e.data.akOpen); });
@@ -9768,7 +9791,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '10.5', APP_DATE = '29.12.2026';
+    const APP_VER = '10.6', APP_DATE = '29.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -13849,48 +13872,65 @@ var qrcode = function() {
         }
       });
 
-      /* взяться за ≡ и перенести: соседи расступаются, порядок запоминается */
-      let drag = null, dropAt = 0;
+      /* удержать ≡ полсекунды (как в iOS) и перенести. Раскладка во время переноса не меняется: места посчитаны заранее, соседи едут к ним на transform, порядок записывается в конце */
+      const HOLD = 500, SLOP = 8;
+      let drag = null, press = null, dropAt = 0;
       const sb = box.closest('.sheet-body'), cells = () => [...box.children].filter(x => x.dataset.id);
-      const place = ord => { // соседи плавно переезжают; сам узел во время касания не двигаем, меняется только order
-        const l = cells().filter(x => x !== drag.el), a = l.map(x => [x.offsetLeft, x.offsetTop]);
-        ord.forEach((x, i) => { x.style.order = i; });
-        l.forEach((x, i) => { const dx = a[i][0] - x.offsetLeft, dy = a[i][1] - x.offsetTop; if (dx || dy) x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' }); });
+      const slots = (g, ord) => { // где окажется каждая карточка при таком порядке
+        const p = new Map(); let y = g.y0;
+        for (let i = 0; i < ord.length; i += g.n) { const row = ord.slice(i, i + g.n); row.forEach((x, k) => p.set(x, [g.xs[k], y])); y += Math.max(...row.map(x => g.size.get(x)[1])) + g.gap; }
+        return p;
       };
+      const place = g => { g.pos = slots(g, g.ord); g.ord.forEach(x => { if (x === g.el) return; const a = g.home.get(x), b = g.pos.get(x), dx = b[0] - a[0], dy = b[1] - a[1]; x.style.transform = dx || dy ? `translate3d(${dx}px, ${dy}px, 0)` : ''; }); };
+      const swap = g => { const to = g.ord.indexOf(g.want); g.ord = g.ord.filter(c => c !== g.el); g.ord.splice(to, 0, g.el); g.want = g.el; place(g); haptic('select'); };
       const step = now => {
         const g = drag; if (!g || g.up) return;
-        const v = sb.getBoundingClientRect(), up = v.top + 110 - g.py, dn = g.py - (v.bottom - 70); // у края окна список сам прокручивается
+        const up = g.top + 110 - g.py, dn = g.py - (g.bot - 70); // у края окна список сам прокручивается
         if (up > 0) sb.scrollTop -= Math.min(12, up / 6); else if (dn > 0) sb.scrollTop += Math.min(12, dn / 6);
-        const r = box.getBoundingClientRect(), x = g.px - r.left - g.ox, y = g.py - r.top - g.oy, w = g.el.offsetWidth, h = g.el.offsetHeight;
-        const far = c => Math.hypot(c.offsetLeft + c.offsetWidth / 2 - x - w / 2, c.offsetTop + c.offsetHeight / 2 - y - h / 2);
-        if (now - g.at > 130) {
-          let best = g.el, d = far(g.el) - 6; g.ord.forEach(c => { if (c !== g.el && far(c) < d) { best = c; d = far(c); } });
-          if (best !== g.el) { const to = g.ord.indexOf(best); g.ord = g.ord.filter(c => c !== g.el); g.ord.splice(to, 0, g.el); g.at = now; place(g.ord); haptic('select'); }
-        }
-        g.el.style.transform = `translate3d(${x - g.el.offsetLeft}px, ${y - g.el.offsetTop}px, 0) scale(1.03)`;
+        const r = box.getBoundingClientRect(), x = g.px - r.left - g.ox, y = g.py - r.top - g.oy, [w, h] = g.size.get(g.el);
+        const far = c => { const p = g.pos.get(c); return Math.hypot(p[0] - x, p[1] - y); };
+        // место меняем, только когда карточка заметно ближе к новому и задержалась там: быстрый пронос мимо никого не сдвигает
+        let best = g.el, d = far(g.el) - Math.min(w, h) * .2; g.ord.forEach(c => { if (c !== g.el && far(c) < d) { best = c; d = far(c); } });
+        if (best !== g.want) { g.want = best; g.at = now; }
+        if (best !== g.el && now - g.at >= 110) swap(g);
+        const a = g.home.get(g.el), k = Math.min(1, (now - g.t0) / 180);
+        g.el.style.transform = `translate3d(${x - a[0]}px, ${y - a[1]}px, 0) scale(${1 + .04 * k * (2 - k)})`;
         requestAnimationFrame(step);
       };
+      const lift = p => {
+        const el = p.el, l = cells(), v = sb.getBoundingClientRect(), r = el.getBoundingClientRect(), home = new Map(l.map(x => [x, [x.offsetLeft, x.offsetTop]]));
+        const xs = [...new Set(l.map(x => x.offsetLeft))].sort((a, b) => a - b);
+        const g = drag = { el, id: p.id, px: p.x, py: p.y, ox: p.x - r.left, oy: p.y - r.top, ord: l, want: el, home, xs, n: cols, y0: l[0].offsetTop, gap: parseFloat(getComputedStyle(box).rowGap) || 0, size: new Map(l.map(x => [x, [x.offsetWidth, x.offsetHeight]])), top: v.top, bot: v.bottom, at: 0, t0: performance.now() };
+        g.pos = slots(g, l); el.classList.add('lift'); box.classList.add('moving'); haptic('medium'); requestAnimationFrame(step);
+      };
+      const unpress = () => { if (press) { clearTimeout(press.tm); press = null; } };
       box.addEventListener('pointerdown', e => {
-        const el = e.target.closest('.rcp-grip') && [...box.children].find(x => x.contains(e.target));
+        const el = e.target.closest('.rcp-grip') && [...box.children].find(x => x.contains(e.target)); unpress();
         if (drag || !el || !el.dataset.id || el.classList.contains('sw') || (e.button || 0) > 0 || cells().length < 2) return;
-        const r = el.getBoundingClientRect();
-        drag = { el, id: e.pointerId, px: e.clientX, py: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, ord: cells(), at: 0 };
-        el.classList.add('lift'); haptic('medium'); requestAnimationFrame(step);
+        const p = press = { el, id: e.pointerId, x: e.clientX, y: e.clientY };
+        p.tm = setTimeout(() => { if (press !== p) return; press = null; if (!drag && el.isConnected && !el.classList.contains('sw')) lift(p); }, HOLD);
       });
-      document.addEventListener('pointermove', e => { if (drag && e.pointerId === drag.id && !drag.up) { drag.px = e.clientX; drag.py = e.clientY; } });
+      document.addEventListener('pointermove', e => {
+        if (drag) { if (e.pointerId === drag.id && !drag.up) { drag.px = e.clientX; drag.py = e.clientY; } return; }
+        if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLOP) unpress(); // палец листает
+      });
+      sb.addEventListener('scroll', unpress, { passive: true });
       const drop = e => {
-        const g = drag; if (!g || g.up || e.pointerId !== g.id) return; g.up = true; dropAt = Date.now();
-        g.el.style.transition = 'transform .26s cubic-bezier(.32,.72,0,1)'; g.el.style.transform = '';
+        if (press && e.pointerId === press.id) unpress();
+        const g = drag; if (!g || g.up || e.pointerId !== g.id) return; g.up = true; dropAt = Date.now(); if (g.want !== g.el) swap(g);
+        const a = g.home.get(g.el), b = g.pos.get(g.el);
+        g.el.style.transition = 'transform .28s cubic-bezier(.32,.72,0,1)'; g.el.style.transform = `translate3d(${b[0] - a[0]}px, ${b[1] - a[1]}px, 0)`;
         setTimeout(() => {
-          g.el.classList.remove('lift'); g.ord.forEach(x => { x.style.order = x.style.transition = ''; });
-          if (g.ord.every(x => x.isConnected)) { if (cells().some((x, i) => x !== g.ord[i])) { box.append(...g.ord); db.ord = g.ord.map(x => x.dataset.id); save(); } }
-          drag = null; draw();
-        }, 270);
+          // порядок и снятие сдвигов в одном кадре и без переходов: глазом замены не видно
+          box.classList.add('still'); g.ord.forEach(x => { x.style.transform = x.style.transition = ''; }); g.el.classList.remove('lift'); box.classList.remove('moving');
+          if (g.ord.every(x => x.isConnected) && cells().some((x, i) => x !== g.ord[i])) { box.append(...g.ord); db.ord = g.ord.map(x => x.dataset.id); save(); }
+          void box.offsetHeight; drag = null; draw(); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('still')));
+        }, 300);
       };
       document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);
       ['touchstart', 'touchmove'].forEach(n => sb.addEventListener(n, e => { if (drag && !drag.up && e.cancelable) e.preventDefault(); }, { passive: false }));
       box.addEventListener('contextmenu', e => e.preventDefault());
-      box.addEventListener('click', e => { if (drag || Date.now() - dropAt < 350 || e.target.closest('.rcp-grip')) { e.preventDefault(); e.stopPropagation(); } }, true);
+      box.addEventListener('click', e => { if (drag || Date.now() - dropAt < 450 || e.target.closest('.rcp-grip')) { e.preventDefault(); e.stopPropagation(); } }, true);
 
       const words = () => { document.querySelectorAll('#rcpSheet [data-i18n], #rcpEdit [data-i18n], #appGrid [data-v="rcpSheet"] [data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); }); document.querySelectorAll('#rcpEdit [data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); }); };
       { const _al = applyLang; applyLang = function () { _al.apply(this, arguments); words(); draw(); }; }
