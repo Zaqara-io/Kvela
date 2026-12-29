@@ -18,8 +18,8 @@ export default {
     if (url.pathname === '/push/sigcron') return json({ ok: false, err: 'path' }, 404); // только по расписанию
     if (url.pathname.startsWith('/push/')) {
       if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
-      const live = url.pathname === '/push/live/save'; // напоминания о матчах живут в своём объекте
-      const r = await (live ? liveStub(env) : pushStub(env)).fetch(live ? 'https://live/live/save' : 'https://push' + url.pathname, { method: req.method, headers: { 'Content-Type': 'application/json' }, body: req.method === 'POST' ? await req.text() : undefined });
+      const live = url.pathname === '/push/live/save', ser = url.pathname === '/push/ser/save'; // матчи и серии живут в своих объектах
+      const r = await (live ? liveStub(env) : ser ? serStub(env) : pushStub(env)).fetch(live ? 'https://live/live/save' : ser ? 'https://ser/ser/save' : 'https://push' + url.pathname, { method: req.method, headers: { 'Content-Type': 'application/json' }, body: req.method === 'POST' ? await req.text() : undefined });
       return new Response(r.body, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json' } });
     }
     if (q.get('wl') || q.get('wli')) {
@@ -36,7 +36,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v18 rooms photos edit opts games barcode push pay wish ufc croco raf live', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v19 rooms photos edit opts games barcode push pay wish ufc croco raf live series', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -354,6 +354,7 @@ export class Room {
     if (/^\/pay(int)?\//.test(url.pathname)) return this.payDo().handle(req);
     if (url.pathname === '/internal/push-send') { const b = await req.json(); return Response.json(await sendPush(b.sub, b.msg, await vapidKeys(this.ctx.storage))); } // только изнутри, снаружи этот путь недоступен
     if (url.pathname === '/live/save') return liveSave(this.ctx.storage, req);
+    if (url.pathname === '/ser/save') return serSave(this.ctx.storage, req);
     if (url.pathname.startsWith('/push/')) return pushHandle(this.ctx.storage, url.pathname, req);
     if (url.pathname === '/create') {
       if (await this.load()) return new Response('taken', { status: 409 });
@@ -452,7 +453,7 @@ export class Room {
   }
   async webSocketClose(ws) { if (await this.load()) this.broadcast(ws); }
   async webSocketError(ws) { if (await this.load()) this.broadcast(ws); }
-  async alarm() { if (await this.ctx.storage.get('live')) return liveTick(this.ctx.storage, this.env); if (await this.ctx.storage.get('p')) return this.payDo().alarm(); await this.ctx.storage.deleteAll(); this.s = null; this.ctx.getWebSockets().forEach(w => { try { w.close(1000, 'expired'); } catch (e) {} }); }
+  async alarm() { if (await this.ctx.storage.get('live')) return liveTick(this.ctx.storage, this.env); if (await this.ctx.storage.get('ser')) return serTick(this.ctx.storage, this.env); if (await this.ctx.storage.get('p')) return this.payDo().alarm(); await this.ctx.storage.deleteAll(); this.s = null; this.ctx.getWebSockets().forEach(w => { try { w.close(1000, 'expired'); } catch (e) {} }); }
 }
 
 // v8: prices by barcode (EAN) across Georgian stores, read from dazoge.info product page.
@@ -550,7 +551,7 @@ async function pushEncrypt(sub, text) {
 async function sendPush(sub, msg, k) {
   try {
     const body = await pushEncrypt(sub, JSON.stringify(msg));
-    const r = await fetch(sub.endpoint, { method: 'POST', body, headers: { 'Authorization': await vapidAuth(sub.endpoint, k), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': String(msg.ttl || 86400), 'Urgency': msg.ttl ? 'high' : 'normal' } });
+    const r = await fetch(sub.endpoint, { method: 'POST', body, headers: { 'Authorization': await vapidAuth(sub.endpoint, k), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': String(msg.ttl || 86400), 'Urgency': msg.ttl || msg.hi ? 'high' : 'normal' } });
     return { status: r.status, text: r.ok ? '' : (await r.text()).slice(0, 200) };
   } catch (e) { return { status: 0, text: String(e && e.message || e) }; }
 }
@@ -1027,4 +1028,61 @@ class Pay {
     for (const r of this.open()) await this.remind(r);
     await this.plan();
   }
+}
+
+// ---------- v19: новые серии («Контент» → «Смотрю») ----------
+// Объект «__ser__»: u:<id телефона> = { sub, lang, l: [{ id, n: название, p: постер, q: [[когда, сезон, серия], …] }], t }.
+// Моменты выхода считает телефон (его часовой пояс), здесь только будильник на ближайший.
+const serStub = env => env.ROOMS.get(env.ROOMS.idFromName('__ser__'));
+const SER_LATE = 12 * 3600e3, SER_MAX = 20;
+const SER_TXT = {
+  ru: (s, e) => 'Вышла серия ' + e + ', сезон ' + s,
+  ka: (s, e) => 'გამოვიდა სერია ' + e + ', სეზონი ' + s,
+  en: (s, e) => 'Season ' + s + ', episode ' + e + ' is out',
+  de: (s, e) => 'Staffel ' + s + ', Folge ' + e + ' ist da'
+};
+function serClean(list, now) {
+  const seen = new Set(), int = v => Number.isInteger(v) && v > 0 && v < 1e4;
+  return (Array.isArray(list) ? list : []).slice(0, 40).map(x => ({
+    id: String(x && x.id || '').replace(/[^\w-]/g, '').slice(0, 40), n: String(x && x.n || '').slice(0, 80),
+    p: /^https:\/\/[^\s"'<>]{5,300}$/.test(x && x.p || '') ? x.p : '',
+    q: (Array.isArray(x && x.q) ? x.q : []).slice(0, 60).filter(a => Array.isArray(a) && Number.isInteger(a[0]) && a[0] > now && a[0] < now + 1200 * 864e5 && int(a[1]) && int(a[2])).map(a => [a[0], a[1], a[2]]).sort((a, b) => a[0] - b[0])
+  })).filter(x => { if (!x.id || !x.n || !x.q.length || seen.has(x.id)) return false; seen.add(x.id); return true; });
+}
+async function serSave(st, req) {
+  const b = await req.json().catch(() => ({})), id = String(b.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40), now = Date.now();
+  if (id.length < 8) return Response.json({ ok: false, err: 'id' }, { status: 400 });
+  const l = serClean(b.l, now), key = 'u:' + id, old = await st.get(key);
+  if (!l.length) { await st.delete(key); return Response.json({ ok: true, n: 0 }); }
+  if (!okSub(b.sub)) return Response.json({ ok: false, err: 'sub' }, { status: 400 });
+  // серия вышла секунду назад, а будильник ещё не сработал: не теряем её
+  if (old) l.forEach(x => { const o = old.l.find(y => y.id === x.id); if (o) x.q = o.q.filter(a => a[0] <= now).concat(x.q); });
+  await st.put({ ser: 1, [key]: { sub: b.sub, lang: SER_TXT[b.lang] ? b.lang : 'ru', l, t: now } });
+  await serWake(st);
+  return Response.json({ ok: true, n: l.length });
+}
+async function serWake(st) {
+  let next = Infinity; for (const d of (await st.list({ prefix: 'u:' })).values()) d.l.forEach(x => { if (x.q.length) next = Math.min(next, x.q[0][0]); });
+  if (next < Infinity) await st.setAlarm(Math.max(next, Date.now() + 500));
+}
+async function serTick(st, env) {
+  const now = Date.now(), out = [];
+  for (const [key, d] of await st.list({ prefix: 'u:' })) {
+    let ch = false;
+    for (const x of d.l) {
+      if (!x.q.length || x.q[0][0] > now) continue; if (out.length >= SER_MAX) break; // остальное через полсекунды, следующим будильником
+      const due = x.q.filter(a => a[0] <= now), a = due[due.length - 1]; x.q = x.q.slice(due.length); ch = true;
+      if (now - a[0] < SER_LATE) out.push([key, d.sub, { title: x.n, body: SER_TXT[d.lang](a[1], a[2]), tag: 'ser-' + x.id, url: './Kvela.html#ser=' + x.id + '.' + a[1] + '.' + a[2], hi: 1, ...(x.p ? { img: x.p } : {}) }]);
+    }
+    if (!ch) continue;
+    d.l = d.l.filter(x => x.q.length); if (d.l.length) await st.put(key, d); else await st.delete(key); // сначала запоминаем, потом отправляем: дважды не придёт
+  }
+  await serWake(st);
+  await Promise.all(out.map(async ([key, sub, msg]) => {
+    for (let i = 0; i < 2; i++) {
+      const r = await pushStub(env).fetch('https://push/internal/push-send', { method: 'POST', body: JSON.stringify({ sub, msg }) }).then(x => x.json()).catch(() => ({ status: 0 }));
+      if (r.status === 404 || r.status === 410) { const c = await st.get(key); if (c && c.sub.endpoint === sub.endpoint) await st.delete(key); break; }
+      if (r.status && r.status < 500) break;
+    }
+  }));
 }
