@@ -724,7 +724,8 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     body.tb-hide .end-all { transform: translateX(-50%) translateY(110px); opacity: 0; pointer-events: none; }
     /* бильярд: окно по размеру, история за полоской внизу */
     #billiardSheet #bHistCard { display: none; }
-    #billiardSheet.bh-open #bHistCard { display: block; animation: wlIn .3s ease both; }
+    #billiardSheet.bh-open #bHistCard { display: block; transition: opacity .2s ease; } /* без анимации появления: карточку открывает само окно */
+    #billiardSheet.gdn #bHistCard { opacity: 0; transition: opacity .36s ease-in; }
     #billiardSheet .sheet-body { padding-bottom: 4px; }
     /* счёт: «+ Я» и фото у участников */
     .p-av { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; margin: -2px 6px -2px -4px; vertical-align: middle; flex: none; }
@@ -4098,7 +4099,9 @@ var qrcode = function() {
     /* бильярд 2×2 */
     .player .mate { position: relative; margin: 0 auto 2px; padding: 4px 11px; border-radius: 999px; background: var(--fill); color: var(--muted); font-size: 12px; font-weight: 700; }
     .player input.mate-in { padding-top: 0; }
-    #billiardSheet.bh-open .grab-hint { display: flex; visibility: hidden; }
+    #billiardSheet .grab-hint { opacity: .7; transition: opacity .25s ease; }
+    #billiardSheet.bh-open:not(.gdn) .grab-hint { display: flex; opacity: 0; animation: none; pointer-events: none; }
+    #billiardSheet.bh-open.gdn .grab-hint { display: flex; animation: none; }
 
     /* ===== Итоги года: карточки для чата ===== */
     .wr-banner b { display: block; font-size: 17px; }
@@ -6356,11 +6359,12 @@ var qrcode = function() {
     const growSet = (s, on) => { s.classList.toggle('full', on); if (s.id === 'billiardSheet') s.classList.toggle('bh-open', on); };
     GROW.forEach(id => { const p = $(id).querySelector('.sheet-panel'), w = document.createElement('div'); w.className = 'gwrap'; p.before(w); w.appendChild(p); $(id)._gw = w; });
     const sheetReset = s => {
-      const p = s.querySelector('.sheet-panel'), w = s._gw; clearTimeout(s._grT); p.style.transform = '';
+      const p = s.querySelector('.sheet-panel'), w = s._gw; clearTimeout(s._grT); s.classList.remove('gdn'); p.style.transform = '';
       if (s._gm) { s._gm = null; w.classList.remove('clip'); w.style.cssText = ''; p.style.transition = 'none'; void p.offsetHeight; } // размер сменился на месте, без анимации
       p.style.transition = '';
     };
     const growEnter = s => {
+      s.classList.remove('gdn');
       if (s._gm) return s._gm;
       const p = s.querySelector('.sheet-panel'), w = s._gw, sb = s.querySelector('.sheet-body'), full = s.classList.contains('full'), top = sb.scrollTop;
       if (full) growSet(s, false);
@@ -6378,6 +6382,7 @@ var qrcode = function() {
     // доехать до обычного или полного размера
     const growSettle = (s, on) => {
       const p = s.querySelector('.sheet-panel'), sb = s.querySelector('.sheet-body'); clearTimeout(s._grT);
+      s.classList.toggle('gdn', !on); // история гаснет, подсказка проявляется, пока окно едет вниз
       void p.offsetHeight; p.style.transition = s._gw.style.transition = SPR; growY(s, on ? 0 : s._gm.D);
       if (!on && sb.scrollTop > 0) sb.scrollTo({ top: 0, behavior: 'smooth' });
       s._grT = setTimeout(() => { growSet(s, on); sheetReset(s); }, 480);
@@ -6436,7 +6441,7 @@ var qrcode = function() {
         const canGrow = GROW.has(s.id) && !(s.id === 'jokerSheet' && s.classList.contains('jk-on')), base = s._gm ? growNow(s) : 0;
         g = { y: e.clientY, pid: e.pointerId, h: panel.offsetHeight, canGrow, base, full: s._gm ? base < s._gm.D / 2 : s.classList.contains('full'), dy: 0, ty: 0, pts: [[e.timeStamp, 0]], hint: !!e.target.closest('.grab-hint'), back: sheetStack.length === 1 && s.id !== 'meSheet' ? backEls() : null };
         s.classList.add('dragging'); panel.style.transition = 'none';
-        if (s._gm) { s._gw.style.transition = ''; growY(s, base); }
+        if (s._gm) { s.classList.remove('gdn'); s._gw.style.transition = ''; growY(s, base); }
         try { head.setPointerCapture(e.pointerId); } catch (er) {}
       });
       head.addEventListener('pointermove', e => {
@@ -9834,10 +9839,11 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '11.5', APP_DATE = '29.12.2026';
+    const APP_VER = '11.6', APP_DATE = '29.12.2026';
     // «Что нового»: меняется вместе с APP_VER, коротко, до 3 строк: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
-      ['bag', 'Акции: размер карточек кнопкой в шапке, 3 варианта', 'აქციები: ბარათების ზომა ზედა ღილაკით, 3 ვარიანტი', 'Sales: card size button at the top, 3 sizes', 'Angebote: Kartengröße oben umschalten, 3 Größen']
+      ['bag', 'Акции: размер карточек кнопкой в шапке', 'აქციები: ბარათების ზომა ზედა ღილაკით', 'Sales: card size button at the top', 'Angebote: Kartengröße oben umschalten'],
+      ['star', 'Бильярд сворачивается без мигания', 'ბილიარდი იკეცება ციმციმის გარეშე', 'Billiards folds without flicker', 'Billard klappt ohne Flackern ein']
     ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
