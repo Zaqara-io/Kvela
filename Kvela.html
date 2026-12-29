@@ -4354,6 +4354,9 @@ var qrcode = function() {
     /* уведомления: колокольчик в углу окна профиля открывает окно с категориями, внутри категории список */
     .nc { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin-bottom: 10px; padding: 12px 16px; border-radius: 22px; color: var(--text); text-align: left; background: linear-gradient(160deg, var(--gl1), rgba(255,255,255,0) 45%, var(--gl2)), linear-gradient(180deg, var(--t-a), var(--t-b)); box-shadow: var(--up); }
     .nc > svg { flex: none; width: 44px; height: 44px; } .nc span { flex: 1; min-width: 0; } .nc b { display: block; font-size: 17px; line-height: 1.25; font-weight: 700; } .nc small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.3; font-weight: 500; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nc u { flex: none; text-decoration: none; font-size: 17px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; } .nc em { flex: none; margin-left: -6px; font-style: normal; font-size: 20px; color: var(--muted); }
+    .sheet-foot { flex: none; height: 32px; margin-top: auto; display: grid; place-items: center; touch-action: none; cursor: grab; } .sheet-foot .grabber { margin: 0; } :is(#ntfSheet, #ntfOne) .sheet-head .grabber { display: none; } :is(#ntfSheet, #ntfOne) .sheet-head { padding-top: 14px; } :is(#ntfSheet, #ntfOne) .sheet-body { padding-bottom: 4px; }
+    /* разделы листаются пальцем */
+    body { touch-action: pan-y; } .fx-cur { overflow: clip; } html.pg, html.pg > body { overflow-x: clip; } .pg-s .sheet-panel { overflow: hidden; }
     .nc-0 { padding: 30px 20px 40px; text-align: center; } .nc-0 svg { width: 64px; height: 64px; } .nc-0 b { display: block; margin-top: 14px; font-size: 19px; font-weight: 800; } .nc-0 small { display: block; margin: 6px auto 0; max-width: 290px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
     #meNtfBtn { position: relative; margin-left: auto; }
     #meNtfN { position: absolute; top: -3px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ff3b30; color: #fff; font-size: 11.5px; line-height: 18px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; } #meNtfN:empty { display: none; }
@@ -5076,8 +5079,8 @@ var qrcode = function() {
   </div>
   <!-- Шторка: Комната -->
   <!-- Сигналы о цене -->
-  <div class="sheet" id="ntfSheet"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bell"/></svg></span></h2></div></div><div class="sheet-body" id="ntfCats"></div></div></div>
-  <div class="sheet" id="ntfOne"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bell"/></svg></span></h2></div></div><div class="sheet-body" id="ntfList"></div></div></div>
+  <div class="sheet" id="ntfSheet"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bell"/></svg></span></h2></div></div><div class="sheet-body" id="ntfCats"></div><div class="sheet-foot"><div class="grabber"></div></div></div></div>
+  <div class="sheet" id="ntfOne"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bell"/></svg></span></h2></div></div><div class="sheet-body" id="ntfList"></div><div class="sheet-foot"><div class="grabber"></div></div></div></div>
   <div class="sheet" id="sigSheet">
     <div class="sheet-panel">
       <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bell"/></svg></span><span class="h-t" id="sigTitle"></span></h2><button class="close-btn" data-action="close-sheet">✕</button></div></div>
@@ -6464,12 +6467,12 @@ var qrcode = function() {
     document.querySelectorAll('.sheet').forEach(s => {
       const scrim = document.createElement('div'); scrim.className = 'scrim'; s.prepend(scrim);
       s.addEventListener('click', e => { if (e.target === s) (window.userClose || closeSheet)(s.id); });
-      const head = s.querySelector('.sheet-head'), panel = s.querySelector('.sheet-panel');
+      const head = s.querySelector('.sheet-head'), panel = s.querySelector('.sheet-panel'), foot = s.querySelector('.sheet-foot'), dir = foot ? -1 : 1, grips = foot ? [head, foot] : [head]; // полоска внизу: окно уходит вверх
       let g = null;
       const drop = () => { const b = g && g.back; g = null; s.classList.remove('dragging'); scrim.style.opacity = ''; if (b && document.body.classList.contains('back-drag')) backDrag(b, null); };
       // жест прерван: окно остаётся в том размере, в котором было
       const undo = () => { const f = g && g.full, m = s._gm; drop(); sheetReset(s); if (m) growSet(s, f); };
-      head.addEventListener('pointerdown', e => {
+      grips.forEach(h => h.addEventListener('pointerdown', e => {
         if ((e.button || 0) > 0 || e.isPrimary === false || e.target.closest('button, input, .mv-find')) return;
         if (g) undo();
         clearTimeout(s._grT);
@@ -6477,23 +6480,23 @@ var qrcode = function() {
         g = { y: e.clientY, pid: e.pointerId, h: panel.offsetHeight, canGrow, base, full: s._gm ? base < s._gm.D / 2 : s.classList.contains('full'), dy: 0, ty: 0, pts: [[e.timeStamp, 0]], hint: !!e.target.closest('.grab-hint'), back: sheetStack.length === 1 && s.id !== 'meSheet' ? backEls() : null };
         s.classList.add('dragging'); panel.style.transition = 'none';
         if (s._gm) { s.classList.remove('gdn'); s._gw.style.transition = ''; growY(s, base); }
-        try { head.setPointerCapture(e.pointerId); } catch (er) {}
-      });
-      head.addEventListener('pointermove', e => {
+        try { h.setPointerCapture(e.pointerId); } catch (er) {}
+      }));
+      const move = e => {
         if (!g || e.pointerId !== g.pid) return;
         if (e.pointerType === 'mouse' && !e.buttons) { undo(); return; }
         if (s.querySelector('.end-ask.show')) return;
-        const dy = g.dy = e.clientY - g.y, now = e.timeStamp, fo = document.activeElement; if (Math.abs(dy) > 4 && fo && fo.matches('input, textarea') && s.contains(fo)) fo.blur(); // тянут окно: клавиатура и курсор убираются
+        const dy = g.dy = (e.clientY - g.y) * dir, now = e.timeStamp, fo = document.activeElement; if (Math.abs(dy) > 4 && fo && fo.matches('input, textarea') && s.contains(fo)) fo.blur(); // тянут окно: клавиатура и курсор убираются
         g.pts.push([now, dy]); while (g.pts.length > 2 && now - g.pts[0][0] > 90) g.pts.shift();
         let ty = Math.max(0, dy);
         if (g.canGrow && (s._gm || Math.abs(dy) > 3 && (g.full || dy < 0))) {
           if (!s._gm) { const D = growEnter(s).D; g.base = g.full ? 0 : D; }
           const y = g.base + dy; growY(s, y < 0 ? -8 * Math.tanh(-y / 80) : y); ty = Math.max(0, y - s._gm.D);
-        } else panel.style.transform = `translate3d(0, ${dy > 0 ? dy : -10 * Math.tanh(-dy / 90)}px, 0)`;
+        } else panel.style.transform = `translate3d(0, ${dir * (dy > 0 ? dy : -10 * Math.tanh(-dy / 90))}px, 0)`;
         if (ty === g.ty) return; g.ty = ty;
         const k = 1 - Math.min(1, ty / Math.max(200, g.h));
         scrim.style.opacity = k; if (g.back) backDrag(g.back, k);
-      });
+      };
       const up = e => {
         if (!g || e.pointerId !== g.pid) return;
         const q = g, a = q.pts[0], z = q.pts[q.pts.length - 1], v = z[0] - a[0] > 8 && e.timeStamp - z[0] < 80 ? (z[1] - a[1]) / (z[0] - a[0]) : 0;
@@ -6512,8 +6515,7 @@ var qrcode = function() {
       };
       // вопрос «Закрыть?» забирает отпускание себе, поэтому захват сбрасываем здесь
       window.addEventListener('pointerup', e => { if (g && e.pointerId === g.pid && s.querySelector('.end-ask.show')) undo(); }, true);
-      head.addEventListener('pointerup', up);
-      head.addEventListener('pointercancel', up);
+      grips.forEach(h => { h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTopSheet(); });
 
@@ -9874,11 +9876,11 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '12.2', APP_DATE = '29.12.2026';
+    const APP_VER = '12.3', APP_DATE = '29.12.2026';
     // «Что нового»: меняется вместе с APP_VER, коротко, до 3 строк: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
-      ['bell', 'Уведомления раскрываются из колокольчика', 'შეტყობინებები ზარიდან იშლება', 'Notifications unfold from the bell', 'Mitteilungen öffnen sich aus der Glocke'],
-      ['star', 'Поиск теперь справа, Хаб в середине', 'ძებნა ახლა მარჯვნივაა, ჰაბი შუაში', 'Search is now on the right, Hub in the middle', 'Suche jetzt rechts, Hub in der Mitte']
+      ['bell', 'Уведомления закрываются свайпом вверх', 'შეტყობინებები იხურება ზემოთ გასმით', 'Swipe up to close notifications', 'Mitteilungen nach oben wischen zum Schließen'],
+      ['grip', 'Листай вкладки пальцем вбок', 'გადაფურცლე ჩანართები თითით', 'Swipe sideways between tabs', 'Tabs seitlich wischen']
     ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
@@ -13177,6 +13179,73 @@ var qrcode = function() {
       window.addEventListener('click', e => { if (eat && e.isTrusted && Date.now() - eat < 350) { eat = 0; e.preventDefault(); e.stopImmediatePropagation(); return; } eat = 0; if (!ov.classList.contains('show')) return; const b = e.target.closest && e.target.closest('.nb-r'); if (b) { e.stopImmediatePropagation(); return run(+b.dataset.i); } if (e.target.closest && !e.target.closest('.nb-c')) { e.preventDefault(); e.stopImmediatePropagation(); shut(); } }, true);
       me.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('visibilitychange', () => { if (document.hidden) shut(); });
       window.kvNow = { open, shut, rows };
+    }
+
+    /* ===== 12.3: разделы листаются пальцем по самой странице. На ₾ и в Хабе сосед едет рядом, как страницы на iPhone; в окнах содержимое уезжает и приезжает новое. На краю пружина ===== */
+    {
+      let g = null, eat = 0, end = null; const SP = 'cubic-bezier(.32,.72,0,1)', BACK = 'cubic-bezier(.3,1.45,.5,1)';
+      const SHEETS = { mvSheet: ['#mvSeg', '#mvGrid'], historySheet: ['#histSeg', '#historyList'], ufcSheet: ['.sp-seg', '.sheet-body'], ftSheet: ['.sp-seg', '.sheet-body'] };
+      const btns = seg => [...seg.children].filter(b => b.tagName === 'BUTTON' && b.offsetWidth && !b.disabled);
+      // куда пальцем вбок уже нельзя: свои ползунки, строки со свайпом, ряды с прокруткой вбок
+      const busy = (t, top) => {
+        if (t.closest('.seg, .sl-seg, .sp-seg, #tabbar, .swipe, .frs, .switch, .editing, input[type="range"], canvas, #nowBox, #gsTop, .pop-ov, #popCard, #welcome, .welcome')) return true;
+        const f = document.activeElement; if (f && f.matches && f.matches('input, textarea') && f === t) return true;
+        for (let e = t; e && e !== top && e !== document.body; e = e.parentElement) if (e.tagName !== 'INPUT' && e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true;
+        return false;
+      };
+      const find = t => {
+        const id = sheetStack[sheetStack.length - 1];
+        if (id) { const d = SHEETS[id], s = d && $(id); if (!s || !t.closest('#' + id + ' .sheet-panel') || t.closest('.sheet-head') || busy(t, s)) return null; return { seg: s.querySelector(d[0]), el: s.querySelector(d[1]), go: b => b.click(), sheet: s }; }
+        if (document.body.classList.contains('locked') || t.closest('.sheet') || $('gsTop').classList.contains('show') || busy(t, null)) return null;
+        const o = currentTab === 'order', P = { fx: 'fxPane', fuel: 'fuelPane', bill: 'billPane' };
+        if (!t.closest('.app') && t !== document.body && t !== document.documentElement) return null;
+        return o ? { seg: $('modeSeg'), el: $(P[$('modeSeg').querySelector('button.on')?.dataset.v]), peek: b => $(P[b.dataset.v]), go: b => { actions['order-mode'](b); Object.values(P).forEach(p => $(p).classList.remove('pane-in')); window.scrollTo(0, 0); } }
+          : { seg: $('hubSeg'), el: $('view-' + currentTab), peek: b => $('view-' + b.dataset.v), go: b => showTab(b.dataset.v) };
+      };
+      const thumb = (q, k, tr) => { q.th.style.setProperty('transition', tr || 'none', 'important'); q.th.style.translate = k ? `${(-k * q.tw).toFixed(1)}px 0` : '0 0'; };
+      const put = (e, x, y, tr) => { e.style.transition = tr || 'none'; e.style.transform = `translate3d(${x.toFixed(1)}px, ${y}px, 0)`; };
+      const clean = e => { ['transition', 'transform', 'willChange', 'position', 'left', 'top', 'width', 'opacity'].forEach(k => { e.style[k] = ''; }); };
+      // сосед встаёт рядом, на то место, где он окажется после переключения
+      const side = d => {
+        const q = g, b = q.bs[q.i - d]; if (q.d === d) return; if (q.pk) { q.pk.classList.add('hidden'); clean(q.pk); q.pk = null; } q.d = d; if (!b || !q.peek) return;
+        if (q.seg.id === 'hubSeg') uiFlush(true); const p = q.pk = q.peek(b), s = p.style; s.animation = 'none'; s.position = 'absolute'; s.left = q.el.offsetLeft + 'px'; s.top = q.el.offsetTop + 'px'; s.width = q.el.offsetWidth + 'px'; s.willChange = 'transform'; put(p, -d * q.W, scrollY); p.classList.remove('hidden');
+      };
+      const start = e => {
+        const q = g; Object.assign(q, find(q.t) || {}); if (!q.seg || !q.el) { g = null; return; }
+        q.bs = btns(q.seg); q.i = q.bs.findIndex(b => b.classList.contains('on')); q.th = q.seg.querySelector(':scope > :is(.seg-thumb, i)'); if (q.bs.length < 2 || q.i < 0 || !q.th) { g = null; return; }
+        const f = document.activeElement; if (f && f.matches('input, textarea')) f.blur(); if (typeof closeOpenRow === 'function') closeOpenRow();
+        q.on = true; q.x0 = e.clientX; q.W = q.el.offsetWidth + 32; q.tw = q.bs[1].getBoundingClientRect().left - q.bs[0].getBoundingClientRect().left; q.el.style.willChange = 'transform'; document.documentElement.classList.add('pg'); if (q.sheet) q.sheet.classList.add('pg-s');
+      };
+      const draw = () => {
+        const q = g; if (!q || !q.on) return; q.raf = 0; const d = q.dx > 0 ? 1 : -1, has = q.bs[q.i - d]; if (q.dx) side(d);
+        const x = q.x = has ? q.dx : 62 * Math.tanh(q.dx / 190); // некуда листать: тянется всё туже
+        put(q.el, x, 0); if (q.pk) put(q.pk, x - d * q.W, scrollY); thumb(q, has ? x / q.W : x / q.W * .35);
+      };
+      document.addEventListener('pointerdown', e => { if (end) end(); if (g || (e.button || 0) > 0 || e.isPrimary === false || !e.target.closest) return; g = { t: e.target, x0: e.clientX, y0: e.clientY, pid: e.pointerId, at: e.timeStamp, pts: [] }; }, true);
+      document.addEventListener('pointermove', e => {
+        const q = g; if (!q || e.pointerId !== q.pid) return;
+        if (!q.on) { const dx = Math.abs(e.clientX - q.x0), dy = Math.abs(e.clientY - q.y0); if (Math.hypot(dx, dy) < 9) return; if (dx < dy * 1.4 || e.timeStamp - q.at > 340 || window.kvLens) { g = null; return; } start(e); if (!g) return; }
+        q.dx = e.clientX - q.x0; q.pts.push([e.timeStamp, q.dx]); while (q.pts.length > 2 && e.timeStamp - q.pts[0][0] > 90) q.pts.shift(); if (!q.raf) q.raf = requestAnimationFrame(draw);
+      }, { capture: true, passive: true });
+      const fin = e => {
+        const q = g; if (!q || e.pointerId !== q.pid) return; if (!q.on) { g = null; return; } cancelAnimationFrame(q.raf); draw(); g = null; eat = Date.now();
+        const a = q.pts[0], z = q.pts[q.pts.length - 1], v = a && z[0] - a[0] > 8 && e.timeStamp - z[0] < 80 ? (z[1] - a[1]) / (z[0] - a[0]) : 0, d = q.dx > 0 ? 1 : -1, b = q.bs[q.i - d];
+        const yes = e.type === 'pointerup' && b && v * d > -.15 && (Math.abs(q.dx) > q.W * .3 || v * d > .3 && Math.abs(q.dx) > 24);
+        const over = () => { if (scrollX) window.scrollTo(0, scrollY); document.documentElement.classList.remove('pg'); if (q.sheet) q.sheet.classList.remove('pg-s'); q.th.style.translate = ''; q.th.style.transition = ''; clean(q.el); };
+        let tm; const last = fn => { end = () => { clearTimeout(tm); end = null; fn(); }; }; const ms = yes ? Math.max(200, Math.min(360, (q.W - Math.abs(q.x)) / Math.max(1.1, Math.abs(v)))) : 440;
+        if (!yes) { const tr = `transform ${ms}ms ${BACK}`; put(q.el, 0, 0, tr); if (q.pk) put(q.pk, -d * q.W, scrollY, tr); thumb(q, 0, `translate ${ms}ms ${BACK}`); last(() => { if (q.pk) { q.pk.classList.add('hidden'); clean(q.pk); } over(); }); tm = setTimeout(() => end && end(), ms + 20); return; }
+        haptic('light');
+        if (q.pk) { const tr = `transform ${ms}ms ${SP}`; put(q.el, d * q.W, 0, tr); put(q.pk, 0, scrollY, tr); thumb(q, d, `translate ${ms}ms ${SP}`); last(() => { q.th.style.setProperty('transition', 'none', 'important'); q.go(b); clean(q.pk); q.th.style.translate = ''; void q.th.offsetWidth; over(); }); tm = setTimeout(() => end && end(), ms + 20); return; }
+        // окно: старое уезжает, новое приезжает с другой стороны
+        put(q.el, d * q.W, 0, `transform 170ms cubic-bezier(.4,0,.9,.6)`); thumb(q, d, `translate 300ms ${SP}`);
+        last(() => {
+          q.th.style.setProperty('transition', 'none', 'important'); q.go(b); q.th.style.translate = ''; void q.th.offsetWidth; over();
+          const s = q.sheet.classList.contains('open') ? q.sheet : document.querySelector('.sheet.open:is(#ufcSheet, #ftSheet)'), n = s && s.querySelector(SHEETS[s.id][1]); if (!n) return;
+          s.classList.add('pg-s'); n.animate([{ transform: `translate3d(${-d * q.W * .7}px, 0, 0)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: SP }); setTimeout(() => s.classList.remove('pg-s'), 360);
+        }); tm = setTimeout(() => end && end(), 175);
+      };
+      document.addEventListener('pointerup', fin, true); document.addEventListener('pointercancel', fin, true);
+      window.addEventListener('click', e => { if (eat && e.isTrusted && Date.now() - eat < 350) { e.preventDefault(); e.stopImmediatePropagation(); } eat = 0; }, true);
     }
 
     /* ===== Итоги года: карточки рисуются на canvas, в чат уходит та же картинка, что на экране ===== */
