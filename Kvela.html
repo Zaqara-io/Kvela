@@ -8960,8 +8960,8 @@ var qrcode = function() {
     })();
     function bkRender() {
       const el = $('bkLast'); if (!el) return;
-      const ts = Number(localStorage.getItem(BK_TS) || 0);
-      el.textContent = ts ? t('bk_last', { x: bkFmt(ts) }) : t('bk_never');
+      const ts = Number(localStorage.getItem(BK_TS) || 0), tx = ts ? t('bk_last', { x: bkFmt(ts) }) : t('bk_never');
+      if (el.textContent !== tx) el.textContent = tx;
     }
     Object.assign(actions, { 'bk-save': () => bkSave(), 'bk-restore': () => bkInput.click() });
     { const _om = actions['open-me']; actions['open-me'] = el => { _om(el); bkRender(); }; }
@@ -9463,7 +9463,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '9.3', APP_DATE = '29.12.2026';
+    const APP_VER = '9.4', APP_DATE = '29.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -9734,7 +9734,7 @@ var qrcode = function() {
     Object.assign(actions, {
       'add-me': () => { const n = window.akMe(); if (!n || state.people.includes(n)) return; state.people.push(n); persist(); renderOrder(); haptic('light'); }
     });
-    { const _rm = renderMe; renderMe = function () { _rm(); if (typeof renderOrder === 'function') renderOrder(); }; }
+    { const _rm = renderMe; renderMe = function (quiet) { _rm(); if (quiet !== true && typeof renderOrder === 'function') renderOrder(); }; }
     // маленькое фото (64 px) для комнаты
     function smallPhoto(src) {
       return new Promise(res => {
@@ -9918,10 +9918,11 @@ var qrcode = function() {
 
     // плитки игр не «перезапускаются» при каждом обновлении (анимация только при первом показе)
     setTimeout(() => { const g = $('gameGrid'); if (g) g.classList.add('no-anim'); const a = $('appGrid'); if (a) a.classList.add('no-anim'); }, 1500);
-    // профиль открывается сразу, обновление содержимого — после анимации
+    // 9.4: профиль готов до открытия, во время движения окна ничего не перерисовывается
+    const _rmBase = renderMe;
+    const meFresh = () => { if ($('meName').value !== meName) $('meName').value = meName; _rmBase(true); meFidRender(); bkRender(); };
     actions['open-me'] = () => {
-      $('meName').value = meName; openSheet('meSheet');
-      setTimeout(() => { renderMe(); if (typeof meFidRender === 'function') meFidRender(); if (typeof bkRender === 'function') bkRender(); }, 450);
+      meFresh(); openSheet('meSheet');
     };
     // новый профиль с приветственного экрана: сразу открываем его настройки
     { const _wa = actions['wl-add-go']; actions['wl-add-go'] = el => { try { sessionStorage.setItem('ak_open_me', '1'); } catch (e) {} _wa(el); }; }
@@ -12895,7 +12896,8 @@ var qrcode = function() {
         row.classList.toggle('hidden', !on); if (!on) return; row.dataset.v = y;
         row.softHTML = `<span class="grow"><b>✨ ${t('wr_title', { y })}</b><small>${t('wr_sub')}</small></span><span class="chev">›</span>`;
       };
-      const _os = openSheet; openSheet = function (id) { if (id === 'meSheet') season(); return _os.apply(this, arguments); };
+      const _os = openSheet; openSheet = function (id) { const x = _os.apply(this, arguments); if (id === 'meSheet') setTimeout(season, 900); return x; };
+      setTimeout(season, 2200);
       const _al = applyLang; applyLang = function () { _al.apply(this, arguments); season(); };
     }
 
@@ -13259,8 +13261,9 @@ var qrcode = function() {
           ...(S ? S.list().map(g => ({ ic: g.k === 'fx' ? '💱' : '⛽', t: g.n, s: g.sub, type: 'sg', a: g })) : []),
           ...watches().map(w => ({ ic: '🏷', t: w.name, s: n[7] + ' · ' + n[8].replace('{v}', Number(w.target).toFixed(2)), type: 'wt', a: w }))];
       };
-      const draw = () => {
-        items = collect(); const n = L();
+      let ntfWas = '';
+      const draw = soft => {
+        items = collect(); const n = L(), key = JSON.stringify([state.lang, items.map(q => [q.ic, q.t, q.s, q.type, q.a.k])]); if (soft === 'soft' && key === ntfWas) return; ntfWas = key;
         $('meNtfLbl').textContent = n[0]; $('meNtfN').textContent = items.length || '';
         $('meNtf').innerHTML = items.length ? items.map((q, i) => `<div class="frs"><div class="frs-del"><button data-action="ntf-off" data-i="${i}">${esc(n[2])}</button></div><button class="ntf" data-action="ntf-open" data-i="${i}"><i>${q.ic}</i><span><b>${esc(q.t)}</b><small>${esc(q.s)}</small></span>${q.type === 'al' && q.a.k === 'uf' ? '' : '<em>›</em>'}</button></div>`).join('') : `<div class="gs-note">${esc(n[1])}</div>`;
       };
@@ -13286,7 +13289,7 @@ var qrcode = function() {
           akAlerts.open(a.k, a.id);
         }
       });
-      const om = actions['open-me']; actions['open-me'] = el => { om(el); setTimeout(() => { draw(); need(); }, 560); };
+      const isOpenMe = () => $('meSheet').classList.contains('open'), om = actions['open-me']; actions['open-me'] = el => { draw('soft'); om(el); setTimeout(() => { if (isOpenMe()) need(); }, 1200); };
       $('roomSheet').after($('meNtfBtn'), $('meNtf')); // сразу под «Создать комнату»
       const mo = new MutationObserver(() => { if ($('meSheet').classList.contains('open')) draw(); });
       ['alSheet', 'sigSheet', 'salesSheet'].forEach(id => mo.observe($(id), { attributes: true, attributeFilter: ['class'] }));
