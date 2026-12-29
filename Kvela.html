@@ -4441,7 +4441,7 @@ var qrcode = function() {
 
     /* углубления: поля, переключатели, счётчики */
     input:not([type="checkbox"], :focus), textarea:not(:focus), .seg, .sp-seg, .stepper, .fx-amt { box-shadow: var(--well); }
-    .title-input, .player input, .stepper input, .fx-amt input { box-shadow: none !important; }
+    .title-input, .player input, .stepper input, .fx-amt input, .kf-w input, .gs-bar input { box-shadow: none !important; }
 
     /* кнопки: выпуклые, цвет остаётся своим */
     .btn-primary, .btn-ok, .round-add, .chip.on, .fx-swap, .tiles-done { background-image: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255,255,255,var(--lit)), rgba(255,255,255,0) 130px), linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,0) 62%); }
@@ -9886,11 +9886,10 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '12.5', APP_DATE = '29.12.2026';
+    const APP_VER = '12.6', APP_DATE = '29.12.2026';
     // «Что нового»: меняется вместе с APP_VER, коротко, до 3 строк: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
-      ['star', 'Вибрация по всему приложению', 'ვიბრაცია მთელ აპში', 'Vibration across the whole app', 'Vibration in der ganzen App'],
-      ['grip', 'Нажми на логотип вверху', 'დააჭირე ლოგოს ზემოთ', 'Tap the logo at the top', 'Tippe oben auf das Logo']
+      ['star', 'Поиск без лишних линий', 'ძებნა ზედმეტი ხაზების გარეშე', 'Search without stray lines', 'Suche ohne störende Linien']
     ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
@@ -13106,7 +13105,7 @@ var qrcode = function() {
        1) невидимый выключатель лежит поверх кнопки (там, где не прокручивают), 2) сразу после нажатия серия щелчков через скрытый выключатель, секунду браузер это разрешает,
        3) пока палец держит кнопку с выключателем дольше 0.2 с, меняем ему сторону, и он щёлкает при следующем движении пальца. Android умеет вибрировать сам ===== */
     {
-      const KEY = 'kv_hap', NAT = '#tabbar > button, .seg > button, .sl-seg > button, .sp-seg > button, .sheet-head button', DLG = '.jea-btns button, .pop-ov button, .da-hold, .da-cancel, #endAllBtn, [data-hold="imp"]', HOST = NAT + ', ' + DLG;
+      const KEY = 'kv_hap', NAT = '#tabbar > button, .seg > button, .sl-seg > button, .sp-seg > button, .sheet-head button:not(.kf-b, .kf-x)', DLG = '.jea-btns button, .pop-ov button, .da-hold, .da-cancel, #endAllBtn, [data-hold="imp"]', HOST = NAT + ', ' + DLG;
       const on = () => window.kvHap, own = !navigator.vibrate, isHx = e => e.target && e.target.className === 'hx';
       const lab = document.createElement('label'), li = document.createElement('input'); li.type = 'checkbox'; li.setAttribute('switch', ''); lab.className = 'hx-l'; lab.style.display = 'none'; lab.setAttribute('aria-hidden', 'true'); lab.append(li);
       const add = b => { const l = b.lastElementChild; if (l && l.className === 'hx') return; const o = b.querySelector(':scope > .hx'); if (o) o.remove(); const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.className = 'hx'; i.tabIndex = -1; i.setAttribute('aria-hidden', 'true'); b.append(i); };
