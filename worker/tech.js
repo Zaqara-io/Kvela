@@ -282,6 +282,7 @@ export function dList(html) {
 // ---------- сборщик ----------
 // ключи: c:<работа> строки товаров, i:<код> точные данные одного товара, j состояние работ, m настройки
 const LIVE = 30 * 6e4;
+const kindOf = n => /^z[hp]/.test(n) ? 'zp' : n[0]; // отказ в каталоге не мешает странице акций
 export class Tech {
   constructor(st) { this.st = st; this.idx = null; this.busy = new Map(); }
   async load() {
@@ -301,6 +302,7 @@ export class Tech {
   jobs() { // [имя, раз в сколько]
     const l = []; const m = this.m;
     for (let i = 1; i <= m.zp; i++) l.push(['z:' + i, DAY]);
+    l.push(['zh', DAY]); for (const c in m.promo || {}) l.push(['zp:' + c, DAY]); // страницы акций Zoommer отдельно от каталога
     ['0', '1', 'სიახლე', 'only online'].forEach(p => l.push(['ap:' + p, DAY / 2]));
     l.push(['ac', 7 * DAY]); for (let i = 1; i <= 4; i++) l.push(['as:' + i, 7 * DAY]);
     for (const c in m.alta) l.push(['a:' + c, 3 * DAY]);
@@ -310,11 +312,11 @@ export class Tech {
   next() {
     const now = Date.now(); let best = null;
     for (const [n, per] of this.jobs()) {
-      const s = this.j[n] || {}, shop = n[0], stop = this.m.stop[shop] || 0; let at = s.f ? s.t + Math.min(DAY, 6e5 * 3 ** s.f) : s.t ? s.t + per : 0; at = Math.max(at, stop);
+      const s = this.j[n] || {}, stop = this.m.stop[kindOf(n)] || 0; let at = s.f ? s.t + Math.min(DAY, 6e5 * 3 ** s.f) : s.t ? s.t + per : 0; at = Math.max(at, stop);
       if (!best || at < best[1]) best = [n, at]; if (at === 0) break;
     }
     // магазины по очереди, чтобы не стучаться в один подряд
-    const free = this.jobs().filter(([n]) => !this.j[n] && !((this.m.stop[n[0]] || 0) > now)); if (free.length) { const sh = 'zad', k = sh.indexOf(this.last) + 1; for (let i = 0; i < 3; i++) { const o = free.find(([n]) => n[0] === sh[(k + i) % 3]); if (o) return [o[0], 0]; } }
+    const free = this.jobs().filter(([n]) => !this.j[n] && !((this.m.stop[kindOf(n)] || 0) > now)); if (free.length) { const sh = 'zad', k = sh.indexOf(this.last) + 1; for (let i = 0; i < 3; i++) { const o = free.find(([n]) => n[0] === sh[(k + i) % 3]); if (o) return [o[0], 0]; } }
     return best;
   }
   async wake() { if (!(await this.st.getAlarm())) await this.st.setAlarm(Date.now() + 1000); }
@@ -330,12 +332,17 @@ export class Tech {
   async put(name, r) { const v = { t: Date.now(), r }; this.rowsBy.set('c:' + name, v); await this.st.put('c:' + name, v); this.dirty = true; }
   async drop(name) { if (this.rowsBy.delete('c:' + name)) { await this.st.delete('c:' + name); this.dirty = true; } }
   async run(name) {
-    const m = this.m, shop = name[0], [kind, ...rest] = name.split(':'), arg = rest.join(':'); let n = 0;
+    const m = this.m, shop = kindOf(name), [kind, ...rest] = name.split(':'), arg = rest.join(':'); let n = 0;
     try {
       if (kind === 'z') {
         const j = await (await this.get('https://zoommer.ge/api/proxy/v1/Products/v3?Page=' + arg + '&Limit=200')).json(), r = zList(j); n = r.length;
         if (j.productsCount) { const zp = Math.min(80, Math.ceil(j.productsCount / 200)); for (let i = zp + 1; i <= m.zp; i++) await this.drop('z:' + i); m.zp = zp; }
         if (n) await this.put(name, r); else if (+arg <= m.zp) throw new Error('empty');
+      } else if (kind === 'zh') {
+        const h = await (await this.get('https://zoommer.ge/')).text(), a = {}; for (const x of h.matchAll(/\/promotions\/([a-z0-9-]+-\d+)/g)) if (Object.keys(a).length < 12) a[x[1]] = 1;
+        n = Object.keys(a).length; for (const c in m.promo || {}) if (!a[c]) await this.drop('zp:' + c); m.promo = a;
+      } else if (kind === 'zp') {
+        const h = await (await this.get('https://zoommer.ge/promotions/' + arg)).text(), i = h.indexOf('"initialPromotion"'), r = i < 0 ? [] : zList({ products: slice(h.slice(i), 'items') || [] }); n = r.length; if (n) await this.put(name, r); else await this.drop(name);
       } else if (kind === 'ap') { const r = aList(await (await this.get('https://alta.ge/promotions/' + encodeURIComponent(arg))).text()); n = r.length; if (n) await this.put(name, r); else await this.drop(name); }
       else if (kind === 'ac') {
         const x = await (await this.get('https://alta.ge/sitemap-categories.xml')).text(), a = {};
@@ -356,7 +363,7 @@ export class Tech {
       if (e.s === 404 && kind === 'a') { await this.drop(name); delete m.alta[arg]; }
       this.j[name] = { t: Date.now(), f: Math.min(5, ((this.j[name] || {}).f || 0) + 1), e: String(e && e.message || e).slice(0, 80) };
       const b = ((m.bad || {})[shop] || 0) + 1; m.bad = { ...m.bad, [shop]: b };
-      if (b >= 3 || e.s === 403 || e.s === 429) m.stop[shop] = Date.now() + (b >= 3 ? DAY / 4 : 18e5); // магазин отказал: отстаём надолго
+      if (b >= 3 || e.s === 403 || e.s === 429) m.stop[shop] = Date.now() + (e.s === 403 ? DAY : b >= 3 ? DAY / 4 : 18e5); // магазин отказал: отстаём надолго
     }
     await this.st.put({ j: this.j, m });
   }
@@ -364,7 +371,8 @@ export class Tech {
   async item(k, fresh) {
     await this.load(); const c = this.one.get(k); if (c && Date.now() - c.t < (fresh || LIVE)) return c;
     if (this.busy.has(k)) return this.busy.get(k);
-    const p = this.item0(k).catch(e => { if (e.s === 404 || e.gone) return { t: Date.now(), gone: 1 }; throw e; }).then(async d => { this.one.set(k, d); await this.st.put('i:' + k, d); this.dirty = true; if (this.by) { const x = this.by.get(k); if (x && !d.gone) Object.assign(x, d.r, { b: d.b, ct: d.ct }); } return d; }).finally(() => this.busy.delete(k));
+    if ((this.m.stop[k[0]] || 0) > Date.now()) throw Object.assign(new Error('stop'), { s: 0 }); // магазин отказал: не стучимся
+    const p = this.item0(k).catch(e => { if (e.s === 403 || e.s === 429) this.m.stop[k[0]] = Date.now() + (e.s === 403 ? DAY : 18e5); if (e.s === 404 || e.gone) return { t: Date.now(), gone: 1 }; throw e; }).then(async d => { this.one.set(k, d); await this.st.put('i:' + k, d); this.dirty = true; if (this.by) { const x = this.by.get(k); if (x && !d.gone) Object.assign(x, d.r, { b: d.b, ct: d.ct }); } return d; }).finally(() => this.busy.delete(k));
     this.busy.set(k, p); return p;
   }
   async item0(k) {
@@ -399,7 +407,7 @@ export class Tech {
     const pc = x => x.o && x.p ? 1 - x.p / x.o : 0;
     if (sort === 'cheap') l = l.slice().sort((a, b) => (a.p || 1e9) - (b.p || 1e9)); else if (sort === 'exp') l = l.slice().sort((a, b) => b.p - a.p); else if (sort === 'save') l = l.slice().sort((a, b) => (b.o ? b.o - b.p : 0) - (a.o ? a.o - a.p : 0)); else if (sort === 'pc') l = l.slice().sort((a, b) => pc(b) - pc(a));
     else if (!s) l = l.slice().sort((a, b) => wt(b) - wt(a)); // «Сначала выгодные»: и процент, и сумма, а мелочь ниже
-    return { ok: true, total: l.length, off, items: l.slice(off, off + lim).map(x => this.row(x)), groups: GROUPS.map((n, i) => [n[0], n[1], gs[i] || 0]).filter(x => x[2]), all: ix.rows.length, loose: s && ix.loose ? 1 : 0 };
+    return { ok: true, total: l.length, off, items: l.slice(off, off + lim).map(x => this.row(x)), groups: GROUPS.map((n, i) => [n[0], n[1], gs[i] || 0]).filter(x => x[2]), shops: [...new Set(ix.rows.map(x => x.k[0]))].join(''), all: ix.rows.length, loose: s && ix.loose ? 1 : 0 };
   }
   async px(ids) { // цены для найденных товаров Alta, у которых её ещё нет
     await this.load(); this.build(); const l = [...new Set(ids.split(','))].filter(k => /^a\d{1,8}$/.test(k)).slice(0, 6), out = {}; if ((this.m.stop.a || 0) > Date.now()) return { ok: true, items: out };
@@ -410,7 +418,7 @@ export class Tech {
   async full(bc, fresh) { // тот же вид ответа, что у продуктов: на нём работает слежение за ценой
     const k = bc.slice(3).replace('_', ''); if (!/^(z\d{1,8}|a\d{1,8}|d[0-9a-f]{32})$/.test(k)) return { ok: false, err: 'bad' };
     await this.load(); this.build(); const shop = SHOP[k[0]], x = this.by.get(k); let d, stale = 0;
-    try { d = await this.item(k, fresh); } catch (e) { d = this.one.get(k); stale = 1; if (!d && x && x.p) d = { t: x.t, r: x, b: x.b, ct: null, br: [] }; if (!d) return { ok: false, err: 'net' }; }
+    try { d = await this.item(k, fresh); } catch (e) { d = this.one.get(k); if (x && x.p && (!d || x.t > d.t)) d = { t: x.t, r: x, b: x.b, ct: null, br: [] }; stale = d && Date.now() - d.t < 26 * 36e5 ? 0 : 1; if (!d) return { ok: false, err: 'net' }; }
     if (d.gone) return { ok: false, err: 'notfound', bc };
     const r = d.r; return { ok: true, tech: 1, bc, name: r.n, unit: '', img: r.i, url: r.u, date: new Date(d.t).toISOString(), stale, shop, price: r.p, old: r.o, b: d.b, br: d.br, offers: [{ store: shop, price: r.p, old: r.o || null, url: r.u }] };
   }
