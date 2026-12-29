@@ -4500,12 +4500,23 @@ var qrcode = function() {
     #rcpList.moving > * { transition: transform .32s cubic-bezier(.32,.72,0,1); } #rcpList.moving > .lift { transition: none; will-change: transform; } #rcpList.still > * { transition: none; }
     .sr-pop .sr-many { display: grid; gap: 4px; margin: 12px 0 14px; max-height: 46vh; overflow-y: auto; } .sr-pop .sr-many button { display: flex; align-items: center; gap: 12px; height: auto; margin: 0; padding: 6px; border-radius: 14px; background: transparent; color: var(--text); text-align: left; }
     .sr-many .mv-poster { width: 44px; flex: none; border-radius: 9px; font-size: 18px; } .sr-pop .sr-many img { width: 100%; height: 100%; margin: 0; border-radius: inherit; box-shadow: none; aspect-ratio: auto; } .sr-many span { min-width: 0; } .sr-pop .sr-many b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sr-many small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted); }
+    /* ===== 10.7 ===== */
+    #kvSnow { position: fixed; inset: 0 0 auto 0; height: 58vh; z-index: 58; overflow: hidden; pointer-events: none; contain: strict; transition: opacity .3s ease; }
+    #kvSnow i { position: absolute; top: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 4px rgba(255, 255, 255, .5); opacity: 0; }
+    html[data-theme="light"] #kvSnow i { background: #a9c4ec; box-shadow: 0 0 4px rgba(150, 185, 235, .6); } @media (prefers-color-scheme: light) { html[data-theme="system"] #kvSnow i { background: #a9c4ec; box-shadow: 0 0 4px rgba(150, 185, 235, .6); } }
+    body.locked #kvSnow, html.wl-lock #kvSnow, #kvSnow.off { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; } body.locked #kvSnow i, html.wl-lock #kvSnow i, #kvSnow.off i { animation-play-state: paused !important; }
+    @keyframes kvSnow0 { 0% { transform: translate3d(0.0px, -2.0vh, 0); opacity: 0; } 12.5% { transform: translate3d(9.9px, 5.0vh, 0); opacity: 0.9; } 25% { transform: translate3d(14.0px, 12.0vh, 0); opacity: 0.9; } 37.5% { transform: translate3d(9.9px, 19.0vh, 0); opacity: 0.9; } 50% { transform: translate3d(0.0px, 26.0vh, 0); opacity: 0.9; } 62.5% { transform: translate3d(-9.9px, 33.0vh, 0); opacity: 0.9; } 75% { transform: translate3d(-14.0px, 40.0vh, 0); opacity: 0.6; } 87.5% { transform: translate3d(-9.9px, 47.0vh, 0); opacity: 0.3; } 100% { transform: translate3d(-0.0px, 54.0vh, 0); opacity: 0; } }
+    @keyframes kvSnow1 { 0% { transform: translate3d(8.4px, -2.0vh, 0); opacity: 0; } 12.5% { transform: translate3d(8.2px, 5.0vh, 0); opacity: 0.9; } 25% { transform: translate3d(-2.1px, 12.0vh, 0); opacity: 0.9; } 37.5% { transform: translate3d(-9.8px, 19.0vh, 0); opacity: 0.9; } 50% { transform: translate3d(-5.4px, 26.0vh, 0); opacity: 0.9; } 62.5% { transform: translate3d(5.7px, 33.0vh, 0); opacity: 0.9; } 75% { transform: translate3d(9.8px, 40.0vh, 0); opacity: 0.6; } 87.5% { transform: translate3d(1.8px, 47.0vh, 0); opacity: 0.3; } 100% { transform: translate3d(-8.4px, 54.0vh, 0); opacity: 0; } }
+    @keyframes kvSnow2 { 0% { transform: translate3d(16.4px, -2.0vh, 0); opacity: 0; } 12.5% { transform: translate3d(6.3px, 5.0vh, 0); opacity: 0.9; } 25% { transform: translate3d(-7.5px, 12.0vh, 0); opacity: 0.9; } 37.5% { transform: translate3d(-16.9px, 19.0vh, 0); opacity: 0.9; } 50% { transform: translate3d(-16.4px, 26.0vh, 0); opacity: 0.9; } 62.5% { transform: translate3d(-6.3px, 33.0vh, 0); opacity: 0.9; } 75% { transform: translate3d(7.5px, 40.0vh, 0); opacity: 0.6; } 87.5% { transform: translate3d(16.9px, 47.0vh, 0); opacity: 0.3; } 100% { transform: translate3d(16.4px, 54.0vh, 0); opacity: 0; } }
+    .nw .nw-logo { width: 60px; height: 60px; border-radius: 15px; display: block; margin: 4px auto 12px; } .nw .nw-t { display: block; font-size: 22px; line-height: 1.2; letter-spacing: -.02em; } .nw .nw-v { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
+    .nw ul { list-style: none; margin: 18px 4px 20px; padding: 0; display: grid; gap: 14px; text-align: left; } .nw li { display: flex; align-items: center; gap: 13px; font-size: 16px; font-weight: 600; line-height: 1.3; } .nw li svg { width: 26px; height: 26px; flex: none; color: var(--accent); }
+    .nw button { width: 100%; height: 50px; border-radius: 22px; font-weight: 700; font-size: 17px; margin-bottom: 4px; }
 </style>
 
 </head>
 <body>
   <div id="kvSplash" aria-hidden="true"><div><svg viewBox="0 0 180 180"><rect x="12" y="12" width="156" height="156" rx="39" fill="#2a2e3a" stroke="rgba(255,255,255,.34)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180"><rect x="30" y="30" width="120" height="120" rx="30" fill="#3a3f4d" stroke="rgba(255,255,255,.38)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180"><rect x="47" y="47" width="86" height="86" rx="22" fill="#4b5161" stroke="rgba(255,255,255,.42)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180"><rect x="62" y="62" width="56" height="56" rx="14" fill="#8a93ab" stroke="rgba(255,255,255,.6)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180" fill="#fff"><path d="M76 76h8v28h-8z"/><path d="M86 90l11-14h10L95 90z"/><path d="M86 92h9l12 12H97z"/></svg></div></div>
-  <script>window.__kvT0 = performance.now(); try { history.scrollRestoration = 'manual'; } catch (e) {}</script>
+  <script>window.__kvT0 = performance.now(); try { window.__kvOld = !!localStorage.getItem('kvela_v5'); } catch (e) {} try { history.scrollRestoration = 'manual'; } catch (e) {}</script>
   <div class="bg"><i class="tint t-order"></i><i class="tint t-apps"></i><i class="tint t-games"></i></div>
   <div class="toast glass" id="toast"><span id="toastText"></span><button id="toastBtn" class="hidden"></button></div>
 
@@ -9791,7 +9802,13 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '10.6', APP_DATE = '29.12.2026';
+    const APP_VER = '10.7', APP_DATE = '29.12.2026';
+    // «Что нового»: меняется вместе с APP_VER, коротко, до 3 строк: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
+    const NEWS = [
+      ['snow', 'Зимой идёт лёгкий снег', 'ზამთარში მსუბუქი თოვლი მოდის', 'Light snow in winter', 'Leichter Schnee im Winter'],
+      ['bell', 'Уведомления о новых сериях', 'შეტყობინებები ახალ სერიებზე', 'Alerts for new episodes', 'Mitteilungen zu neuen Folgen'],
+      ['grip', 'Блюда переставляются за значок ≡', 'კერძები გადაადგილდება ≡ ნიშნით', 'Reorder dishes with the ≡ handle', 'Gerichte mit ≡ verschieben']
+    ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -14027,6 +14044,51 @@ var qrcode = function() {
     showTab('order');
     persist();
     window.__kvReady = performance.now(); // для проверки скорости
+    /* ===== 10.7: снег и «Что нового» ===== */
+    {
+      /* Снег: 16 крошечных точек, двигает их видеочип (только transform и opacity), код при этом не работает. Лежит поверх стекла, поэтому размытие под ним не пересчитывается. Идёт с декабря по февраль, под окнами и в поиске останавливается */
+      const m = new Date().getMonth();
+      if ((m === 11 || m < 2) && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => {
+        const b = document.createElement('div'); b.id = 'kvSnow'; b.setAttribute('aria-hidden', 'true');
+        const N = 16, rnd = (a, z) => a + Math.random() * (z - a);
+        for (let i = 0; i < N; i++) {
+          const f = document.createElement('i'), z = rnd(3, 6.5), d = rnd(11, 19) - z * .6; // крупные ближе и падают чуть быстрее
+          f.style.cssText = `left:${((i + rnd(.1, .9)) / N * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation:kvSnow${i % 3} ${d.toFixed(1)}s linear ${rnd(0, d).toFixed(1)}s infinite`;
+          b.append(f);
+        }
+        document.body.append(b);
+        const g = $('gsTop'); if (g) { const w = () => b.classList.toggle('off', g.classList.contains('show')); new MutationObserver(w).observe(g, { attributes: true, attributeFilter: ['class'] }); w(); }
+      }, 2600);
+
+      /* Окошко после обновления: один раз на каждую версию; новому человеку не показываем */
+      const KEY = 'kvela_news', get = () => { try { return localStorage.getItem(KEY); } catch (e) { return APP_VER; } }, put = () => { try { localStorage.setItem(KEY, APP_VER); } catch (e) {} };
+      const IC = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      const NEWS_IC = {
+        snow: IC('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>'),
+        bell: IC('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>'),
+        grip: IC('<path d="M5 7.500h14M5 12h14M5 16.500h14"/>'),
+        star: IC('<path d="m12 4 2.400 5 5.500.700-4 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500-4-3.800 5.500-.700z"/>'),
+        bag: IC('<path d="M6 8.500h12l1 11H5zM9 8.500V7a3 3 0 0 1 6 0v1.500"/>'),
+        fast: IC('<path d="M13 3 5.500 13.500H11L10 21l8-11h-5.500z"/>')
+      };
+      const W = { ru: ['Что нового', 'Версия', 'Улучшена стабильность, повышена производительность', 'Продолжить'], ka: ['რა არის ახალი', 'ვერსია', 'გაუმჯობესდა სტაბილურობა და სიჩქარე', 'გაგრძელება'], en: ['What’s new', 'Version', 'Better stability and performance', 'Continue'], de: ['Neuigkeiten', 'Version', 'Stabiler und leistungsfähiger', 'Weiter'] };
+      const showNews = () => {
+        const li = Math.max(0, ['ru', 'ka', 'en', 'de'].indexOf(state.lang)), w = W[state.lang] || W.ru, row = (ic, x) => `<li>${NEWS_IC[ic] || NEWS_IC.star}<span>${esc(x)}</span></li>`;
+        popCard(`<img class="nw-logo" src="${esc($('appLogo').src)}" alt=""><b class="nw-t">${esc(w[0])}</b><small class="nw-v">${esc(w[1])} ${APP_VER}</small><ul>${NEWS.map(n => row(n[0], n[1 + li])).join('')}${row('fast', w[2])}</ul><button class="btn-primary" style="color:#fff;" data-pop-close>${esc(w[3])}</button>`, 'nw');
+      };
+      if (get() !== APP_VER) {
+        if (!window.__kvOld) put();
+        else if (!/[#?&](room|ser|pay|bc|ufc|ft|sale)/.test(window.__kvStart || '')) { // открыли по ссылке или из уведомления: не мешаем, покажем в следующий раз
+          let n = 0; const tm = setInterval(() => {
+            if (document.hidden || $('kvSplash') || $('welcome').classList.contains('on')) return;
+            if (++n > 25) { clearInterval(tm); return; }
+            const p = $('popCard'), a = $('askBox'), g = $('gsTop');
+            if (n < 2 || sheetStack.length || [p, a, g].some(x => x && x.classList.contains('show'))) return;
+            clearInterval(tm); put(); showNews();
+          }, 800);
+        }
+      }
+    }
     // заставку убираем, когда приложение готово, но не раньше, чем логотип соберётся
     { const sp = $('kvSplash'); if (sp) setTimeout(() => requestAnimationFrame(() => { sp.classList.add('go'); setTimeout(() => sp.remove(), 500); }), Math.max(0, 1350 - (performance.now() - (window.__kvT0 || 0)))); }
   })();
