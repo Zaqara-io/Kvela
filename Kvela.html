@@ -430,8 +430,6 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     .uf-box.ft-co { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 16px; }
     .ft-co span { color: var(--muted); font-size: 14px; } .ft-co b { text-align: right; }
     /* Живые кнопки */
-    .pressing { transform: translate(var(--px, 0px), var(--py, 0px)) scale(1.035) !important; transition: transform 0.18s cubic-bezier(.2,.8,.2,1) !important; }
-    .press-release { transition: transform 0.45s cubic-bezier(.34,1.56,.64,1) !important; }
     .mv-sort { height: 34px; padding: 0 12px; border-radius: 17px; flex: none; font-size: 13px; font-weight: 700; background: var(--fill); color: var(--text); white-space: nowrap; }
     .mv-grid:not(.c1) .mv-card .nm { -webkit-line-clamp: 2; min-height: 2.5em; }
     .mv-grid:not(.c1) { align-items: start; }
@@ -4353,6 +4351,8 @@ var qrcode = function() {
     #pzView img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; will-change: transform; transform: scale(.94); transition: transform .26s cubic-bezier(.32,.72,0,1); -webkit-user-drag: none; }
     #pzView.show img { transform: none; }
     /* ===== 8.8 ===== */
+    /* кнопка «Итоги года» стоит на месте: не тянется за пальцем и не дрожит */
+    .wr-banner { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transform: none !important; translate: none !important; scale: none !important; }
     #rcpList .rcp-row { background: linear-gradient(var(--fill), var(--fill)), var(--sheet-solid, var(--card-solid)); text-align: left; color: var(--text); font-size: 17px; font-weight: 600; min-height: 60px; }
     .rcp-ic { font-size: 26px; width: 34px; text-align: center; flex: none; } .rcp-go { color: var(--muted); font-size: 22px; }
     .rcp-sec { font-size: 13px; font-weight: 700; color: var(--muted); margin: 14px 4px 8px; }
@@ -8092,20 +8092,6 @@ var qrcode = function() {
       hd.addEventListener('click', e => { if (on && !e.target.closest('.me-btn')) { window.scrollTo({ top: 0, behavior: 'smooth' }); haptic('light'); } });
       upd();
     })();
-    /* «Живые» кнопки: при нажатии чуть увеличиваются и слегка тянутся за пальцем */
-    (() => {
-      const SEL = 'button, a.car-tile, a.car-city, .game-tile, .chip, .list-row, .mv-card';
-      const SKIP = ':is(#ufcSheet, #ufcCard, #ufcFight, #ufcMan, #ufcPast, #ufcRaf, #ufcRafB, #ufcRafM, #ftSheet, #ftMatch, #ftTeam, #ftMan, #ftTab, #friendsSheet, #gsTop) *, .frs *, #meNtfBtn, .end-all, #hdrPill button, .jk-nums, .fx-swap, .seg button, #tabbar button, .stepper button, input, textarea, select, .no-press';
-      let el = null, x0 = 0, y0 = 0;
-      const set = (dx, dy) => { const k = 6, tx = Math.tanh(dx / 60) * k, ty = Math.tanh(dy / 60) * k; el.style.setProperty('--px', tx.toFixed(2) + 'px'); el.style.setProperty('--py', ty.toFixed(2) + 'px'); };
-      const end = () => { if (!el) return; const e = el; el = null; e.classList.remove('pressing'); e.classList.add('press-release'); e.style.setProperty('--px', '0px'); e.style.setProperty('--py', '0px'); setTimeout(() => e.classList.remove('press-release'), 450); };
-      document.addEventListener('pointerdown', e => {
-        const t = e.target.closest(SEL); if (!t || t.closest(SKIP) || t.disabled) return;
-        end(); el = t; x0 = e.clientX; y0 = e.clientY; el.classList.remove('press-release'); set(0, 0); el.classList.add('pressing');
-      }, { passive: true });
-      document.addEventListener('pointermove', e => { if (el) set(e.clientX - x0, e.clientY - y0); }, { passive: true });
-      ['pointerup', 'pointercancel', 'scroll'].forEach(n => document.addEventListener(n, end, { passive: true, capture: n === 'scroll' }));
-    })();
     const mvRateCache = {};
     // Поиск по-русски и по-грузински: Wikidata знает местные названия и IMDb-номер (P345)
     async function wdSearch(q) {
@@ -9486,7 +9472,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '8.8', APP_DATE = '29.12.2026';
+    const APP_VER = '9.0', APP_DATE = '29.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
