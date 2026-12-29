@@ -226,7 +226,7 @@ export class Index { // строки: {k,n,p,o,i,u,g,b,c}
     if (sy.length > 6) sy = sy.slice(0, 6);
     sy.forEach(x => { if (x.g >= 0 && g < 0) g = x.g; x.w.forEach(w => { if (w !== t) { add(w, .97 * sc); if (w.length >= 5) this.pre(w).forEach(k => add(k, .9 * sc)); } }); });
     if (!digit && t.length >= 4 && !m.size) { const D = maxD(t.length); for (const k of this.keys) { if (/\d/.test(k) || k.length < 3) continue; let d = dist(t, k, D); if (d > D && k.length > t.length + 1) d = dist(t, k.slice(0, t.length), D - 1 || 1) + .5; if (d <= D) add(k, .7 - .1 * d); } }
-    if (!m.size && !digit && t.length >= 4) { const s = skel(t); if (s.length >= 3) for (const k of this.keys) if (!/\d/.test(k) && skel(k) === s) add(k, .45); }
+    if (!m.size && !digit && t.length >= 4) { const s = skel(t); if (s.length >= 3) for (const k of this.keys) if (!/\d/.test(k) && Math.abs(k.length - t.length) < 3 && skel(k) === s) add(k, .45); }
     const r = { m, g }; if (this.memo.size > 400) this.memo.clear(); this.memo.set(t, r); return r;
   }
   parts(t) { // «айфон17про», «wh1000xm5»: если целиком не нашлось, делим на буквы и цифры
@@ -237,12 +237,12 @@ export class Index { // строки: {k,n,p,o,i,u,g,b,c}
     if (!again) this.loose = false;
     const ts = words(q).slice(0, 8).flatMap(t => this.parts(t)).slice(0, 10); if (!ts.length) return [];
     const R = ts.map(t => this.tok(t)), all = new Map();
-    R.forEach(r => r.m.forEach((s, i) => { const x = all.get(i); if (x) { x[0] += s; x[1]++; } else all.set(i, [s, 1]); }));
+    R.forEach((r, n) => { const w = /^\d+$/.test(ts[n]) ? 0 : 1; r.m.forEach((s, i) => { const x = all.get(i); if (x) { x[0] += s; x[1]++; x[2] += w; } else all.set(i, [s, 1, w]); }); });
     let need = R.length; const mx = Math.max(0, ...[...all.values()].map(x => x[1]));
     if (mx < need) { if (!again && /^[a-z\[\];',. 0-9]+$/i.test(q)) { const z = this.find(relay(q), 1); if (z.length) { this.loose = false; return z; } } need = mx; this.loose = true; if (!mx || (again && mx < R.length)) return []; if (mx < R.length / 2) return []; }
     const g = R.map(r => r.g).filter(x => x >= 0), acc = g.includes(GI.acc), out = [];
     all.forEach((x, i) => {
-      if (x[1] < need) return; const r = this.rows[i]; let s = x[0] / R.length;
+      if (x[1] < need || (this.loose && !x[2])) return; const r = this.rows[i]; let s = x[0] / R.length;
       if (acc ? r.g === GI.acc : g.includes(r.g)) s += .3; else if (!acc && r.g === GI.acc) s -= .2;
       if (!r.p) s -= .06; if (r.b === 0) s -= .15;
       out.push([Math.round(s * 25) / 25, r]);
@@ -296,7 +296,7 @@ export class Tech {
     if (this.idx && (!this.dirty || Date.now() - this.built < (this.idx.rows.length < 3000 ? 0 : 6e4))) return this.idx;
     const by = new Map(), ch = [...this.rowsBy].sort((a, b) => (a[0].startsWith('c:as') ? 0 : a[1].t) - (b[0].startsWith('c:as') ? 0 : b[1].t));
     for (const [, { t, r }] of ch) for (const x of r) { const y = by.get(x.k); by.set(x.k, y ? { ...x, g: x.g === GI.other ? y.g : x.g, c: x.c.length > y.c.length ? x.c : y.c, t } : { ...x, t }); }
-    for (const [k, d] of this.one) { const x = by.get(k); if (d.gone) { if (!x || d.t > x.t || !x.p) by.delete(k); } else if (x) by.set(k, d.t > x.t || !x.p ? { ...x, ...d.r, b: d.b, ct: d.ct, t: d.t } : { ...x, b: d.b, ct: d.ct }); }
+    for (const [k, d] of this.one) { const x = by.get(k); if (d.gone) { if (Date.now() - d.t < DAY) if (!x || d.t > x.t || !x.p) by.delete(k); } else if (x) by.set(k, d.t > x.t || !x.p ? { ...x, ...d.r, b: d.b, ct: d.ct, t: d.t } : { ...x, b: d.b, ct: d.ct }); }
     this.idx = new Index([...by.values()]); this.by = by; this.dirty = false; this.built = Date.now(); return this.idx;
   }
   jobs() { // [имя, раз в сколько]
@@ -388,7 +388,7 @@ export class Tech {
       br = (slice(s, 'availabilityInStores') || []).filter(x => x.inStock).map(x => [cityRu(x.city), dec(x.branchName), dec(x.address).replace(/^ქ\.\s*[ა-ჰ]+,\s*/, ''), x.phoneNumber || '']);
       if (!br.length && p.storageQuantity > 0) br = null;
     } else {
-      const g = id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'), hx = id.slice(0, 12) + id.slice(28), h = await (await this.get('https://dns-shop.ge/ru/product/' + hx + '/')).text();
+      const g = id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'), hx = id.slice(0, 12) + id.slice(27, 31), h = await (await this.get('https://dns-shop.ge/ru/product/' + hx + '/')).text();
       const q = h.indexOf('"@type":"Product"'), s = q < 0 ? '' : h.slice(q), of = slice(s, 'offers'), name = (s.match(/"name":("(?:[^"\\]|\\.)*")/) || [])[1]; if (!of || !of.price || !name) throw Object.assign(new Error('gone'), { gone: 1 });
       const o = num((h.match(/purchase__previous-price">([^<]*)/) || [])[1]), im = slice(s, 'image') || [];
       r = { n: dec(JSON.parse(name)), p: +of.price, o: old(+of.price, o), i: ((h.match(/https:\/\/c\.dns-shop\.ru\/thumb\/[^"' ]*?\/fit\/500\/500\/[^"' ]+/) || [])[0]) || im[0] || '', u: 'https://dns-shop.ge' + (of.url || '/ru/product/' + hx + '/') };
