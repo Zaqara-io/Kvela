@@ -1229,6 +1229,7 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     #salesSheet .sheet-head { flex: none; }
     #salesSheet .sheet-panel { height: calc(100dvh - var(--safe-t) - 28px - max(8px, calc(var(--safe-b, env(safe-area-inset-bottom)) - 20px))) !important; }
     #salesSheet .sales-wrap { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 0 0 28px 28px; }
+    #salesWrap:empty::before { content: ""; position: absolute; inset: 117px 0 0; background: rgba(120,120,128,.13); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='474' height='201.5'%3E%3Crect x='16' width='171' height='32' rx='16'/%3E%3Cpath d='M32 40h113a16 16 0 0 1 16 16v113a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16zM187.500 40h113a16 16 0 0 1 16 16v113a16 16 0 0 1-16 16h-113a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16zM343 40h113a16 16 0 0 1 16 16v113a16 16 0 0 1-16 16H343a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16z'/%3E%3C/svg%3E") 0 0 / 474px 201.5px repeat-y; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='474' height='201.5'%3E%3Crect x='16' width='171' height='32' rx='16'/%3E%3Cpath d='M32 40h113a16 16 0 0 1 16 16v113a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16zM187.500 40h113a16 16 0 0 1 16 16v113a16 16 0 0 1-16 16h-113a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16zM343 40h113a16 16 0 0 1 16 16v113a16 16 0 0 1-16 16H343a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16z'/%3E%3C/svg%3E") 0 0 / 474px 201.5px repeat-y; }
     #salesSheet iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
 </style>
 <style>
@@ -5992,9 +5993,10 @@ var qrcode = function() {
     const placeName = h => { const n = String(h.restaurant || '').trim(); return n && n !== '—' ? n : t('no_place'); };
     const openHist = new Set();
     let histFilter = 'all';
+    let histSeq = 0;
     function renderHistory(now) {
       if (!$('historySheet').classList.contains('open') && now !== true) return; // закрытую историю не собираем
-      const el = $('historyList');
+      const el = $('historyList'), seq = ++histSeq;
       setSeg('histSeg', histFilter);
       const items = [];
       const tsOf = (date, ts, k) => ({ d: String(date || '').slice(0, 10), ts: ts || 0, k });
@@ -6004,7 +6006,9 @@ var qrcode = function() {
       (G().log || []).forEach((l, i) => { if (histFilter === 'all' || histFilter === l.kind) items.push({ ...tsOf(l.date, l.ts, i), html: logCard(l, i) }); });
       items.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : (b.ts - a.ts) || (a.k - b.k)));
       if (!items.length) { el.innerHTML = `<div class="card empty"><span class="em">${{ all: '🗂', dinners: '🧾', billiard: '🎱', joker: '🃏', imp: '🕵️', croc: '🐊' }[histFilter]}</span>${t('history_empty_' + histFilter)}</div>`; return; }
-      el.innerHTML = items.map(x => x.html).join('');
+      const html = items.map(x => x.html), cut = $('historySheet').classList.contains('open') ? html.length : 14; // окно открывается: сначала видимое, остальное следом
+      el.innerHTML = html.slice(0, cut).join('');
+      if (cut < html.length) setTimeout(() => { if (seq === histSeq) el.insertAdjacentHTML('beforeend', html.slice(cut).join('')); }, 520);
     }
     const kindIcon = i => `<span style="font-size:22px; flex:none; width:30px; text-align:center;">${i}</span>`;
     function billiardCard(d, i) {
@@ -8348,7 +8352,7 @@ var qrcode = function() {
       'open-history': () => { renderHistory(true); openSheet('historySheet'); },
       'me-photo-del': () => { mePhoto = ''; try { localStorage.removeItem(ME_KEY + '_photo'); } catch (_) {} haptic('light'); renderMe(); },
       'open-me': () => { $('meName').value = meName; renderMe(); requestAnimationFrame(() => openSheet('meSheet')); },
-      'open-app': el => { const id = el.dataset.v; if (id === 'salesSheet') { salesOpen(); openSheet(id); return; } if (id === 'speedSheet') { renderSpeed(); } else if (id === 'mvSheet') { renderMovies(); renderMvSearch(); mvPump(); } else renderDl(); openSheet(id); },
+      'open-app': el => { const id = el.dataset.v; if (id === 'salesSheet') { if (document.querySelector('#salesWrap iframe')) { salesOpen(); openSheet(id); } else { openSheet(id); setTimeout(() => { if ($('salesSheet').classList.contains('open')) salesOpen(); }, 480); } return; } /* первый раз окно сначала доезжает, каталог загружается после */ if (id === 'speedSheet') { renderSpeed(); } else if (id === 'mvSheet') { renderMovies(); renderMvSearch(); setTimeout(mvPump, 700); } else renderDl(); openSheet(id); },
       'st-go': () => st.run ? stStop() : stStart(),
       'st-clear': () => { const snap = apps.speed.slice(); apps.speed = []; appsSave(); renderSpeed(); haptic('medium'); toast(t('deleted_x', { x: 'Speedtest' }), { label: t('undo'), fn: () => { apps.speed = snap; appsSave(); renderSpeed(); } }); },
       'dl-paste': async () => {
@@ -9459,7 +9463,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '9.2', APP_DATE = '29.12.2026';
+    const APP_VER = '9.3', APP_DATE = '29.12.2026';
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
     const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
@@ -11728,6 +11732,7 @@ var qrcode = function() {
         if (k !== daysK) { daysK = k; let h = ''; for (let n = DAYS[0]; n <= DAYS[1]; n++) { const ms = midnight(n) + 432e5; h += `<button data-action="ft-day" data-v="${n}" class="${n === 0 ? 'now' : ''}"><small>${esc(n === 0 ? tr('today') : dt(ms, { weekday: 'short' }))}</small><b>${new Date(ms).getDate()}</b><small>${esc(dt(ms, { month: 'short' }).replace('.', ''))}</small><i></i></button>`; } b.innerHTML = h; }
         [...b.children].forEach((e, i) => { const n = DAYS[0] + i; e.classList.toggle('on', n === day); e.lastChild.classList.toggle('x', big.has(z + n)); });
       };
+      { const _st = showTab; showTab = function () { const x = _st.apply(this, arguments); if (!daysK && currentTab !== 'order') setTimeout(() => { if (!daysK && !uiBusy()) drawDays(); }, 900); return x; }; }
       const showDay = smooth => { const b = $('ftDays'), c = b.querySelector('.on'); if (c) b.scrollTo({ left: c.offsetLeft - (b.clientWidth - c.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' }); };
       const lgRank = l => { const g = LG[l]; return (g.w || 0) + (g.m ? 1 : 0) + (g.t ? .3 : 0); }, LO = Object.keys(LG);
       const SAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9.250"/><path d="M8.500 16.200c.8-1.300 2-2 3.500-2s2.700.7 3.500 2M9 9.600v.6M15 9.600v.6"/></svg>';
@@ -12288,7 +12293,7 @@ var qrcode = function() {
         'tw-dl': () => { openApp('dlSheet'); actions['dl-paste'](); },
         'tw-mv': el => { openApp('mvSheet'); setTimeout(() => { if (mvFind(el.dataset.id)) mvOpen(el.dataset.id); }, 380); },
         'tw-chk': el => { const l = list(), x = l.find(y => y.id === el.dataset.id); if (!x) return; x.done = x.done ? 0 : Date.now(); localStorage.setItem(LISTK, JSON.stringify(l)); haptic('select'); tilesRefresh(); },
-        'tw-list': () => { window.__akPendingList = 1; openApp('salesSheet'); const w = document.querySelector('#salesWrap iframe').contentWindow; if (w && w.akOpenList) { window.__akPendingList = 0; w.akOpenList(); } },
+        'tw-list': () => { window.__akPendingList = 1; openApp('salesSheet'); const f = document.querySelector('#salesWrap iframe'), w = f && f.contentWindow; if (w && w.akOpenList) { window.__akPendingList = 0; w.akOpenList(); } },
       });
       { const _so = salesOpen; salesOpen = function () { _so(); try { const w = document.querySelector('#salesWrap iframe').contentWindow; if (w && w.akListSync) w.akListSync(); } catch (e) {} }; }
       tilesRefresh();
