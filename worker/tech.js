@@ -212,6 +212,7 @@ acc:зарядка зарядное charger დამტენი damteni зар
 acc:кабель cable კაბელი kabeli провод шнур
 acc:повербанк powerbank ფაუერბანკი портативный
 acc:стекло glass შუშა защитное пленка
+acc:magsafe магсейф მაგსეიფი magesafe
 acc:ремешок strap band სამაჯური браслет
 :про pro პრო
 :макс max მაქსი
@@ -458,23 +459,34 @@ export class Tech {
         if (d.leaf) { if (pg === 1) { for (let p = d.pages + 1; p <= (m.dns[path] || 0); p++) { await this.drop('d:' + path + ':' + p); delete this.j['d:' + path + ':' + p]; } m.dns[path] = d.pages; } if (n) await this.put(name, d.rows); }
         else { m.dns[path] = 0; await this.drop(name); d.kids.forEach(k => { if (!(k in m.dns) && Object.keys(m.dns).length < 900) m.dns[k] = 0; }); n = d.kids.length; }
       }
-      this.j[name] = { t: Date.now(), n }; m.bad = { ...m.bad, [shop]: 0 };
+      this.j[name] = { t: Date.now(), n }; m.bad = { ...m.bad, [shop]: 0 }; if (m.why) delete m.why[shop];
     } catch (e) {
       if (e.s === 404 && kind === 'd') { const p = arg.slice(0, arg.lastIndexOf(':')); await this.drop(name); if (arg.endsWith(':1')) delete m.dns[p]; }
       if (e.s === 404 && /^[kei]$/.test(kind)) { const p = arg.lastIndexOf(':'), t = { k: 'kt', e: 'et', i: 'it' }[kind]; await this.drop(name); if (arg.slice(p + 1) === '1') delete m[t][arg.slice(0, p)]; else m[t][arg.slice(0, p)] = +arg.slice(p + 1) - 1; }
       if (e.s === 404 && kind === 'a') { await this.drop(name); delete m.alta[arg]; }
       this.j[name] = { t: Date.now(), f: Math.min(5, ((this.j[name] || {}).f || 0) + 1), e: String(e && e.message || e).slice(0, 80) };
       const b = ((m.bad || {})[shop] || 0) + 1; m.bad = { ...m.bad, [shop]: b };
-      if (b >= 3 || e.s === 403 || e.s === 429) m.stop[shop] = Date.now() + (e.s === 403 ? DAY : b >= 3 ? DAY / 4 : 18e5); // магазин отказал: отстаём надолго
+      if (b >= 3 || e.s === 403 || e.s === 429) this.note(shop, e), m.stop[shop] = Date.now() + (e.s === 403 ? DAY : b >= 3 ? DAY / 4 : 18e5); // магазин отказал: отстаём надолго
     }
     await this.st.put({ j: this.j, m });
+  }
+  note(shop, e) { const w = this.m.why || (this.m.why = {}), o = w[shop]; w[shop] = { e: String(e && e.message || e).slice(0, 80), t: Date.now(), from: o ? o.from : Date.now() }; } // почему магазин на паузе и с какого времени
+  state() { // по каждому магазину: отдаёт товары, на паузе из-за отказа или ещё пусто
+    const now = Date.now(), o = {}, cnt = {}; for (const x of this.build().rows) cnt[x.k[0]] = (cnt[x.k[0]] || 0) + 1;
+    for (const c in SHOP) {
+      const until = this.m.stop[c] || 0, goods = cnt[c] || 0; if (until <= now) { o[c] = { name: SHOP[c], st: goods ? 'ok' : 'empty', goods }; continue; }
+      const w = (this.m.why || {})[c] || Object.entries(this.j).filter(([n, v]) => v.e && kindOf(n) === c).map(([, v]) => ({ e: v.e, t: v.t, from: v.t })).sort((a, b) => b.t - a.t)[0] || {};
+      o[c] = { name: SHOP[c], st: 'down', text: 'временно недоступен', goods, err: w.e || '', from: w.from || 0, last: w.t || 0, until };
+    }
+    return o;
   }
   // точные данные одного товара: цена, фото, филиалы
   async item(k, fresh) {
     await this.load(); const c = this.one.get(k); if (c && Date.now() - c.t < (fresh || LIVE)) return c;
     if (this.busy.has(k)) return this.busy.get(k);
     if ((this.m.stop[k[0]] || 0) > Date.now()) throw Object.assign(new Error('stop'), { s: 0 }); // магазин отказал: не стучимся
-    const p = this.item0(k).catch(e => { if (e.s === 403 || e.s === 429) this.m.stop[k[0]] = Date.now() + (e.s === 403 ? DAY : 18e5); if (e.s === 404 || e.gone) return { t: Date.now(), gone: 1 }; throw e; }).then(async d => { this.one.set(k, d); await this.st.put('i:' + k, d); this.dirty = true; if (this.by) { const x = this.by.get(k); if (x && !d.gone) Object.assign(x, d.r, { b: d.b, ct: d.ct }); } return d; }).finally(() => this.busy.delete(k));
+    const p = this.item0(k).catch(async e => { if (e.s === 403 || e.s === 429) { this.note(k[0], e); this.m.stop[k[0]] = Date.now() + (e.s === 403 ? DAY : 18e5); await this.st.put('m', this.m); } // паузу запоминаем, чтобы она пережила перезапуск
+      if (e.s === 404 || e.gone) return { t: Date.now(), gone: 1 }; throw e; }).then(async d => { this.one.set(k, d); await this.st.put('i:' + k, d); this.dirty = true; if (this.by) { const x = this.by.get(k); if (x && !d.gone) Object.assign(x, d.r, { b: d.b, ct: d.ct }); } return d; }).finally(() => this.busy.delete(k));
     this.busy.set(k, p); return p;
   }
   async item0(k) {
@@ -524,7 +536,7 @@ export class Tech {
     const pc = x => x.o && x.p ? 1 - x.p / x.o : 0;
     if (sort === 'cheap') l = l.slice().sort((a, b) => (a.p || 1e9) - (b.p || 1e9)); else if (sort === 'exp') l = l.slice().sort((a, b) => b.p - a.p); else if (sort === 'save') l = l.slice().sort((a, b) => (b.o ? b.o - b.p : 0) - (a.o ? a.o - a.p : 0)); else if (sort === 'pc') l = l.slice().sort((a, b) => pc(b) - pc(a));
     else if (!s) l = l.slice().sort((a, b) => wt(b) - wt(a)); // «Сначала выгодные»: и процент, и сумма, а мелочь ниже
-    return { ok: true, total: l.length, off, items: l.slice(off, off + lim).map(x => this.row(x)), groups: GROUPS.map((n, i) => [n[0], n[1], gs[i] || 0]).filter(x => x[2]), shops: [...new Set(ix.rows.map(x => x.k[0]))].join(''), all: ix.rows.length, loose: s && ix.loose ? 1 : 0 };
+    return { ok: true, total: l.length, off, items: l.slice(off, off + lim).map(x => this.row(x)), groups: GROUPS.map((n, i) => [n[0], n[1], gs[i] || 0]).filter(x => x[2]), shops: [...new Set(ix.rows.map(x => x.k[0]))].join(''), all: ix.rows.length, loose: s && ix.loose ? 1 : 0, down: Object.entries(this.state()).filter(([, v]) => v.st === 'down').map(([k]) => k).join('') };
   }
   async px(ids) { // цены для найденных товаров Alta, у которых её ещё нет
     await this.load(); this.build(); const l = [...new Set(ids.split(','))].filter(k => /^a\d{1,8}$/.test(k)).slice(0, 6), out = {}; if ((this.m.stop.a || 0) > Date.now()) return { ok: true, items: out };
@@ -539,7 +551,7 @@ export class Tech {
     if (d.gone) return { ok: false, err: 'notfound', bc };
     const r = d.r; return { ok: true, tech: 1, bc, name: r.n, unit: '', img: r.i, url: r.u, date: new Date(d.t).toISOString(), stale, shop, price: r.p, old: r.o, b: d.b, br: d.br, offers: [{ store: shop, price: r.p, old: r.o || null, url: r.u }] };
   }
-  async stat() { await this.load(); await this.wake(); this.build(); const s = {}; for (const x of this.idx.rows) { const o = s[x.k[0]] = s[x.k[0]] || { all: 0, price: 0, sale: 0 }; o.all++; if (x.p) o.price++; if (x.o) o.sale++; } const J = this.jobs(), e = Object.entries(this.j).filter(([, v]) => v.e); return { ok: true, v: 'b1', shops: s, jobs: J.length, done: J.filter(([n]) => this.j[n] && !this.j[n].e).length, errors: e.length, last: e.slice(-6), stop: this.m.stop, alarm: await this.st.getAlarm(), now: Date.now() }; }
+  async stat() { await this.load(); await this.wake(); this.build(); const s = {}; for (const x of this.idx.rows) { const o = s[x.k[0]] = s[x.k[0]] || { all: 0, price: 0, sale: 0 }; o.all++; if (x.p) o.price++; if (x.o) o.sale++; } const J = this.jobs(), e = Object.entries(this.j).filter(([, v]) => v.e); return { ok: true, v: 'b2', state: this.state(), shops: s, jobs: J.length, done: J.filter(([n]) => this.j[n] && !this.j[n].e).length, errors: e.length, last: e.slice(-6), stop: this.m.stop, alarm: await this.st.getAlarm(), now: Date.now() }; }
   // Пускает ли магазин сервер, когда он честно называет себя программой. Адреса заданы здесь, ответ хранится час
   async probe() {
     if (this.pr && Date.now() - this.pr.t < 36e5) return this.pr;
