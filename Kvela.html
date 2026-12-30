@@ -4565,6 +4565,15 @@ var qrcode = function() {
     .nw .nw-logo { width: 60px; height: 60px; border-radius: 15px; display: block; margin: 4px auto 12px; } .nw .nw-t { display: block; font-size: 22px; line-height: 1.2; letter-spacing: -.02em; } .nw .nw-v { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
     .nw ul { list-style: none; margin: 18px 4px 20px; padding: 0; display: grid; gap: 14px; text-align: left; } .nw li { display: flex; align-items: center; gap: 13px; font-size: 16px; font-weight: 600; line-height: 1.3; } .nw li svg { width: 26px; height: 26px; flex: none; color: var(--accent); }
     .nw button { width: 100%; height: 50px; border-radius: 22px; font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+    /* 13.0: Новый год: салют поверх экрана, нажатиям не мешает */
+    #nyFx { position: fixed; inset: 0; z-index: 205; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .7s ease; } #nyFx.on { opacity: 1; }
+    .ny .ny-y { display: block; margin: 6px 0 10px; font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -.045em; background: linear-gradient(115deg, #ffd98a, #fff3d6 32%, #ff9fc0 58%, #9cc4ff 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    html[data-theme="light"] .ny .ny-y { background-image: linear-gradient(115deg, #e39a12, #f0762e 32%, #e8447c 58%, #4a7df0 88%); } @media (prefers-color-scheme: light) { html[data-theme="system"] .ny .ny-y { background-image: linear-gradient(115deg, #e39a12, #f0762e 32%, #e8447c 58%, #4a7df0 88%); } }
+    .ny p { margin: 12px 4px 20px; font-size: 16px; line-height: 1.45; } .ny p + p { margin-top: -8px; }
+    /* «Что нового»: три главных, остальное по кнопке */
+    .nw .nw-l { margin: 18px 4px 0; } .nw ul.nw-l + .nw-m { margin-top: 0; } .nw ul.nw-l { margin-bottom: 0; } .nw .nw-m { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .38s cubic-bezier(.32,.72,0,1), opacity .28s ease; } .nw .nw-m > div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility 0s .38s; } .nw .nw-m ul { margin: 0 4px; padding-top: 14px; }
+    .nw.all .nw-m { grid-template-rows: 1fr; opacity: 1; } .nw.all .nw-m > div { visibility: visible; transition: none; }
+    .nw button.nw-b { width: auto; height: 44px; margin: 6px auto 0; padding: 0 16px; background: none; border: 0; color: var(--accent); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; } .nw .nw-b svg { width: 16px; height: 16px; transition: transform .3s cubic-bezier(.32,.72,0,1); } .nw.all .nw-b svg { transform: rotate(180deg); } .nw .nw-e { height: 18px; } .nw .nw-b + .nw-e { height: 6px; }
 </style>
 <style>
     /* ===== 12.8: большой экран (компьютер, планшет). Всё внутри html.dk, телефон этого не видит ===== */
@@ -9990,10 +9999,12 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '12.9', APP_DATE = '30.12.2026';
-    // «Что нового»: меняется вместе с APP_VER, коротко, до 3 строк: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
+    const APP_VER = '13.0', APP_DATE = '30.12.2026';
+    // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
-      ['star', 'Одни данные на телефоне и компьютере: Профиль → Телефон и компьютер', 'ერთი მონაცემები ტელეფონსა და კომპიუტერზე: პროფილი → ტელეფონი და კომპიუტერი', 'The same data on phone and computer: Profile → Phone and computer', 'Gleiche Daten auf Handy und Computer: Profil → Handy und Computer']
+      ['spark', 'В новогоднюю ночь загляни сюда ровно в полночь', 'საახალწლო ღამეს ზუსტად შუაღამისას შემოიხედე აქ', 'On New Year’s Eve, drop in right at midnight', 'Schau in der Silvesternacht genau um Mitternacht vorbei'],
+      ['star', 'Одни данные на телефоне и компьютере: Профиль → Телефон и компьютер', 'ერთი მონაცემები ტელეფონსა და კომპიუტერზე: პროფილი → ტელეფონი და კომპიუტერი', 'The same data on phone and computer: Profile → Phone and computer', 'Gleiche Daten auf Handy und Computer: Profil → Handy und Computer'],
+      ['grip', 'На компьютере Kvela теперь занимает весь экран', 'კომპიუტერზე Kvela ახლა მთელ ეკრანს იყენებს', 'On a computer Kvela now uses the whole screen', 'Am Computer nutzt Kvela jetzt den ganzen Bildschirm']
     ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
@@ -14652,19 +14663,21 @@ var qrcode = function() {
         bell: IC('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>'),
         grip: IC('<path d="M5 7.500h14M5 12h14M5 16.500h14"/>'),
         star: IC('<path d="m12 4 2.400 5 5.500.700-4 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500-4-3.800 5.500-.700z"/>'),
+        spark: IC('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.900 2.900M15.500 15.500l2.900 2.900M18.400 5.600l-2.900 2.900M8.500 15.500l-2.900 2.900"/>'),
         bag: IC('<path d="M6 8.500h12l1 11H5zM9 8.500V7a3 3 0 0 1 6 0v1.500"/>'),
         fast: IC('<path d="M13 3 5.500 13.500H11L10 21l8-11h-5.500z"/>')
       };
-      const W = { ru: ['Что нового', 'Версия', 'Улучшена стабильность, повышена производительность', 'Продолжить'], ka: ['რა არის ახალი', 'ვერსია', 'გაუმჯობესდა სტაბილურობა და სიჩქარე', 'გაგრძელება'], en: ['What’s new', 'Version', 'Better stability and performance', 'Continue'], de: ['Neuigkeiten', 'Version', 'Stabiler und leistungsfähiger', 'Weiter'] };
+      const W = { ru: ['Что нового', 'Версия', 'Улучшена стабильность, повышена производительность', 'Продолжить', 'Показать ещё', 'Свернуть'], ka: ['რა არის ახალი', 'ვერსია', 'გაუმჯობესდა სტაბილურობა და სიჩქარე', 'გაგრძელება', 'მეტის ჩვენება', 'აკეცვა'], en: ['What’s new', 'Version', 'Better stability and performance', 'Continue', 'Show more', 'Show less'], de: ['Neuigkeiten', 'Version', 'Stabiler und leistungsfähiger', 'Weiter', 'Mehr anzeigen', 'Weniger'] };
       const showNews = () => {
-        const li = Math.max(0, ['ru', 'ka', 'en', 'de'].indexOf(state.lang)), w = W[state.lang] || W.ru, row = (ic, x) => `<li>${NEWS_IC[ic] || NEWS_IC.star}<span>${esc(x)}</span></li>`;
-        popCard(`<img class="nw-logo" src="${esc($('appLogo').src)}" alt=""><b class="nw-t">${esc(w[0])}</b><small class="nw-v">${esc(w[1])} ${APP_VER}</small><ul>${NEWS.map(n => row(n[0], n[1 + li])).join('')}${row('fast', w[2])}</ul><button class="btn-primary" style="color:#fff;" data-pop-close>${esc(w[3])}</button>`, 'nw');
+        const li = Math.max(0, ['ru', 'ka', 'en', 'de'].indexOf(state.lang)), w = W[state.lang] || W.ru, row = (ic, x) => `<li>${NEWS_IC[ic] || NEWS_IC.star}<span>${esc(x)}</span></li>`, rows = NEWS.map(n => row(n[0], n[1 + li])).concat(row('fast', w[2]));
+        popCard(`<img class="nw-logo" src="${esc($('appLogo').src)}" alt=""><b class="nw-t">${esc(w[0])}</b><small class="nw-v">${esc(w[1])} ${APP_VER}</small><ul class="nw-l">${rows.slice(0, 3).join('')}</ul>${rows.length > 3 ? `<div class="nw-m"><div><ul>${rows.slice(3).join('')}</ul></div></div><button class="nw-b" type="button" aria-expanded="false"><span>${esc(w[4])}</span>${IC('<path d="m6 9 6 6 6-6"/>')}</button>` : ''}<div class="nw-e"></div><button class="btn-primary" style="color:#fff;" data-pop-close>${esc(w[3])}</button>`, 'nw');
+        const mb = document.querySelector('#popCard .nw-b'); if (mb) mb.addEventListener('click', () => { const on = mb.closest('.nw').classList.toggle('all'); mb.setAttribute('aria-expanded', on); mb.firstChild.textContent = w[on ? 5 : 4]; haptic('light'); });
       };
       if (get() !== APP_VER) {
         if (!window.__kvOld) put();
         else if (!/[#?&](room|ser|pay|bc|ufc|ft|sale|pair)/.test(window.__kvStart || '')) { // открыли по ссылке или из уведомления: не мешаем, покажем в следующий раз
           let n = 0; const tm = setInterval(() => {
-            if (document.hidden || $('kvSplash') || $('welcome').classList.contains('on')) return;
+            if (document.hidden || $('kvSplash') || $('welcome').classList.contains('on') || window.__nyBusy || (window.nyHold && window.nyHold())) return;
             if (++n > 25) { clearInterval(tm); return; }
             const p = $('popCard'), a = $('askBox'), g = $('gsTop');
             if (n < 2 || sheetStack.length || [p, a, g].some(x => x && x.classList.contains('show'))) return;
@@ -14672,6 +14685,91 @@ var qrcode = function() {
           }, 800);
         }
       }
+    }
+    /* ===== 13.0: Новый год. В полночь или при первом входе в январе 2027: салют, потом окно с пожеланием. Каждому один раз ===== */
+    {
+      const KEY = 'kvela_ny27', now = () => new Date(Date.now() + (window.__nyShift || 0)), START = +new Date(2027, 0, 1), END = +new Date(2027, 1, 1);
+      const seen = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return true; } };
+      const TX = {
+        ru: ['С Новым годом!', 'Разраб-вайбкодер поздравляет тебя лично! Пусть 2027-й станет переломным, но без гипса: ломаем только плохие привычки. Пусть каждый новый этап будет круче прошлого.', 'Главное, здоровье. А деньги и женщины (ну или мужчины) сами подтянутся!', 'Погнали!'],
+        ka: ['გილოცავ ახალ წელს!', 'აპის ვაიბკოდერი პირადად გილოცავს! 2027 გარდამტეხი წელი იყოს, ოღონდ თაბაშირის გარეშე: მხოლოდ ცუდი ჩვევები გადავტეხოთ. ყოველი ახალი ეტაპი წინაზე მაგარი იყოს.', 'მთავარი ჯანმრთელობაა. ფული და ქალები (ან კაცები) თავისით მოვლენ!', 'წავედით!'],
+        en: ['Happy New Year!', 'The vibe-coder behind this app congratulates you personally! May 2027 be a year of breakthroughs, no plaster casts: we only break bad habits. May every new chapter be cooler than the last.', 'Health comes first. Money and women (or men) will catch up on their own!', 'Let’s go!'],
+        de: ['Frohes neues Jahr!', 'Der Vibe-Coder dieser App gratuliert dir persönlich! 2027 soll ein Jahr der Durchbrüche werden, aber ohne Gips: Wir brechen nur mit schlechten Gewohnheiten. Jede neue Etappe soll besser sein als die letzte.', 'Hauptsache Gesundheit. Geld und Frauen (oder Männer) kommen dann von selbst!', 'Los geht’s!']
+      };
+      // салют: искры на одном холсте, готовые светящиеся точки вместо размытия; если кадры тяжёлые, искр становится меньше
+      function salute(onDone) {
+        const cv = document.createElement('canvas'); cv.id = 'nyFx'; document.body.append(cv);
+        const W = innerWidth, H = innerHeight, q = Math.min(1.5, devicePixelRatio || 1), g = cv.getContext('2d'); cv.width = W * q; cv.height = H * q; g.scale(q, q);
+        const HUE = [[255, 214, 130], [255, 244, 222], [150, 195, 255], [255, 140, 180], [170, 255, 214], [196, 160, 255]];
+        const spr = HUE.map(c => { const o = document.createElement('canvas'); o.width = o.height = 32; const x = o.getContext('2d'), r = x.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, '#fff'); r.addColorStop(.18, `rgba(${c},.95)`); r.addColorStop(.45, `rgba(${c},.28)`); r.addColorStop(1, `rgba(${c},0)`); x.fillStyle = r; x.fillRect(0, 0, 32, 32); return o; });
+        const S = Math.min(W, 700) / 390, rock = [], sp = []; let k = 1, t0 = 0, last = 0, slow = 0, told = false, year = false, over = false, dim = .78;
+        const add = (x, y, vx, vy, c, life, size, drag, fall) => { if (sp.length < 900) sp.push({ x, y, px: x, py: y, vx, vy, c, t: 0, life, size, drag, fall }); };
+        const burst = (x, y, c, big) => {
+          const n = Math.round((big ? 96 : 64) * k), v = (big ? 260 : 190) * S ** .6, two = Math.random() < .45 ? (c + 1) % HUE.length : c;
+          for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * .1, r = v * (i % 3 ? .82 + Math.random() * .22 : .38 + Math.random() * .3); add(x, y, Math.cos(a) * r, Math.sin(a) * r, i % 3 ? c : two, 1.1 + Math.random() * .75, 3.4, 1.9, 70); }
+          for (let i = 0; i < 3; i++) add(x, y, 0, 0, 1, .32, 26, 0, 0);
+        };
+        // цифры года из искр
+        const digits = () => {
+          const o = document.createElement('canvas'), w = Math.min(W * .86, 620), h = w * .36; o.width = w; o.height = h; const x = o.getContext('2d', { willReadFrequently: true }); x.font = `800 ${h * .98}px -apple-system, "Segoe UI", Roboto, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('2027', w / 2, h * .54, w);
+          const d = x.getImageData(0, 0, w | 0, h | 0).data, st = Math.max(5, w / 62), cx = W / 2, cy = H * .36, P = [];
+          for (let b = 0; b < h; b += st) for (let a = 0; a < w; a += st) if (d[((b | 0) * (w | 0) + (a | 0)) * 4 + 3] > 120) P.push([a - w / 2, b - h / 2]);
+          P.forEach(([a, b]) => { sp.push({ x: cx, y: cy, px: cx, py: cy, tx: cx + a, ty: cy + b, c: Math.random() < .3 ? 1 : 0, t: 0, life: 2.7 + Math.random() * .5, size: 3.8, vx: (Math.random() - .5) * 50, vy: 0, fall: 90, drag: .6, tw: Math.random() * 6 }); });
+          for (let i = 0; i < 3; i++) add(cx, cy, 0, 0, 0, .4, 60, 0, 0);
+        };
+        const plan = [[.05, .28, .3, 0], [.45, .74, .24, 2], [.95, .5, .17, 3], [1.4, .2, .22, 4], [1.6, .82, .36, 5], [2.05, .42, .27, 1]], tail = [[5, .2, .2, 3], [5.5, .8, .18, 2], [6.1, .5, .13, 0], [6.8, .3, .24, 5], [7.3, .72, .2, 4]];
+        const queue = plan.concat(tail).map(a => ({ t: a[0], x: W * a[1], y: H * a[2], c: a[3] }));
+        const finish = () => { if (over) return; over = true; cv.classList.remove('on'); setTimeout(() => cv.remove(), 750); };
+        const card = () => { if (!told) { told = true; onDone(); } };
+        const frame = n => {
+          if (over) return; if (document.hidden) { last = n; requestAnimationFrame(frame); return; }
+          t0 = t0 || n; const dt = Math.min(.1, (n - (last || n)) / 1000); last = n; const T = frame.T = (frame.T || 0) + dt;
+          if (dt > .026 && ++slow > 8) { slow = 0; k = Math.max(.45, k * .8); }
+          while (queue.length && queue[0].t <= T) { const a = queue.shift(); rock.push({ ...a, x0: a.x + (Math.random() - .5) * 60, t0: T, c: a.c }); }
+          if (!year && T > 2.75) { year = true; digits(); }
+          if (T > 4.9) card();
+          if (T > 5.2) dim += (.3 - dim) * dt * 2; // под окном салют тише
+          g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.fillStyle = `rgba(3,5,12,${dim})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+          for (let i = rock.length - 1; i >= 0; i--) { const r = rock[i], p = (T - r.t0) / .62; if (p >= 1) { rock.splice(i, 1); burst(r.x, r.y, r.c, i % 2 === 0); continue; } const e = 1 - (1 - p) ** 2.2, x = r.x0 + (r.x - r.x0) * e, y = H + (r.y - H) * e; for (let j = 0; j < 7; j++) { g.globalAlpha = (1 - j / 7) * .85; const z = 7 - j * .7; g.drawImage(spr[1], x - z, y - z + j * 7 * (1.1 - p), z * 2, z * 2); } }
+          for (let i = sp.length - 1; i >= 0; i--) {
+            const s = sp[i]; s.t += dt; if (s.t >= s.life) { sp[i] = sp[sp.length - 1]; sp.pop(); continue; }
+            s.px = s.x; s.py = s.y; const L = s.t / s.life; let a = 1 - L * L;
+            if (s.tx !== undefined && s.t < 2) { const f = 1 - Math.exp(-7 * dt); s.x += (s.tx - s.x) * f; s.y += (s.ty - s.y) * f; a = Math.min(1, s.t * 4) * (.78 + .22 * Math.sin(s.t * 9 + s.tw)); }
+            else { const d = Math.exp(-s.drag * dt); s.vx *= d; s.vy = s.vy * d + s.fall * dt; s.x += s.vx * dt; s.y += s.vy * dt; if (s.tx !== undefined) a = Math.max(0, 1 - (s.t - 2) / (s.life - 2)); else if (L > .55) a *= .6 + .4 * Math.random(); }
+            const z = s.size * (s.size > 20 ? 1 + s.t * 6 : 1.7 - L * .7); g.globalAlpha = a;
+            if (s.size < 20 && s.tx === undefined) { const x = s.x - s.px, y = s.y - s.py; if (x * x + y * y > 3) { g.strokeStyle = `rgba(${HUE[s.c]},.55)`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - x * 3, s.y - y * 3); g.stroke(); } }
+            g.drawImage(spr[s.c], s.x - z, s.y - z, z * 2, z * 2);
+          }
+          if (!queue.length && !rock.length && !sp.length) { finish(); return; }
+          requestAnimationFrame(frame);
+        };
+        void cv.offsetWidth; cv.classList.add('on'); requestAnimationFrame(frame);
+        const wd = setTimeout(card, 9000); // если кадры не идут, окно всё равно появится
+        return () => { clearTimeout(wd); finish(); };
+      }
+      let playing = false;
+      const idle = () => !document.hidden && !$('kvSplash') && !$('welcome').classList.contains('on') && !document.documentElement.classList.contains('wl-lock');
+      const quiet = () => !sheetStack.length && ![$('popCard'), $('askBox'), $('gsTop')].some(x => x && x.classList.contains('show')) && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
+      function play() {
+        if (playing || seen()) return; playing = true; window.__nyBusy = true; let stop = null;
+        const card = () => {
+          if (!idle() || !quiet()) { setTimeout(card, 700); return; } // открыто окно или игра: подождём, не перебиваем
+          try { localStorage.setItem(KEY, '1'); } catch (e) {}
+          const w = TX[state.lang] || TX.ru;
+          popCard(`<b class="ny-y">2027</b><b class="nw-t">${esc(w[0])}</b><p>${esc(w[1])}</p><p>${esc(w[2])}</p><button class="btn-primary" style="color:#fff;" data-pop-close>${esc(w[3])}</button>`, 'nw ny'); haptic('success');
+          const ov = $('popCard'), mo = new MutationObserver(() => { if (ov.classList.contains('show')) return; mo.disconnect(); if (stop) stop(); setTimeout(() => { window.__nyBusy = false; }, 900); });
+          setTimeout(() => mo.observe(ov, { attributes: true, attributeFilter: ['class'] }), 300);
+        };
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { card(); return; }
+        stop = salute(card);
+      }
+      const live = () => { const n = +now(); return n >= START && n < END; };
+      const arm = () => { if (seen()) return; if (live()) { let c = 0; const tm = setInterval(() => { if (playing || seen()) { clearInterval(tm); return; } if (idle() && quiet() && ++c > 1) { clearInterval(tm); play(); } }, 400); return; }
+        const left = START - now(); if (left > 0 && left < 3 * 864e5) { let done = false; const tick = () => { if (done || seen()) return; const l = START - now(); if (l <= 0) { done = true; if (l > -5000 && idle()) play(); else arm(); return; } setTimeout(tick, Math.min(l + 20, 20000)); }; tick(); } }; // ровно в полночь салют идёт поверх всего, окно ждёт свободного экрана
+      window.nyHold = () => !seen() && live(); // «Что нового» подождёт
+      if (!/[#?&](room|ser|pay|bc|ufc|ft|sale|pair)/.test(window.__kvStart || '')) arm(); else setTimeout(arm, 4000);
+      // кто уже разрешил уведомления, получит поздравление в полночь
+      setTimeout(() => { try { if (+now() < START && window.akPush && akPush.status() === 'granted' && localStorage.getItem('kvela_ny_s') !== '1') akPush.sub().then(s => akPush.post('/push/hello', { id: akPush.id(), lang: state.lang, sub: s.toJSON() })).then(r => { if (r && r.ok) localStorage.setItem('kvela_ny_s', '1'); }).catch(() => {}); } catch (e) {} }, 5000);
     }
     /* ===== 12.9: общий аккаунт. Данные шифруются здесь, ключ есть только на устройствах; сервер (worker/sync.js) хранит непонятные ему куски =====
        Каждый раздел сливается отдельно: «что было в прошлый раз», «что здесь», «что пришло». Так видно, что добавили, а что удалили, и ничего не затирается. */

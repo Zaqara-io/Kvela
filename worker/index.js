@@ -19,7 +19,7 @@ export default {
     if (url.pathname.startsWith('/pay/')) return payRoute(req, env, url, json, origin);
     if (url.pathname.startsWith('/sync/')) return syncRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
     if (url.pathname.startsWith('/room')) return roomRoute(req, env, url, cors, json, origin);
-    if (url.pathname === '/push/sigcron') return json({ ok: false, err: 'path' }, 404); // только по расписанию
+    if (url.pathname === '/push/sigcron' || url.pathname === '/push/ny') return json({ ok: false, err: 'path' }, 404); // только по расписанию
     if (url.pathname.startsWith('/push/')) {
       if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
       const live = url.pathname === '/push/live/save', ser = url.pathname === '/push/ser/save'; // матчи и серии живут в своих объектах
@@ -45,7 +45,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors, env);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v22 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v25 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -60,7 +60,7 @@ export default {
   },
   // v10: twice a day check watched prices and send Web Push (cron in wrangler.jsonc)
   // каждые 15 минут днём: сигналы о курсе и топливе
-  async scheduled(event, env, ctx) { if (event.cron !== SIG_CRON) ctx.waitUntil(techStub(env).fetch('https://tech/tech/?tk=st')); ctx.waitUntil(pushStub(env).fetch('https://push/push/' + (event.cron === SIG_CRON ? 'sigcron' : 'cron'), { method: 'POST' })); }
+  async scheduled(event, env, ctx) { if (event.cron === NY_CRON) { ctx.waitUntil(nyRun(env)); return; } if (event.cron !== SIG_CRON) ctx.waitUntil(techStub(env).fetch('https://tech/tech/?tk=st')); ctx.waitUntil(pushStub(env).fetch('https://push/push/' + (event.cron === SIG_CRON ? 'sigcron' : 'cron'), { method: 'POST' })); }
 };
 
 async function tiktokInfo(link, self) {
@@ -364,6 +364,7 @@ export class Room {
     if (url.pathname.startsWith('/syn/')) return syncHandle(this.ctx.storage, url.pathname, req);
     if (/^\/pay(int)?\//.test(url.pathname)) return this.payDo().handle(req);
     if (url.pathname === '/internal/push-send') { const b = await req.json(); return Response.json(await sendPush(b.sub, b.msg, await vapidKeys(this.ctx.storage))); } // только изнутри, снаружи этот путь недоступен
+    if (url.pathname === '/internal/subs') return Response.json(await subList(this.ctx.storage)); // только изнутри
     if (url.pathname === '/tech/') { if (!(await this.ctx.storage.get('tech'))) await this.ctx.storage.put('tech', 1); return this.techDo().handle(req); }
     if (url.pathname === '/live/save') return liveSave(this.ctx.storage, req);
     if (url.pathname === '/ser/save') return serSave(this.ctx.storage, req);
@@ -577,6 +578,7 @@ async function pushHandle(st, path, req, env) {
   if (path === '/push/key') return J({ ok: true, key: k.pub });
   if (path === '/push/cron') return J(await pushCron(st, k, null, env));
   if (path === '/push/sigcron') return J(await sigCron(st, k));
+  if (path === '/push/ny') return J(await nySend(st, k, env));
   const b = await req.json().catch(() => ({}));
   const id = String(b.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
   if (id.length < 8) return J({ ok: false, err: 'id' }, 400);
@@ -590,6 +592,7 @@ async function pushHandle(st, path, req, env) {
     await st.put('w:' + id, { sub: b.sub, lang, watches, sent: old.sent || {}, t: Date.now() });
     return J({ ok: true, n: watches.length });
   }
+  if (path === '/push/hello') { if (!okSub(b.sub) || JSON.stringify(b.sub).length > 2000) return J({ ok: false, err: 'sub' }, 400); await st.put('n:' + id, { sub: b.sub, lang, t: Date.now() }); return J({ ok: true }); } // адрес для поздравления
   if (path === '/push/del') { await st.delete('w:' + id); return J({ ok: true }); }
   if (path === '/push/test') {
     const d = await st.get('w:' + id);
@@ -600,6 +603,38 @@ async function pushHandle(st, path, req, env) {
   if (path === '/push/sig/save') return J(await sigSave(st, id, lang, b));
   if (path === '/push/check') return J(await pushCron(st, k, id, env));
   return J({ ok: false, err: 'path' }, 404);
+}
+// v25: поздравление с Новым 2027 годом. 31.12 в 20:00 UTC (00:00 по Тбилиси), повтор через 10 минут для тех, кому не дошло.
+const NY_CRON = '0,10 20 31 12 *';
+const NY_TXT = {
+  ru: ['С Новым 2027 годом! 🎆', 'Разраб-вайбкодер ещё трезвый и уже поздравляет. Заходи, там салют!'],
+  ka: ['გილოცავ 2027 წელს! 🎆', 'ვაიბკოდერი ჯერ ფხიზელია და უკვე გილოცავს. შემოდი, აქ ფოიერვერკია!'],
+  en: ['Happy New Year 2027! 🎆', 'The vibe-coder is still sober and already celebrating you. Come in, there are fireworks!'],
+  de: ['Frohes neues Jahr 2027! 🎆', 'Der Vibe-Coder ist noch nüchtern und gratuliert schon. Komm rein, es gibt Feuerwerk!']
+};
+async function subList(st) {
+  const out = [];
+  for (const p of ['w:', 'sg:', 'n:', 'a:', 'u:']) for (const d of (await st.list({ prefix: p })).values()) if (d && okSub(d.sub)) out.push({ sub: d.sub, lang: d.lang, t: d.t || 0 });
+  return out;
+}
+// один адрес = одно поздравление; за раз не больше 40, чтобы не упереться в предел запросов
+async function nySend(st, k, env) {
+  const get = s => s.fetch('https://x/internal/subs').then(r => r.json()).catch(() => []);
+  const all = [...(await subList(st)), ...(await get(liveStub(env))), ...(await get(serStub(env)))].sort((a, b) => b.t - a.t);
+  const done = new Set((await st.get('ny27')) || []), m = new Map(), key = s => s.endpoint.slice(-40);
+  all.forEach(d => { const e = key(d.sub); if (!done.has(e) && !m.has(e)) m.set(e, d); });
+  const now = [...m].slice(0, 40), log = { left: m.size - now.length, sent: 0, gone: 0, errors: 0 };
+  now.forEach(([e]) => done.add(e)); await st.put('ny27', [...done]); // сначала отмечаем: лучше не дослать, чем прислать дважды
+  await Promise.all(now.map(async ([e, d]) => {
+    const T = NY_TXT[d.lang] || NY_TXT.ru, r = await sendPush(d.sub, { title: T[0], body: T[1], tag: 'ny27', url: './Kvela.html#ny', hi: 1 }, k);
+    if (r.status >= 200 && r.status < 300) log.sent++; else if (r.status === 404 || r.status === 410) log.gone++; else { log.errors++; done.delete(e); }
+  }));
+  if (log.errors) await st.put('ny27', [...done]);
+  return log;
+}
+async function nyRun(env) {
+  if (new Date().getUTCFullYear() !== 2026) return;
+  for (let i = 0; i < 25; i++) { const r = await pushStub(env).fetch('https://push/push/ny', { method: 'POST' }).then(x => x.json()).catch(() => null); if (!r || !r.left) break; }
 }
 // For every watched product: best price now; notify once when it reaches the target, again only if it drops lower.
 async function pushCron(st, k, only, env) {
