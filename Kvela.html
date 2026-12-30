@@ -28,14 +28,25 @@ window.kvIdbOpen=function(){return mig.then(function(){return op(N)})};
     #kvSplash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #05070d; transition: opacity .42s ease, visibility 0s .42s; animation: kvsSafe 0s 9s forwards; }
     #kvSplash.go { opacity: 0; visibility: hidden; pointer-events: none; }
     #kvSplash div { position: relative; width: 148px; height: 148px; transition: transform .42s cubic-bezier(.32,.72,0,1); }
-    #kvSplash.go div { transform: scale(1.12); }
-    :is(#kvSplash, .kv-as) svg { position: absolute; inset: 0; width: 148px; height: 148px; overflow: visible; opacity: 0; animation: kvsDrop .62s cubic-bezier(.22,.9,.28,1) .06s forwards; will-change: transform, opacity; }
-    :is(#kvSplash, .kv-as) svg:nth-of-type(2) { animation-delay: .2s; } :is(#kvSplash, .kv-as) svg:nth-of-type(3) { animation-delay: .34s; } :is(#kvSplash, .kv-as) svg:nth-of-type(4) { animation-delay: .48s; }
-    :is(#kvSplash, .kv-as) svg:nth-of-type(5) { animation: kvsK .5s .68s cubic-bezier(.22,.9,.28,1) forwards; }
+    #kvSplash svg { position: absolute; inset: 0; width: 148px; height: 148px; overflow: visible; }
+    .kv-as svg { position: absolute; inset: 0; width: 148px; height: 148px; overflow: visible; opacity: 0; animation: kvsDrop .62s cubic-bezier(.22,.9,.28,1) .06s forwards; will-change: transform, opacity; }
+    .kv-as svg:nth-of-type(2) { animation-delay: .2s; } .kv-as svg:nth-of-type(3) { animation-delay: .34s; } .kv-as svg:nth-of-type(4) { animation-delay: .48s; }
+    .kv-as svg:nth-of-type(5) { animation: kvsK .5s .68s cubic-bezier(.22,.9,.28,1) forwards; }
     @keyframes kvsDrop { from { opacity: 0; transform: translateY(-34px) scale(1.22); } to { opacity: 1; transform: none; } }
     @keyframes kvsK { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
     @keyframes kvsSafe { to { visibility: hidden; } }
-    @media (prefers-reduced-motion: reduce) { #kvSplash svg { animation: none !important; opacity: 1; } }
+    /* 13.1: заставка. Логотип собирается из плиток и летит сквозь звёзды, потом ты пролетаешь сквозь него, и карточки встают на места */
+    #kvSplash > div { z-index: 2; animation: kvsNear 1.75s cubic-bezier(.35,0,.75,1) both; will-change: transform; } #kvSplash canvas, #kvSplash > i { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #kvSplash > i { opacity: .8; transition: opacity .5s; background: radial-gradient(closest-side at 50% 50%, rgba(74,104,170,.2), rgba(40,52,96,.09) 50%, transparent); }
+    #kvSplash svg { animation: kvsT1 .64s linear .12s both; } #kvSplash svg:nth-of-type(2) { animation-name: kvsT2; animation-delay: .33s; } #kvSplash svg:nth-of-type(3) { animation-name: kvsT3; animation-delay: .54s; } #kvSplash svg:nth-of-type(4) { animation-name: kvsT4; animation-delay: .75s; } #kvSplash svg:nth-of-type(5) { animation: kvsK2 .46s linear 1.06s both; }
+    @keyframes kvsNear { from { transform: scale(.7); } to { transform: none; } }
+    @keyframes kvsT1 { 0% { opacity: 0; transform: translateY(-70px) scale(1.75); animation-timing-function: cubic-bezier(.3,.6,.25,1); } 42% { opacity: 1; } 76% { transform: translateY(2px) scale(.955); animation-timing-function: ease-out; } 100% { opacity: 1; transform: none; } }
+    @keyframes kvsT2 { 0% { opacity: 0; transform: translateY(-62px) scale(1.91); animation-timing-function: cubic-bezier(.3,.6,.25,1); } 42% { opacity: 1; } 76% { transform: translateY(2px) scale(.955); animation-timing-function: ease-out; } 100% { opacity: 1; transform: none; } }
+    @keyframes kvsT3 { 0% { opacity: 0; transform: translateY(-54px) scale(2.07); animation-timing-function: cubic-bezier(.3,.6,.25,1); } 42% { opacity: 1; } 76% { transform: translateY(2px) scale(.955); animation-timing-function: ease-out; } 100% { opacity: 1; transform: none; } }
+    @keyframes kvsT4 { 0% { opacity: 0; transform: translateY(-46px) scale(2.23); animation-timing-function: cubic-bezier(.3,.6,.25,1); } 42% { opacity: 1; } 76% { transform: translateY(2px) scale(.955); animation-timing-function: ease-out; } 100% { opacity: 1; transform: none; } }
+    @keyframes kvsK2 { 0% { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
+    #kvSplash.fly { background: none; pointer-events: none; animation: none; } #kvSplash.fly > i { opacity: 0; } #kvSplash.fly > div { opacity: 0; transition: opacity .07s .03s; }
+    @media (prefers-reduced-motion: reduce) { #kvSplash > div, #kvSplash svg { animation: none !important; opacity: 1; } }
   </style>
   <title>Kvela</title>
   <meta name="apple-mobile-web-app-title" content="Kvela" />
@@ -4667,6 +4678,48 @@ var qrcode = function() {
 <body>
   <div id="kvSplash" aria-hidden="true"><div><svg viewBox="0 0 180 180"><rect x="12" y="12" width="156" height="156" rx="39" fill="#2a2e3a" stroke="rgba(255,255,255,.34)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180"><rect x="30" y="30" width="120" height="120" rx="30" fill="#3a3f4d" stroke="rgba(255,255,255,.38)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180"><rect x="47" y="47" width="86" height="86" rx="22" fill="#4b5161" stroke="rgba(255,255,255,.42)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180"><rect x="62" y="62" width="56" height="56" rx="14" fill="#8a93ab" stroke="rgba(255,255,255,.6)" stroke-width="1.6"/></svg><svg viewBox="0 0 180 180" fill="#fff"><path d="M76 76h8v28h-8z"/><path d="M86 90l11-14h10L95 90z"/><path d="M86 92h9l12 12H97z"/></svg></div></div>
   <script>window.__kvT0 = performance.now(); try { window.__kvOld = !!localStorage.getItem('kvela_v5'); } catch (e) {} try { history.scrollRestoration = 'manual'; } catch (e) {}</script>
+  <script>
+/* 13.1: звёзды. В Chrome их рисует отдельный поток. В Safari нельзя: холст в отдельном потоке роняет страницу (проверено, 2 падения из 5), там рисуем здесь же */
+window.kvFly = (function () {
+  function painter(cv, W, H, q, raf) {
+    var c = cv.getContext('2d'), N = Math.min(1200, Math.round(560 + W * H / 1100)), B = 56 * 148 / 180, Q = 148 / 180, OPEN = 1400, V0 = .12, st = [], t0 = 0, sum = 0, go = 0, on = true, i, x, y, k;
+    cv.width = W * q; cv.height = H * q; c.setTransform(q, 0, 0, q, 0, 0);
+    for (i = 0; i < N; i++) { do { x = Math.random() * 2 - 1; y = Math.random() * 2 - 1; } while (Math.hypot(x, y) < .05); k = Math.random(); st.push([x, y, Math.random(), .5 + Math.pow(Math.random(), 3) * 1.5, k < .1 ? 'rgb(150,195,255)' : k > .94 ? 'rgb(255,214,170)' : '#fff']); }
+    var T4 = [[156, 39, '42,46,58', .34], [120, 30, '58,63,77', .38], [86, 22, '75,81,97', .42], [56, 14, '138,147,171', .6]], G = Math.log(Math.max(W, H) * 1.5 / B), F = Math.max(W, H) * .3;
+    function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; } function sm(a, b, v) { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }
+    function rr(x, y, w, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, w, r); else { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + w, r); c.arcTo(x + w, y + w, x, y + w, r); c.arcTo(x, y + w, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); } }
+    function frame(n) {
+      if (!on) return; t0 = t0 || n; if (!go) { sum += Math.min(50, n - t0); t0 = n; } var t = (sum + (go ? n - t0 : 0)) / 1000, p = go ? cl((n - go) / OPEN) : 0, u = go ? (n - go) / 1000 : 0, now = .085 * t + .05 * u * u, was = now - .0026 - .004 * u, a0 = Math.min(1, t / .35), vis = 1 - sm(.08, .7, p), j, z, zp, m, np, X, Y, a, r;
+      c.globalAlpha = 1; c.clearRect(0, 0, W, H); if (go) { c.globalAlpha = vis; c.fillStyle = '#05070d'; c.fillRect(0, 0, W, H); } c.lineCap = 'round';
+      if (vis > .01) for (i = 0; i < N; i++) {
+        var o = st[i]; z = 1 - (now + o[2]) % 1; zp = Math.min(1, z + now - was); m = .06 + z * .94; np = .06 + zp * .94; X = W / 2 + o[0] * F / m; Y = H / 2 + o[1] * F / m; if (X < -60 || X > W + 60 || Y < -60 || Y > H + 60) continue;
+        a = a0 * vis * Math.min(1, (1 - z) * 3.2) * (.5 + .5 * (1 - z)); r = Math.min(2.6, o[3] * (.62 + .3 / m)); c.fillStyle = c.strokeStyle = o[4];
+        if (r > 1.5) { c.globalAlpha = a * .16; c.beginPath(); c.arc(X, Y, r * 2.4, 0, 7); c.fill(); }
+        c.globalAlpha = a; c.lineWidth = r; c.beginPath(); c.moveTo(W / 2 + o[0] * F / np, H / 2 + o[1] * F / np); c.lineTo(X + .01, Y); c.stroke();
+      }
+      if (go && p < .73) {
+        y = p / .8; m = Math.exp(G * (V0 * y + (1 - V0) * y * y)); var near = sm(.02, .56, p), rim = 1 - sm(.3, .72, p), kk = 1 - sm(.1, .5, p);
+        for (j = 0; j < 4; j++) { a = T4[j][0] * Q * m; rr((W - a) / 2, (H - a) / 2, a, T4[j][1] * Q * m); c.globalAlpha = rim; c.fillStyle = 'rgba(' + T4[j][2] + ',' + (1 - near) + ')'; c.fill(); c.strokeStyle = 'rgba(255,255,255,' + T4[j][3] * (1 - near * .7) + ')'; c.lineWidth = 1.4; c.stroke(); }
+        if (kk > .01) { c.save(); c.globalAlpha = kk; c.translate(W / 2, H / 2); c.scale(Q * m, Q * m); c.translate(-90, -90); c.fillStyle = '#fff'; [[76, 76, 84, 76, 84, 104, 76, 104], [86, 90, 97, 76, 107, 76, 95, 90], [86, 92, 95, 92, 107, 104, 97, 104]].forEach(function (d) { c.beginPath(); c.moveTo(d[0], d[1]); c.lineTo(d[2], d[3]); c.lineTo(d[4], d[5]); c.lineTo(d[6], d[7]); c.fill(); }); c.restore(); }
+      }
+      if (go && p >= 1) { on = false; return; }
+      raf(frame);
+    }
+    raf(frame); return { go: function () { if (!go) go = performance.now(); }, stop: function () { on = false; } };
+  }
+  var sp = document.getElementById('kvSplash'), cv = document.createElement('canvas'), W = innerWidth, H = innerHeight, q = Math.min(2, window.devicePixelRatio || 1), P = null, w = null;
+  requestAnimationFrame(function () { window.__kvT1 = performance.now(); }); // первый кадр: от него считаем заставку, иначе на медленном телефоне её не видно
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return { go: function () {}, stop: function () {}, calm: true };
+  sp.appendChild(document.createElement('i')); sp.appendChild(cv);
+  try {
+    if (!window.chrome || /iPhone|iPad|iPod/.test(navigator.userAgent) || !cv.transferControlToOffscreen || !window.Worker) throw 0;
+    var src = 'var P;onmessage=function(e){var d=e.data;if(d.cv)P=(' + painter + ')(d.cv,d.W,d.H,d.q,function(f){(self.requestAnimationFrame||function(g){setTimeout(function(){g(performance.now())},16)})(f)});else if(d==="go")P&&P.go();else P&&P.stop()}';
+    var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); w = new Worker(url); var off = cv.transferControlToOffscreen(); w.postMessage({ cv: off, W: W, H: H, q: q }, [off]);
+    P = { go: function () { w.postMessage('go'); }, stop: function () { w.terminate(); URL.revokeObjectURL(url); } };
+  } catch (e) { try { P = painter(cv, W, H, q, function (f) { requestAnimationFrame(f); }); } catch (er) { P = { go: function () {}, stop: function () {}, calm: true }; } }
+  return P;
+})();
+</script>
   <div class="bg"><i class="tint t-order"></i><i class="tint t-apps"></i><i class="tint t-games"></i></div>
   <div class="toast glass" id="toast"><span id="toastText"></span><button id="toastBtn" class="hidden"></button></div>
 
@@ -5944,7 +5997,7 @@ var qrcode = function() {
       const fr = w.querySelector('iframe');
       if (fr) { salesTheme(fr, th); return; }
       const f = document.createElement('iframe');
-      f.addEventListener('load', () => { try { window.kvRows(f.contentDocument); f.contentDocument.addEventListener('keydown', e => { if (e.key === 'Escape' && !(f.contentWindow.akEsc && f.contentWindow.akEsc())) closeTopSheet(); }); } catch (e) {} try { if (window.kvHapDoc) window.kvHapDoc(f.contentDocument); } catch (e) {} });
+      f.addEventListener('load', () => { try { window.kvRows(f.contentDocument); f.contentDocument.addEventListener('keydown', e => { if (e.key === 'Escape' && !(f.contentWindow.akEsc && f.contentWindow.akEsc())) closeTopSheet(); }); } catch (e) {} try { if (window.kvHapDoc) window.kvHapDoc(f.contentDocument); } catch (e) {} try { if (window.kvDrop) window.kvDrop(f.contentDocument, window.kvDropLight); } catch (e) {} });
       f.srcdoc = SALES_HTML.replace('<head>', '<head><script>window.AK_Q="embed=1&theme=' + th + '"<\/script>');
       f.allow = 'camera; clipboard-write';
       f.title = 'Sales';
@@ -9999,10 +10052,12 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '13.0', APP_DATE = '30.12.2026';
+    const APP_VER = '13.1', APP_DATE = '30.12.2026';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
+      ['star', 'Новая заставка: логотип летит сквозь звёзды', 'ახალი სტარტი: ლოგო ვარსკვლავებს შორის მიფრინავს', 'New launch: the logo flies through the stars', 'Neuer Start: Das Logo fliegt durch die Sterne'],
       ['spark', 'В новогоднюю ночь загляни сюда ровно в полночь', 'საახალწლო ღამეს ზუსტად შუაღამისას შემოიხედე აქ', 'On New Year’s Eve, drop in right at midnight', 'Schau in der Silvesternacht genau um Mitternacht vorbei'],
+      ['drop', 'На компьютере вместо стрелки живая капля', 'კომპიუტერზე ისრის ნაცვლად ცოცხალი წვეთია', 'On a computer the pointer is now a living drop', 'Am Computer ist der Mauszeiger jetzt ein lebendiger Tropfen'],
       ['star', 'Одни данные на телефоне и компьютере: Профиль → Телефон и компьютер', 'ერთი მონაცემები ტელეფონსა და კომპიუტერზე: პროფილი → ტელეფონი და კომპიუტერი', 'The same data on phone and computer: Profile → Phone and computer', 'Gleiche Daten auf Handy und Computer: Profil → Handy und Computer'],
       ['grip', 'На компьютере Kvela теперь занимает весь экран', 'კომპიუტერზე Kvela ახლა მთელ ეკრანს იყენებს', 'On a computer Kvela now uses the whole screen', 'Am Computer nutzt Kvela jetzt den ganzen Bildschirm']
     ];
@@ -14664,6 +14719,7 @@ var qrcode = function() {
         grip: IC('<path d="M5 7.500h14M5 12h14M5 16.500h14"/>'),
         star: IC('<path d="m12 4 2.400 5 5.500.700-4 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500-4-3.800 5.500-.700z"/>'),
         spark: IC('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.900 2.900M15.500 15.500l2.900 2.900M18.400 5.600l-2.900 2.900M8.500 15.500l-2.900 2.900"/>'),
+        drop: IC('<path d="M12 3.500c3.500 4.200 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-5.800 5.500-10z"/>'),
         bag: IC('<path d="M6 8.500h12l1 11H5zM9 8.500V7a3 3 0 0 1 6 0v1.500"/>'),
         fast: IC('<path d="M13 3 5.500 13.500H11L10 21l8-11h-5.500z"/>')
       };
@@ -14771,6 +14827,75 @@ var qrcode = function() {
       // кто уже разрешил уведомления, получит поздравление в полночь
       setTimeout(() => { try { if (+now() < START && window.akPush && akPush.status() === 'granted' && localStorage.getItem('kvela_ny_s') !== '1') akPush.sub().then(s => akPush.post('/push/hello', { id: akPush.id(), lang: state.lang, sub: s.toJSON() })).then(r => { if (r && r.ok) localStorage.setItem('kvela_ny_s', '1'); }).catch(() => {}); } catch (e) {} }, 5000);
     }
+    /* ===== 13.1: живая капля вместо стрелки, только там, где есть мышь. Точку рисует сама система, она не может отстать; капля ставится прямо в обработчике движения.
+       Вошёл на кнопку: капля растекается по ней. Вышел: тянется перемычка и рвётся. Подсветка лежит отдельным слоем и сами кнопки не трогает ===== */
+    window.kvDrop = (doc, light) => {
+      const win = doc.defaultView, fine = win.matchMedia('(hover: hover) and (pointer: fine)'); if (doc.__drop) return; doc.__drop = true;
+      const el = (n, h, p) => { const e = doc.createElement(n); if (h) e.innerHTML = h; (p || doc.body).append(e); return e; };
+      const svgCur = (s, f) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${s}</svg>`)}") 16 16, ${f}`;
+      const DOT = svgCur('<circle cx="16" cy="16" r="4" fill="#fff" stroke="#0a1024" stroke-opacity=".75" stroke-width="1.4"/>', 'default'), BAR = svgCur('<rect x="14.4" y="5" width="3.2" height="22" rx="1.6" fill="#4aa3ff" stroke="#0a1024" stroke-opacity=".45" stroke-width=".8"/>', 'text');
+      const css = doc.createElement('style'); css.textContent = `
+        html.mz, html.mz * { cursor: ${DOT} !important; } html.mz :is(input:not([type]), input[type="text"], input[type="search"], input[type="url"], input[type="number"], input[type="tel"], input[type="password"], textarea, [contenteditable="true"]) { cursor: ${BAR} !important; }
+        #dzL { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; contain: strict; visibility: hidden; --dt: 210,224,255; --dr: 255,255,255; } html:not(.mz) #dzL { display: none; } #dzL.on { visibility: visible; } #dzL.lt { --dt: 70,110,190; --dr: 40,64,120; }
+        #dzC { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; } #dzC > i { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 17px; display: grid; place-items: center; color: rgb(var(--dr)); background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.6), rgba(var(--dt),.22) 58%); box-shadow: inset 0 0 0 1px rgba(var(--dr),.42), inset 0 -3px 8px rgba(var(--dt),.3), 0 3px 12px rgba(0,0,0,.22); transition: transform .2s cubic-bezier(.3,1.25,.5,1), opacity .14s, left .2s, top .2s, width .2s, height .2s; }
+        #dzC.d > i { transform: scale(.76); } #dzC.b > i { transform: scale(1.15); opacity: 0; transition-duration: .05s; } #dzC.f > i { transform: scale(.3); opacity: 0; transition-duration: .12s; }
+        #dzC.v > i { left: -16px; top: -23px; width: 32px; height: 46px; } #dzC.h > i { left: -26px; top: -16px; width: 52px; height: 32px; }
+        #dzC svg { width: 19px; height: 19px; opacity: 0; transition: opacity .12s; grid-area: 1/1; } #dzC.v .v, #dzC.h .h { opacity: 1; }
+        .dzH { position: absolute; opacity: 0; transition: opacity .2s; box-shadow: inset 0 0 0 1.2px rgba(var(--dr),.4), 0 0 18px rgba(var(--dc, var(--dt)),.16); background: radial-gradient(circle var(--sz) at var(--lx) var(--ly), rgba(255,255,255,.2), rgba(var(--dc, var(--dt)),.05)); } .dzH.on { opacity: 1; transition-duration: .1s; }
+        #dzN { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }`; doc.head.append(css);
+      const L = el('div', `<svg id="dzN"><path fill="rgba(222,231,255,.24)"/><path fill="none" stroke="rgba(var(--dr),.5)" stroke-width="1.1" stroke-linecap="round"/></svg><div id="dzC"><i><svg class="v" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l4-4 4 4M8 16l4 4 4-4"/></svg><svg class="h" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></i></div>`); L.id = 'dzL'; L.setAttribute('aria-hidden', 'true');
+      const C = L.querySelector('#dzC'), [NF, NS] = L.querySelectorAll('#dzN path'), HIT = 'button, a[href], summary, label, [role="button"], [data-action], .game-tile, .list-row', V = '.rcp-grip, .grip, [data-action="mv-move"], .sheet-head:not(.mv-hd), .sheet-foot, #toast', H = 'input[type="range"]', TXT = 'input:not([type]), input[type="text"], input[type="search"], input[type="url"], input[type="number"], input[type="tel"], input[type="password"], textarea, [contenteditable="true"]';
+      const TONE = { speedSheet: '60,190,130', dlSheet: '240,80,143', mvSheet: '226,178,72', salesSheet: '251,143,44', wishSheet: '131,97,245', rcpSheet: '240,82,72', sport: '90,170,250' };
+      const REACH = 42, RD = 14; let mx = 0, my = 0, down = 0, hold = '', on = null, att = null, nk = null, snap = 0, raf = 0, spare = null;
+      const go = () => { if (!raf) raf = win.requestAnimationFrame(tick); };
+      const off = b => { b.h.classList.remove('on'); const h = b.h; setTimeout(() => { if (!h.classList.contains('on')) { if (spare) h.remove(); else spare = h; } }, 230); };
+      const free = cut => { if (!att) return; off(att); att = null; if (cut && nk) { snap = performance.now(); go(); } else draw(null); };
+      const drop = () => { if (on) { off(on); on = null; } free(); };
+      const rad = (e, r) => { const c = win.getComputedStyle(e), v = c.borderTopLeftRadius, n = parseFloat(v) || 0, m = Math.min(r.width, r.height) / 2; return Math.min(m, /%/.test(v) ? n / 100 * r.width : n || 12); };
+      const enter = e => {
+        if (att && att.e === e && !snap) { on = att; att = null; draw(null); return; }
+        drop(); draw(null); snap = 0; const q = e.getBoundingClientRect(), z = q.height < 30 ? 3 : q.height > 90 ? 4 : 2, r = rad(e, q) + z, h = spare || doc.createElement('b'); spare = null; h.className = 'dzH'; if (!h.isConnected) L.prepend(h);
+        const big = q.width > 150 && q.height > 80, c = e.matches('.danger, .del, [data-action*="del"], [data-jea="yes"].danger') ? '255,80,70' : TONE[e.dataset.v] || '';
+        if (c) h.style.setProperty('--dc', c); else h.style.removeProperty('--dc'); h.style.setProperty('--sz', big ? '170px' : Math.min(110, 40 + q.width / 3) + 'px');
+        const X = q.left - z, Y = q.top - z, W = q.width + z * 2, HH = q.height + z * 2; Object.assign(h.style, { left: X + 'px', top: Y + 'px', width: W + 'px', height: HH + 'px', borderRadius: r + 'px' });
+        on = { e, h, x: X, y: Y, w: W, t: HH, r }; void h.offsetWidth; h.classList.add('on');
+        const px = (x, y, w, t, o, k) => ({ left: x + 'px', top: y + 'px', width: w + 'px', height: t + 'px', borderRadius: o + 'px', backgroundColor: `rgba(225,234,255,${k})` });
+        if (h.animate) h.animate([px(mx - RD, my - RD, RD * 2, RD * 2, RD, .3), { ...px(X - W * .008, Y - HH * .02, W * 1.016, HH * 1.04, r, .05), offset: .62, easing: 'ease-out' }, px(X, Y, W, HH, r, 0)], { duration: big ? 400 : 260, easing: 'cubic-bezier(.3,.05,.2,1)' });
+      };
+      const edge = b => { const R = b.r, l = b.x + R, t = b.y + R, x = Math.max(l, Math.min(b.x + b.w - R, mx)), y = Math.max(t, Math.min(b.y + b.t - R, my)), D = Math.hypot(mx - x, my - y) || 1, nx = (mx - x) / D, ny = (my - y) / D; return { x: x + nx * R, y: y + ny * R, nx, ny, d: D - R, R }; };
+      function draw(o) {
+        nk = o; if (!o) { NF.setAttribute('d', ''); NS.setAttribute('d', ''); return; }
+        const { x, y, nx, ny, d, k, R } = o, tx = -ny, ty = nx, p = (a, b) => `${(x + tx * a + nx * b).toFixed(1)} ${(y + ty * a + ny * b).toFixed(1)}`; let A, B;
+        const cv = Math.min(1, Math.abs(nx * ny) * 3);
+        if (k !== undefined) { const w = 18 * (1 - .4 * cv), h = d * k; A = B = `M${p(-w, 0)}C${p(-w * .4, 0)} ${p(-w * .3, h)} ${p(0, h)}C${p(w * .3, h)} ${p(w * .4, 0)} ${p(w, 0)}`; }
+        else { const u = Math.min(1, d / REACH), w = Math.min((28 - 10 * u) * (1 - .42 * cv), R + 8), z = -w * w / 2 / Math.max(14, R) * cv, n = RD * (1 - u) ** .8 * .95 + 1.2, e = RD * .86, q = d - RD * .5, m = Math.max(1, q * .5), l = `${p(-w, z)}C${p(-w * .5, 0)} ${p(-n, m * .5)} ${p(-n, m)}S${p(-e * .9, q * .92)} ${p(-e, q)}`, r = `${p(e, q)}C${p(e * .9, q * .92)} ${p(n, m * 1.5)} ${p(n, m)}S${p(w * .5, 0)} ${p(w, z)}`; A = `M${l}Q${p(0, d - RD * 1.5)} ${r}Z`; B = `M${l}M${r}`; }
+        NF.setAttribute('d', A); NS.setAttribute('d', B);
+      }
+      const tick = () => { raf = 0; if (snap) { const f = (performance.now() - snap) / 180; if (f >= 1 || !nk) { snap = 0; draw(null); } else { draw({ ...nk, k: (1 - f) ** 2 * Math.cos(f * 4) }); go(); } } };
+      const look = () => {
+        const e = doc.elementFromPoint(mx, my); if (!e || e.tagName === 'IFRAME') { drop(); L.classList.remove('on'); return; }
+        const m = hold || (e.closest('button') ? '' : e.closest(V) ? 'v' : e.closest(H) ? 'h' : ''), lb = e.closest('label'), t = !m && (e.closest(TXT) || (lb && lb.querySelector(TXT))); let b = !m && !t && e.closest(HIT);
+        if (b) { const q = on && on.e === b ? null : b.getBoundingClientRect(); if (q && (q.width * q.height > innerWidth * innerHeight * .3 || q.width < 8) || b.disabled || b.matches('[data-action="none"]')) b = null; }
+        if (down && hold !== '') b = null;
+        if (b) { if (!on || on.e !== b) enter(b); on.h.style.setProperty('--lx', mx - on.x + 'px'); on.h.style.setProperty('--ly', my - on.y + 'px'); }
+        else { if (on) { free(); att = on; on = null; } if (att) { const o = edge(att); if (m || t || down || o.d < 0 || !att.e.isConnected) free(); else if (o.d > REACH) { o.d = REACH * .55; nk = o; free(1); } else if (o.d > RD * .5) draw(o); else draw(null); } }
+        const c = m || (b ? 'b' : t ? 'f' : down ? 'd' : ''); if (C.className !== c) C.className = c;
+      };
+      const again = () => { if (!L.classList.contains('on')) return; drop(); look(); };
+      const mode = () => { const y = fine.matches; doc.documentElement.classList.toggle('mz', y); if (!y) { drop(); L.classList.remove('on'); } }; mode(); fine.addEventListener('change', mode);
+      doc.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' || !fine.matches) return; mx = e.clientX; my = e.clientY; C.style.transform = `translate(${mx}px,${my}px)`;
+        if (!L.classList.contains('on')) { L.classList.toggle('lt', light()); L.classList.add('on'); }
+        if (down && !hold && Math.hypot(mx - down.x, my - down.y) > 6) { hold = ' '; drop(); } // тянут: подсветка не мешает
+        look();
+      }, { capture: true, passive: true });
+      doc.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = { x: e.clientX, y: e.clientY }; if (C.className === 'v' || C.className === 'h') hold = C.className; look(); }, { capture: true, passive: true });
+      ['pointerup', 'pointercancel'].forEach(n => doc.addEventListener(n, e => { if (e.pointerType !== 'mouse') return; down = 0; hold = ''; look(); [120, 320, 650, 1100].forEach(t => setTimeout(() => { if (on && !on.e.isConnected) again(); else if (on) { const q = on.e.getBoundingClientRect(); if (Math.abs(q.left - on.x) > 7 || Math.abs(q.top - on.y) > 7 || Math.abs(q.width - on.w) > 12) again(); else look0(); } else look0(); }, t)); }, { capture: true, passive: true }));
+      const look0 = () => { if (L.classList.contains('on')) look(); };
+      let sT = 0; doc.addEventListener('scroll', () => { if (!L.classList.contains('on')) return; if (on || att) drop(); clearTimeout(sT); sT = setTimeout(look0, 90); }, { capture: true, passive: true });
+      doc.documentElement.addEventListener('pointerleave', () => { L.classList.remove('on'); drop(); }); win.addEventListener('blur', () => { drop(); L.classList.remove('on'); });
+    };
+    { const lt = () => { const x = document.documentElement.dataset.theme; return x === 'light' || (x !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches); }; window.kvDropLight = lt; try { kvDrop(document, lt); } catch (e) {} }
     /* ===== 12.9: общий аккаунт. Данные шифруются здесь, ключ есть только на устройствах; сервер (worker/sync.js) хранит непонятные ему куски =====
        Каждый раздел сливается отдельно: «что было в прошлый раз», «что здесь», «что пришло». Так видно, что добавили, а что удалили, и ничего не затирается. */
     {
@@ -15074,7 +15199,35 @@ var qrcode = function() {
       kvRows(document);
     }
     // заставку убираем, когда приложение готово, но не раньше, чем логотип соберётся
-    { const sp = $('kvSplash'); if (sp) setTimeout(() => requestAnimationFrame(() => { sp.classList.add('go'); setTimeout(() => sp.remove(), 500); }), Math.max(0, 1350 - (performance.now() - (window.__kvT0 || 0)))); }
+    /* 13.1: конец заставки. Логотип собрался и всё загрузилось: летим сквозь него, карточки из глубины встают на места с лёгкой пружиной */
+    { const sp = $('kvSplash'); if (sp) {
+      const fly = window.kvFly || { calm: true }; let gone = false;
+      const cards = () => {
+        const wl = $('welcome').classList.contains('on'), W = innerWidth, H = innerHeight, root = wl ? $('welcome') : document.querySelector('.app > .view:not(.hidden)'); let l = [];
+        if (wl) l = [...root.children]; else {
+          l = [document.querySelector('.app > header'), $('hubBar'), $('tabbar'), ...root.querySelectorAll('.seg.mode-seg, .card, .game-tile')].filter(e => e && !(e.closest('.card') && !e.classList.contains('card')) && !(e.parentElement.closest('.card')));
+          l = l.filter((e, i) => !l.some((o, j) => j !== i && o !== e && o.contains(e)));
+        }
+        l = l.map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height && r.top < H && r.bottom > 0).slice(0, 16);
+        // пружина одними числами: дальше её ведёт сам телефон, без кода на каждом кадре
+        const S = Array.from({ length: 25 }, (_, i) => { const u = i / 24 * 1.05; return Math.exp(-6.6 * u) * Math.cos(9.5 * u); }), far = Math.hypot(W, H) / 2;
+        l.forEach(([e, r]) => {
+          const dx = r.left + r.width / 2 - W / 2, dy = r.top + r.height / 2 - H / 2, d = Math.min(1, Math.hypot(dx, dy) / far);
+          const k = S.map((s, i) => { const u = i / 24 * 1.05, o = Math.min(1, u / .26); return { translate: `${(-dx * .3 * s).toFixed(2)}px ${(-dy * .3 * s).toFixed(2)}px`, scale: (1 - .34 * s).toFixed(4), opacity: o * o * (3 - 2 * o) }; }); k[24] = { translate: '0px 0px', scale: '1', opacity: 1 };
+          e.animate(k, { duration: 1050, delay: 616 + d * 430, fill: 'backwards', easing: 'linear' });
+        });
+      };
+      const open = () => {
+        if (gone) return; gone = true;
+        if (fly.calm) { sp.classList.add('go'); setTimeout(() => sp.remove(), 500); return; }
+        try { cards(); } catch (e) {}
+        fly.go(); requestAnimationFrame(() => sp.classList.add('fly'));
+        setTimeout(() => { fly.stop(); sp.remove(); }, 1480);
+      };
+      const arm = () => { const n = performance.now(), at = Math.max(0, Math.min((fly.calm ? 700 : 1750) - (n - window.__kvT1), Math.max(700, 5000 - n + (window.__kvT0 || 0)))); setTimeout(() => requestAnimationFrame(open), at); setTimeout(open, at + 400); }; // второй таймер: если вкладка в фоне и кадров нет
+      if (window.__kvT1) arm(); else { const late = setTimeout(() => { window.__kvT1 = window.__kvT1 || performance.now(); arm(); }, 2500); requestAnimationFrame(() => { clearTimeout(late); window.__kvT1 = window.__kvT1 || performance.now(); arm(); }); }
+      sp.addEventListener('click', open); // не хочешь ждать: коснись
+    } }
   })();
   </script>
 </body>
