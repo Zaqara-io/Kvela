@@ -1,4 +1,5 @@
 import { Tech } from './tech.js';
+import { syncRoute, syncHandle } from './sync.js';
 
 const ORIGINS = ['https://zaqara-io.github.io'];
 const HOSTS = ['api.aggregator.ge', 'www.tikwm.com', 'tiktok.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokv.com',
@@ -16,6 +17,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url), q = url.searchParams;
     if (url.pathname.startsWith('/pay/')) return payRoute(req, env, url, json, origin);
+    if (url.pathname.startsWith('/sync/')) return syncRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
     if (url.pathname.startsWith('/room')) return roomRoute(req, env, url, cors, json, origin);
     if (url.pathname === '/push/sigcron') return json({ ok: false, err: 'path' }, 404); // только по расписанию
     if (url.pathname.startsWith('/push/')) {
@@ -359,6 +361,7 @@ export class Room {
   broadcast(excl) { const v = { t: 'state', s: this.view(excl) }; this.ctx.getWebSockets().forEach(w => { if (w !== excl) this.send(w, v); }); }
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/syn/')) return syncHandle(this.ctx.storage, url.pathname, req);
     if (/^\/pay(int)?\//.test(url.pathname)) return this.payDo().handle(req);
     if (url.pathname === '/internal/push-send') { const b = await req.json(); return Response.json(await sendPush(b.sub, b.msg, await vapidKeys(this.ctx.storage))); } // только изнутри, снаружи этот путь недоступен
     if (url.pathname === '/tech/') { if (!(await this.ctx.storage.get('tech'))) await this.ctx.storage.put('tech', 1); return this.techDo().handle(req); }
