@@ -1,5 +1,6 @@
 import { Tech } from './tech.js';
 import { syncRoute, syncHandle } from './sync.js';
+import { accRoute, accHandle } from './acc.js';
 
 const ORIGINS = ['https://zaqara-io.github.io'];
 const HOSTS = ['api.aggregator.ge', 'www.tikwm.com', 'tiktok.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokv.com',
@@ -18,6 +19,7 @@ export default {
     const url = new URL(req.url), q = url.searchParams;
     if (url.pathname.startsWith('/pay/')) return payRoute(req, env, url, json, origin);
     if (url.pathname.startsWith('/sync/')) return syncRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
+    if (url.pathname.startsWith('/acc/')) return accRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
     if (url.pathname.startsWith('/room')) return roomRoute(req, env, url, cors, json, origin);
     if (url.pathname === '/push/sigcron' || url.pathname === '/push/ny') return json({ ok: false, err: 'path' }, 404); // только по расписанию
     if (url.pathname.startsWith('/push/')) {
@@ -45,7 +47,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors, env);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v25 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v26 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -362,6 +364,7 @@ export class Room {
   async fetch(req) {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/syn/')) return syncHandle(this.ctx.storage, url.pathname, req);
+    if (url.pathname.startsWith('/ac/')) return accHandle(this.ctx.storage, url.pathname, req);
     if (/^\/pay(int)?\//.test(url.pathname)) return this.payDo().handle(req);
     if (url.pathname === '/internal/push-send') { const b = await req.json(); return Response.json(await sendPush(b.sub, b.msg, await vapidKeys(this.ctx.storage))); } // только изнутри, снаружи этот путь недоступен
     if (url.pathname === '/internal/subs') return Response.json(await subList(this.ctx.storage)); // только изнутри

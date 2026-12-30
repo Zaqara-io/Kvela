@@ -46,6 +46,7 @@ window.kvIdbOpen=function(){return mig.then(function(){return op(N)})};
     @keyframes kvsT4 { 0% { opacity: 0; transform: translateY(-46px) scale(2.23); animation-timing-function: cubic-bezier(.3,.6,.25,1); } 42% { opacity: 1; } 76% { transform: translateY(2px) scale(.955); animation-timing-function: ease-out; } 100% { opacity: 1; transform: none; } }
     @keyframes kvsK2 { 0% { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
     #kvSplash.fly { background: none; pointer-events: none; animation: none; } #kvSplash.fly > i { opacity: 0; } #kvSplash.fly > div { opacity: 0; transition: opacity .07s .03s; }
+    #kvSplash:is(.auth, .short) { animation: none; } #kvSplash.auth > div { animation: none; opacity: 0; } #kvSplash.auth svg { animation: none; } #kvSplash.short > div { display: none; }
     @media (prefers-reduced-motion: reduce) { #kvSplash > div, #kvSplash svg { animation: none !important; opacity: 1; } }
   </style>
   <title>Kvela</title>
@@ -4687,6 +4688,44 @@ var qrcode = function() {
     .sy-l > div { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: var(--fill, rgba(120,120,128,.18)); }
     .sy-l .ka { width: 34px; height: 34px; flex: none; }
     .sy-l b { display: block; font-size: 16px; } .sy-l small { color: var(--muted, #8e8e93); font-size: 13px; }
+    /* ===== 13.3: вход и аккаунты ===== */
+    #auth, .welcome { --text: #fff; --muted: rgba(235,240,255,.62); --fill: rgba(255,255,255,.1); --fill-strong: rgba(255,255,255,.18); --hairline: rgba(255,255,255,.16); --bg: #05070d; color: #fff; }
+    #auth { position: fixed; inset: 0; z-index: 10000; display: none; place-items: center; overflow-y: auto; padding: calc(var(--safe-t, 0px) + 64px) 24px calc(var(--safe-b, 0px) + 24px); } #auth.on { display: grid; }
+    #auth.on .au-f { animation: auIn .6s cubic-bezier(.2,.9,.25,1) both; } #auth.bye { pointer-events: none; } #auth.bye > * { transition: opacity .3s ease, transform .4s cubic-bezier(.4,0,.8,.4); opacity: 0; } #auth.bye .au-f { animation: none; transform: scale(1.14); }
+    @keyframes auIn { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+    .au-f { width: min(340px, 100%); display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: center; } .au-f img { width: 76px; height: 76px; border-radius: 20px; margin: 0 auto; box-shadow: 0 16px 40px -12px rgba(0,0,0,.8), 0 0 0 .5px rgba(255,255,255,.25); } .au-t { font-size: 28px; font-weight: 800; letter-spacing: -.03em; margin: -2px 0 8px; }
+    .au-s { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); } .au-s i { position: absolute; inset: 4px 50% 4px 4px; border-radius: 999px; background: rgba(255,255,255,.17); box-shadow: inset 0 1px .5px rgba(255,255,255,.35), 0 4px 12px -4px rgba(0,0,0,.5); transition: transform .42s cubic-bezier(.3,1.25,.4,1); } .au-s.n i { transform: translateX(100%); }
+    .au-s button { position: relative; padding: 10px 6px; font-size: 15px; font-weight: 700; color: #fff; background: none; white-space: nowrap; }
+    #auth input { width: 100%; height: 54px; padding: 0 18px; border: 0; border-radius: 18px; font-size: 17px; font-weight: 600; color: #fff; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16); outline: 0; caret-color: #0a84ff; } #auth input::placeholder { color: rgba(235,240,255,.5); } #auth input:focus { box-shadow: inset 0 0 0 1.5px #0a84ff; } #auth input:-webkit-autofill { -webkit-text-fill-color: #fff; transition: background-color 99999s; }
+    .au-p { position: relative; display: block; } #auth .au-p input { padding-right: 56px; } .au-p button { position: absolute; right: 5px; top: 5px; width: 44px; height: 44px; display: grid; place-items: center; background: none; color: rgba(235,240,255,.6); } .au-p svg { width: 22px; height: 22px; } .au-p .on .no { display: none; }
+    .au-e { margin: -2px 4px 0; min-height: 20px; font-size: 14px; line-height: 20px; color: rgba(235,240,255,.62); text-wrap: balance; } .au-e.bad { color: #ff6961; }
+    .au-go { height: 54px; border-radius: 18px; font-size: 17px; font-weight: 700; color: #fff; } .au-q { padding: 10px; font-size: 15px; font-weight: 600; color: #6cb4ff; background: none; } .au-q[hidden], .au-x[hidden] { display: none; }
+    .au-f.busy { pointer-events: none; } .au-f.busy .au-go { animation: wlPulse 1s ease-in-out infinite; } .au-f.shake { animation: wlShake .45s ease !important; }
+    .au-x, .au-l { position: fixed; z-index: 2; top: calc(var(--safe-t, 0px) + 14px); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16); font-size: 19px; } .au-x { left: 18px; } .au-x svg { width: 18px; height: 18px; } .au-l { right: 18px; } .au-l .kfl { width: 26px; height: 20px; }
+    html.au-on :is(.pop-ov, .end-ask) { z-index: 10002; } html.au-on .toast { z-index: 10003; } html.au-on .welcome > :not(.wl-sky) { opacity: 0; pointer-events: none; }
+    .welcome { background: #05070d !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .welcome > :not(.wl-sky) { position: relative; z-index: 1; transition: opacity .3s ease; }
+    .wl-sky { position: absolute; inset: 0; overflow: hidden; } .wl-sky :is(canvas, i) { position: absolute; inset: 0; width: 100%; height: 100%; } .wl-sky i { background: radial-gradient(closest-side at 50% 46%, rgba(74,104,170,.24), rgba(40,52,96,.1) 50%, transparent); }
+    .welcome .wl-ic { width: 44px; height: 44px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.1) !important; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16) !important; } #wlTheme, .welcome:not(.hand) .wl-x { display: none; }
+    .wl-profiles { max-width: 420px; gap: 26px 22px; } .wl-prof { width: 92px; } .wl-prof .wl-av { width: 76px; height: 76px; font-size: 32px; } .wl-prof:first-child { width: 100%; gap: 16px; margin-bottom: 8px; } .wl-prof:first-child .wl-av { width: 148px; height: 148px; font-size: 62px; box-shadow: 0 0 0 5px rgba(255,255,255,.1), 0 24px 60px -16px rgba(90,130,230,.7); } .wl-prof:first-child .wl-av > svg { width: 78px; height: 78px; } .wl-prof:first-child .wl-nm { font-size: 24px; font-weight: 800; letter-spacing: -.02em; max-width: 300px; } .wl-prof:first-child .wl-fid { width: 40px; height: 40px; right: 2px; bottom: 2px; }
+    .wl-hello { font-size: 17px; font-weight: 600; color: var(--muted); letter-spacing: 0; } .wl-add { color: #fff; } .wl-mk { width: min(300px, 100%); height: 52px; border-radius: 18px; font-size: 17px; font-weight: 700; color: #fff; } .wl-mk[hidden] { display: none; }
+    .welcome.fly > :not(.wl-sky, .wl-go) { opacity: 0; } .welcome.fly .wl-mid { opacity: 0; } .welcome > .wl-go { position: fixed; z-index: 3; margin: 0; will-change: transform; } .wl-go .wl-fid { display: none; }
+    @media (max-height: 560px) { .wl-prof:first-child .wl-av { width: 92px; height: 92px; font-size: 40px; } .wl-mid { gap: 12px; } #auth { padding-top: 24px; } .au-f img { display: none; } }
+    .au-x, .au-l, .wl-ic, .fb-b, .au-p button { padding: 0; line-height: 1; } html:is(.au-on, .wl-lock) .toast.has-action { display: none; }
+    /* ===== 13.3: отзывы ===== */
+    .fb-b { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: linear-gradient(160deg, var(--gl1), rgba(255,255,255,0) 45%, var(--gl2)), linear-gradient(180deg, var(--t-a), var(--t-b)); box-shadow: inset 0 0 0 .5px var(--hairline); } .fb-b svg { width: 23px; height: 23px; }
+    .fb-b u, .fb-n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; text-decoration: none; color: #fff; background: #ff453a; } .fb-b u { position: absolute; top: -3px; right: -3px; } .fb-b u:empty, .fb-n:empty { display: none; }
+    .app > header { position: relative; } #fbTop { position: absolute; right: 0; top: 50%; margin-top: -22px; } #fbDk, html.dk #fbTop { display: none; } html.dk #fbDk { display: grid; position: fixed; left: 24px; bottom: 24px; z-index: 40; width: 50px; height: 50px; } body.room-guest .fb-b { display: none !important; }
+    .fb-f textarea { width: 100%; margin: 14px 0; padding: 14px 16px; border: 0; border-radius: 18px; resize: none; font: inherit; font-size: 16px; line-height: 1.4; color: var(--text); background: var(--fill); outline: 0; } .fb-f textarea:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
+    #fbList { display: grid; gap: 10px; align-content: start; } html.dk #fbList { grid-template-columns: 1fr 1fr; } html.dk #fbList > .center { grid-column: 1 / -1; } .fb-c { position: relative; min-width: 0; padding: 14px 16px; border-radius: 20px; text-align: left; color: var(--text); background: var(--row); } .fb-c span { display: flex; align-items: baseline; gap: 8px; } .fb-c b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; } .fb-c small { color: var(--muted); font-size: 13px; }
+    .fb-c p { margin: 6px 0 0; font-size: 15px; font-weight: 400; line-height: 1.35; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; } .fb-c.new::before { content: ''; position: absolute; left: 5px; top: 21px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .fb-v { text-align: left; } .fb-v b { display: block; font-size: 20px; } .fb-v small { color: var(--muted); font-size: 14px; } .fb-v p { margin: 12px 0 16px; max-height: 46vh; overflow-y: auto; font-size: 16px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+    /* ===== 13.3: движение ===== */
+    .sheet.mo.mo .sheet-panel { transform-origin: var(--ox, 50%) var(--oy, 50%); transform: scale(var(--sx, .3), var(--sy, .2)); opacity: 0; transition: transform .32s cubic-bezier(.5, 0, .2, 1), opacity .12s linear .19s; }
+    .sheet.mo.mo.open .sheet-panel, html.dk .sheet.mo.mo.open .sheet-panel { transform: none; opacity: 1; transition: transform .42s var(--spring), opacity .12s linear; }
+    .sheet.mo.mo.open.opening.opening .sheet-panel, html.dk .sheet.mo.mo.open.opening.opening .sheet-panel { transform: scale(var(--sx, .3), var(--sy, .2)) !important; opacity: 0; transition: none !important; } .sheet.mo.mo.dragging .sheet-panel { transition: none !important; }
+    .rolling { -webkit-text-fill-color: transparent; } .rolling > * { -webkit-text-fill-color: currentcolor; } .mo-roll { position: absolute; z-index: 1; white-space: pre; pointer-events: none; overflow: hidden; } .mo-roll > span { position: relative; display: inline-block; } .mo-roll i { position: absolute; left: 0; font-style: normal; } .fx-tile { position: relative; }
+    .mo-tick { display: none; flex: none; width: 24px; height: 24px; } .toast.ok .mo-tick { display: block; } .mo-tick svg { display: block; width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.400; stroke-linecap: round; stroke-linejoin: round; } .mo-tick circle { fill: #34c759; stroke: none; } .mo-tick path { stroke-dasharray: 16; } .toast.ok circle { animation: moPop .3s cubic-bezier(.3,1.5,.5,1) both; transform-origin: 12px 12px; } .toast.ok .mo-tick path { animation: moDraw .3s .1s ease-out both; } @keyframes moPop { from { transform: scale(.3); } } @keyframes moDraw { from { stroke-dashoffset: 16; } }
+    #moWin { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 190; pointer-events: none; }
   </style>
 
 </head>
@@ -4696,16 +4735,16 @@ var qrcode = function() {
   <script>window.__kvT0 = performance.now(); try { window.__kvOld = !!localStorage.getItem('kvela_v5'); } catch (e) {} try { history.scrollRestoration = 'manual'; } catch (e) {}</script>
   <script>
 /* 13.1: звёзды. В Chrome их рисует отдельный поток. В Safari нельзя: холст в отдельном потоке роняет страницу (проверено, 2 падения из 5), там рисуем здесь же */
-window.kvFly = (function () {
+(function () {
   function painter(cv, W, H, q, raf) {
-    var c = cv.getContext('2d'), N = Math.min(1200, Math.round(560 + W * H / 1100)), B = 56 * 148 / 180, Q = 148 / 180, OPEN = 1400, V0 = .12, st = [], t0 = 0, sum = 0, go = 0, on = true, i, x, y, k;
+    var c = cv.getContext('2d'), N = Math.min(1200, Math.round(560 + W * H / 1100)), B = 56 * 148 / 180, Q = 148 / 180, OPEN = 1400, V0 = .12, st = [], t0 = 0, sum = 0, go = 0, md = 1, on = true, i, x, y, k;
     cv.width = W * q; cv.height = H * q; c.setTransform(q, 0, 0, q, 0, 0);
     for (i = 0; i < N; i++) { do { x = Math.random() * 2 - 1; y = Math.random() * 2 - 1; } while (Math.hypot(x, y) < .05); k = Math.random(); st.push([x, y, Math.random(), .5 + Math.pow(Math.random(), 3) * 1.5, k < .1 ? 'rgb(150,195,255)' : k > .94 ? 'rgb(255,214,170)' : '#fff']); }
     var T4 = [[156, 39, '42,46,58', .34], [120, 30, '58,63,77', .38], [86, 22, '75,81,97', .42], [56, 14, '138,147,171', .6]], G = Math.log(Math.max(W, H) * 1.5 / B), F = Math.max(W, H) * .3;
     function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; } function sm(a, b, v) { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }
     function rr(x, y, w, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, w, r); else { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + w, r); c.arcTo(x + w, y + w, x, y + w, r); c.arcTo(x, y + w, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); } }
     function frame(n) {
-      if (!on) return; t0 = t0 || n; if (!go) { sum += Math.min(50, n - t0); t0 = n; } var t = (sum + (go ? n - t0 : 0)) / 1000, p = go ? cl((n - go) / OPEN) : 0, u = go ? (n - go) / 1000 : 0, now = .085 * t + .05 * u * u, was = now - .0026 - .004 * u, a0 = Math.min(1, t / .35), vis = 1 - sm(.08, .7, p), j, z, zp, m, np, X, Y, a, r;
+      if (!on) return; t0 = t0 || n; if (!go) { sum += Math.min(50, n - t0); t0 = n; } var t = (sum + (go ? n - t0 : 0)) / 1000, p = go ? cl((n - go) / OPEN) : 0, u = go ? (n - go) / 1000 : 0, now = .085 * t + .05 * u * u, was = now - .0026 - .004 * u, a0 = Math.min(1, t / .35), vis = md === 3 ? 1 : 1 - sm(.08, .7, p), j, z, zp, m, np, X, Y, a, r;
       c.globalAlpha = 1; c.clearRect(0, 0, W, H); if (go) { c.globalAlpha = vis; c.fillStyle = '#05070d'; c.fillRect(0, 0, W, H); } c.lineCap = 'round';
       if (vis > .01) for (i = 0; i < N; i++) {
         var o = st[i]; z = 1 - (now + o[2]) % 1; zp = Math.min(1, z + now - was); m = .06 + z * .94; np = .06 + zp * .94; X = W / 2 + o[0] * F / m; Y = H / 2 + o[1] * F / m; if (X < -60 || X > W + 60 || Y < -60 || Y > H + 60) continue;
@@ -4713,27 +4752,38 @@ window.kvFly = (function () {
         if (r > 1.5) { c.globalAlpha = a * .16; c.beginPath(); c.arc(X, Y, r * 2.4, 0, 7); c.fill(); }
         c.globalAlpha = a; c.lineWidth = r; c.beginPath(); c.moveTo(W / 2 + o[0] * F / np, H / 2 + o[1] * F / np); c.lineTo(X + .01, Y); c.stroke();
       }
-      if (go && p < .73) {
+      if (go && md === 1 && p < .73) {
         y = p / .8; m = Math.exp(G * (V0 * y + (1 - V0) * y * y)); var near = sm(.02, .56, p), rim = 1 - sm(.3, .72, p), kk = 1 - sm(.1, .5, p);
         for (j = 0; j < 4; j++) { a = T4[j][0] * Q * m; rr((W - a) / 2, (H - a) / 2, a, T4[j][1] * Q * m); c.globalAlpha = rim; c.fillStyle = 'rgba(' + T4[j][2] + ',' + (1 - near) + ')'; c.fill(); c.strokeStyle = 'rgba(255,255,255,' + T4[j][3] * (1 - near * .7) + ')'; c.lineWidth = 1.4; c.stroke(); }
         if (kk > .01) { c.save(); c.globalAlpha = kk; c.translate(W / 2, H / 2); c.scale(Q * m, Q * m); c.translate(-90, -90); c.fillStyle = '#fff'; [[76, 76, 84, 76, 84, 104, 76, 104], [86, 90, 97, 76, 107, 76, 95, 90], [86, 92, 95, 92, 107, 104, 97, 104]].forEach(function (d) { c.beginPath(); c.moveTo(d[0], d[1]); c.lineTo(d[2], d[3]); c.lineTo(d[4], d[5]); c.lineTo(d[6], d[7]); c.fill(); }); c.restore(); }
       }
-      if (go && p >= 1) { on = false; return; }
+      if (go && p >= 1 && md !== 3) { on = false; return; }
       raf(frame);
     }
-    raf(frame); return { go: function () { if (!go) go = performance.now(); }, stop: function () { on = false; } };
+    raf(frame); return { go: function (m) { if (!go) { md = m || 1; go = performance.now(); } }, stop: function () { on = false; } };
   }
-  var sp = document.getElementById('kvSplash'), cv = document.createElement('canvas'), W = innerWidth, H = innerHeight, q = Math.min(2, window.devicePixelRatio || 1), P = null, w = null;
+  // звёзды на любом тёмном экране: заставка, вход, смена аккаунта. go(1): пролёт сквозь логотип, go(2): просто разгон и растворение, go(3): разгон, экран остаётся тёмным
+  window.kvStars = function (host) {
+    var cv = document.createElement('canvas'), W = innerWidth, H = innerHeight, q = Math.min(2, window.devicePixelRatio || 1), P = null, w = null;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return { go: function () {}, stop: function () {}, calm: true };
+    host.appendChild(document.createElement('i')); host.appendChild(cv);
+    try {
+      if (!window.chrome || /iPhone|iPad|iPod/.test(navigator.userAgent) || !cv.transferControlToOffscreen || !window.Worker) throw 0;
+      var src = 'var P;onmessage=function(e){var d=e.data;if(d.cv)P=(' + painter + ')(d.cv,d.W,d.H,d.q,function(f){(self.requestAnimationFrame||function(g){setTimeout(function(){g(performance.now())},16)})(f)});else if(d.go)P&&P.go(d.go);else P&&P.stop()}';
+      var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); w = new Worker(url); var off = cv.transferControlToOffscreen(); w.postMessage({ cv: off, W: W, H: H, q: q }, [off]);
+      P = { go: function (m) { w.postMessage({ go: m || 1 }); }, stop: function () { w.terminate(); URL.revokeObjectURL(url); } };
+    } catch (e) { try { P = painter(cv, W, H, q, function (f) { requestAnimationFrame(f); }); } catch (er) { P = { go: function () {}, stop: function () {}, calm: true }; } }
+    return P;
+  };
+  var sp = document.getElementById('kvSplash'), how = '';
   requestAnimationFrame(function () { window.__kvT1 = performance.now(); }); // первый кадр: от него считаем заставку, иначе на медленном телефоне её не видно
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return { go: function () {}, stop: function () {}, calm: true };
-  sp.appendChild(document.createElement('i')); sp.appendChild(cv);
-  try {
-    if (!window.chrome || /iPhone|iPad|iPod/.test(navigator.userAgent) || !cv.transferControlToOffscreen || !window.Worker) throw 0;
-    var src = 'var P;onmessage=function(e){var d=e.data;if(d.cv)P=(' + painter + ')(d.cv,d.W,d.H,d.q,function(f){(self.requestAnimationFrame||function(g){setTimeout(function(){g(performance.now())},16)})(f)});else if(d==="go")P&&P.go();else P&&P.stop()}';
-    var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); w = new Worker(url); var off = cv.transferControlToOffscreen(); w.postMessage({ cv: off, W: W, H: H, q: q }, [off]);
-    P = { go: function () { w.postMessage('go'); }, stop: function () { w.terminate(); URL.revokeObjectURL(url); } };
-  } catch (e) { try { P = painter(cv, W, H, q, function (f) { requestAnimationFrame(f); }); } catch (er) { P = { go: function () {}, stop: function () {}, calm: true }; } }
-  return P;
+  try { how = sessionStorage.getItem('kv_fly') || ''; sessionStorage.removeItem('kv_fly'); } catch (e) {}
+  // новый человек: сначала вход, потом заставка. По ссылке на комнату, игру или счёт пускаем сразу
+  if (!how && window.__kvOld === false && !/[#?&](room|ser|pay|bc|ufc|ft|sale|sport|pair)\b/.test(window.__kvStart || '')) how = 'auth';
+  window.__kvHow = how;
+  if (how === 'in') sp.classList.add('short'); // сменили аккаунт: мы уже летим, логотип второй раз не собираем
+  if (how === 'auth') sp.classList.add('auth');
+  window.kvFly = how === 'in' ? { go: function () {}, stop: function () {}, calm: true } : window.kvStars(sp);
 })();
 </script>
   <div class="bg"><i class="tint t-order"></i><i class="tint t-apps"></i><i class="tint t-games"></i></div>
@@ -5260,6 +5310,7 @@ window.kvFly = (function () {
   <!-- Шторка: Комната -->
   <!-- Сигналы о цене -->
   <div class="sheet" id="ntfSheet"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bell"/></svg></span></h2></div></div><div class="sheet-body" id="ntfCats"></div><div class="sheet-foot"><div class="grabber"></div></div></div></div>
+  <div class="sheet" id="fbSheet"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-speak"/></svg></span></h2></div></div><div class="sheet-body" id="fbList"></div></div></div>
   <div class="sheet" id="ntfOne"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bell"/></svg></span></h2></div></div><div class="sheet-body" id="ntfList"></div><div class="sheet-foot"><div class="grabber"></div></div></div></div>
   <div class="sheet" id="sigSheet">
     <div class="sheet-panel">
@@ -8997,24 +9048,40 @@ window.kvFly = (function () {
     const prKeys = () => { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('kvela_') && k !== PR_KEY && !k.startsWith(PR_SNAP)) ks.push(k); } return ks; };
     function prInfo(p) {
       if (p.id === prof.active) return { name: meName.trim(), photo: mePhoto };
+      if (p.n != null) return { name: p.n, photo: p.ph || '' };
       try { const s = JSON.parse(localStorage.getItem(PR_SNAP + p.id) || '{}'); return { name: (s[ME_KEY] || '').trim(), photo: s[ME_KEY + '_photo'] || '' }; } catch (e) { return { name: '', photo: '' }; }
     }
-    function prSwitch(id, fresh) {
-      const snap = {}; const ks = prKeys();
-      ks.forEach(k => { snap[k] = localStorage.getItem(k); });
-      try { localStorage.setItem(PR_SNAP + prof.active, JSON.stringify(snap)); } catch (e) { toast('⚠︎ ' + e.name); return false; }
-      ks.forEach(k => localStorage.removeItem(k));
-      if (fresh) {
-        localStorage.setItem(KEY, JSON.stringify({ lang: state.lang, langV2: true, theme: state.theme }));
-        if (fresh.name) localStorage.setItem(ME_KEY, fresh.name);
-      } else {
-        try { const nb = JSON.parse(localStorage.getItem(PR_SNAP + id) || '{}'); Object.keys(nb).forEach(k => { if (nb[k] != null) localStorage.setItem(k, nb[k]); }); } catch (e) {}
-        localStorage.removeItem(PR_SNAP + id);
-      }
-      prof.active = id; prSave();
-      try { sessionStorage.setItem('ak_in', '1'); } catch (e) {}
-      location.reload();
-      return true;
+    /* 13.3: данные остальных аккаунтов лежат в отдельной базе: в обычной памяти места всего 5 МБ. Старые копии читаются оттуда, где лежали */
+    const prDb = (mode, fn) => new Promise((ok, no) => { const q = indexedDB.open('kvela_prof', 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onerror = () => no(q.error); q.onsuccess = () => { const d = q.result, x = d.transaction('p', mode), r = fn(x.objectStore('p')); x.oncomplete = () => { d.close(); ok(r && r.result); }; x.onerror = x.onabort = () => { d.close(); no(x.error); }; }; });
+    async function snapGet(id) { try { const v = JSON.parse(localStorage.getItem(PR_SNAP + id) || 'null'); if (v) return v; } catch (e) {} try { return (await prDb('readonly', o => o.get(id))) || null; } catch (e) { return null; } }
+    async function snapPut(id, v) { try { await prDb('readwrite', o => o.put(v, id)); localStorage.removeItem(PR_SNAP + id); } catch (e) { localStorage.setItem(PR_SNAP + id, JSON.stringify(v)); } }
+    const prRm = Storage.prototype.removeItem; // работает и после prSeal
+    async function snapDel(id) { prRm.call(localStorage, PR_SNAP + id); try { await prDb('readwrite', o => o.delete(id)); } catch (e) {} }
+    const prTake = () => { const o = {}; prKeys().forEach(k => { o[k] = localStorage.getItem(k); }); return o; };
+    // подмена данных одним махом; если новые не поместились, возвращаем старые. Потом память закрыта для записи до перезапуска: таймеры старого аккаунта не испортят новый
+    function prLay(v) {
+      const was = prTake(), lay = o => { prKeys().forEach(k => localStorage.removeItem(k)); Object.keys(o).forEach(k => { if (o[k] != null) localStorage.setItem(k, o[k]); }); };
+      try { lay(v); } catch (e) { lay(was); throw e; }
+    }
+    const prSeal = () => { const n = () => {}; Storage.prototype.setItem = n; Storage.prototype.removeItem = n; };
+    let prBusy = false;
+    async function prSwitch(id, fresh) {
+      if (prBusy) return false; prBusy = true;
+      try {
+        const nb = fresh ? { [KEY]: JSON.stringify({ lang: state.lang, langV2: true, theme: state.theme }), ...(fresh.name ? { [ME_KEY]: fresh.name } : {}), kvela_news: APP_VER, ...(fresh.ls || {}) } : await snapGet(id);
+        if (!nb) throw new Error('no data');
+        let a = prTake(); await snapPut(prof.active, a); const c = prTake(); if (JSON.stringify(c) !== JSON.stringify(a)) await snapPut(prof.active, c);
+        const cur = prCur(); cur.n = meName.trim(); cur.ph = mePhoto; prLay(nb);
+        if (!prof.list.some(p => p.id === id)) prof.list.push({ id });
+        prof.active = id; prSave(); try { sessionStorage.setItem('ak_in', '1'); } catch (e) {}
+        prSeal(); if (!fresh) await snapDel(id);
+        location.reload(); return true;
+      } catch (e) { prBusy = false; toast('⚠︎ ' + (e.name === 'QuotaExceededError' ? e.name : e.message)); return false; }
+    }
+    // убрать активный аккаунт с устройства и открыть следующий
+    async function prDrop() {
+      const cur = prof.active, next = prof.list.find(p => p.id !== cur), nb = await snapGet(next.id); if (!nb) throw new Error('no data');
+      prLay(nb); prof.list = prof.list.filter(p => p.id !== cur); prof.active = next.id; prSave(); prSeal(); await snapDel(next.id);
     }
     // Face ID (WebAuthn, ключ на устройстве; проверка локальная)
     const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -9105,19 +9172,12 @@ window.kvFly = (function () {
       'wl-add-go': () => {
         const name = $('wlAddName').value.trim().slice(0, 40); if (!name) { $('wlAddName').focus(); return; }
         const id = 'p' + Date.now().toString(36);
-        prof.list.push({ id }); prSave();
         prSwitch(id, { name });
       },
-      'wl-del': (el, e, sure) => {
+      'wl-del': async (el, e, sure) => {
         if (prof.list.length < 2) return;
         if (sure !== 'sure') { askBox({ q: t('wl_del_t', { x: meName.trim() || t('wl_new') }), d: t('wl_del_d'), no: t('del_acc_cancel'), yes: t('delete'), ok: () => actions['wl-del'](el, e, 'sure') }); return; }
-        const cur = prof.active, next = prof.list.find(p => p.id !== cur);
-        prKeys().forEach(k => localStorage.removeItem(k));
-        prof.list = prof.list.filter(p => p.id !== cur);
-        const nb = (() => { try { return JSON.parse(localStorage.getItem(PR_SNAP + next.id) || '{}'); } catch (e) { return {}; } })();
-        Object.keys(nb).forEach(k => { if (nb[k] != null) localStorage.setItem(k, nb[k]); });
-        localStorage.removeItem(PR_SNAP + next.id);
-        prof.active = next.id; prSave();
+        try { await kvAcc.bye(); await prDrop(); } catch (er) { toast('⚠︎ ' + er.message); return; }
         try { sessionStorage.removeItem('ak_in'); } catch (e) {}
         location.reload();
       }
@@ -10072,9 +10132,12 @@ window.kvFly = (function () {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '13.2', APP_DATE = '30.12.2026';
+    const APP_VER = '13.3', APP_DATE = '30.12.2026';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
+      ['person', 'Свой аккаунт: имя и пароль, и твои данные на любом устройстве', 'შენი ანგარიში: სახელი და პაროლი, და მონაცემები ნებისმიერ მოწყობილობაზე', 'Your own account: a name and a password, your data on any device', 'Dein eigenes Konto: Name und Passwort, deine Daten auf jedem Gerät'],
+      ['chat', 'Кнопка с облачком: оставь отзыв', 'ღრუბლის ღილაკი: დატოვე შეფასება', 'The bubble button: leave feedback', 'Der Sprechblasen-Knopf: gib Feedback'],
+      ['spark', 'Окна раскрываются из плиток, цифры оживают', 'ფანჯრები ფილებიდან იშლება, ციფრები ცოცხლდება', 'Windows unfold from their tiles, digits come alive', 'Fenster entfalten sich aus den Kacheln, Ziffern werden lebendig'],
       ['screen', 'На компьютере Морской бой и Шашки во весь экран', 'კომპიუტერზე საზღვაო ბრძოლა და შაში მთელ ეკრანზე', 'Sea Battle and Checkers fill the computer screen', 'Schiffe versenken und Dame füllen den Bildschirm'],
       ['star', 'Удержи значок профиля: только то, что важно сегодня', 'დააჭირე პროფილის ხატულას: მხოლოდ დღევანდელი მთავარი', 'Hold the profile icon: only what matters today', 'Profil-Symbol halten: nur was heute zählt'],
       ['snow', 'Снег на карточках стал как настоящий', 'ბარათებზე თოვლი ნამდვილს დაემსგავსა', 'The snow on the cards looks real', 'Der Schnee auf den Karten sieht echt aus'],
@@ -10399,19 +10462,13 @@ window.kvFly = (function () {
       box.addEventListener('click', e => { if (e.target.closest('.da-cancel')) close(); });
       holdBtn(box.querySelector('.da-hold'), 1800, async () => {
         try {
-          const mine = prKeys();
+          await kvAcc.wipe();
           if (prof.list.length > 1) {
-            const cur = prof.active, next = prof.list.find(p => p.id !== cur);
-            mine.forEach(k => localStorage.removeItem(k));
-            prof.list = prof.list.filter(p => p.id !== cur);
-            const nb = (() => { try { return JSON.parse(localStorage.getItem(PR_SNAP + next.id) || '{}'); } catch (e) { return {}; } })();
-            Object.keys(nb).forEach(k => { if (nb[k] != null) localStorage.setItem(k, nb[k]); });
-            localStorage.removeItem(PR_SNAP + next.id);
-            prof.active = next.id; prSave();
+            await prDrop();
           } else {
             const all = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('kvela')) all.push(k); }
             all.forEach(k => localStorage.removeItem(k));
-            try { await new Promise(r => { const q = indexedDB.deleteDatabase('kvela'); q.onsuccess = q.onerror = q.onblocked = () => r(); setTimeout(r, 1500); }); } catch (e) {}
+            prSeal(); try { for (const n of ['kvela', 'kvela_prof', 'kvela_sync']) await new Promise(r => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); setTimeout(r, 1200); }); } catch (e) {}
           }
           try { sessionStorage.clear(); } catch (e) {}
         } catch (e) {}
@@ -10421,7 +10478,7 @@ window.kvFly = (function () {
       Object.assign(actions, {
         'del-acc': () => {
           box.querySelector('.da-t').textContent = t('del_acc_t');
-          box.querySelector('.da-d').textContent = t('del_acc_d');
+          box.querySelector('.da-d').textContent = t('del_acc_d') + (kvAcc.name() ? '. ' + t('ac_del', { x: kvAcc.name() }) : '');
           box.querySelector('.da-hold .hb-l').textContent = t('del_acc_hold');
           box.querySelector('.da-cancel').textContent = t('del_acc_cancel');
           box.classList.add('show'); haptic('warning');
@@ -14776,6 +14833,7 @@ window.kvFly = (function () {
         grip: IC('<path d="M5 7.500h14M5 12h14M5 16.500h14"/>'),
         star: IC('<path d="m12 4 2.400 5 5.500.700-4 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500-4-3.800 5.500-.700z"/>'),
         spark: IC('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.900 2.900M15.500 15.500l2.900 2.900M18.400 5.600l-2.900 2.900M8.500 15.500l-2.900 2.900"/>'),
+        person: IC('<circle cx="12" cy="8.500" r="4"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/>'), chat: IC('<path d="M12 4.500c4.800 0 8 2.900 8 6.800s-3.200 6.800-8 6.800c-.9 0-1.700-.1-2.500-.3L5.500 19.500l.8-3.200C4.800 15 4 13.300 4 11.300c0-3.900 3.200-6.800 8-6.800z"/>'),
         screen: IC('<rect x="3" y="4.500" width="18" height="12" rx="2.500"/><path d="M9 20h6M12 16.500V20"/>'),
         drop: IC('<path d="M12 3.500c3.500 4.200 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-5.800 5.500-10z"/>'),
         bag: IC('<path d="M6 8.500h12l1 11H5zM9 8.500V7a3 3 0 0 1 6 0v1.500"/>'),
@@ -15005,7 +15063,7 @@ window.kvFly = (function () {
         v5: js('kvela_v5', v => drop({ ...v }, OWN5), (v, o) => ({ ...v, ...pickMine(o, OWN5) })),
         mv: js('kvela_movies', v => ({ key: v.key || '', items: Array.isArray(v.items) ? v.items : [] }), (v, o) => ({ ...o, ...v })),
         me: str('kvela_me'), ph: str('kvela_me_photo'), po: str('kvela_phone_ok'), pp: js('kvela_pphotos'),
-        ws: js('kvela_wish'), wc: js('kvela_wish_cats'), rc: js('kvela_recipes'), uf: js('kvela_ufc_picks'), sl: js('kvela_sales_list')
+        ws: js('kvela_wish'), wc: js('kvela_wish_cats'), rc: js('kvela_recipes'), ac: str('kvela_acc'), ow: str('kvela_owner'), uf: js('kvela_ufc_picks'), sl: js('kvela_sales_list')
       };
       const byKey = Object.fromEntries(Object.entries(SL).map(([s, d]) => [d.k, s]));
 
@@ -15033,8 +15091,8 @@ window.kvFly = (function () {
       const kv = (mode, fn) => db().then(d => new Promise((ok, no) => { const x = d.transaction('kv', mode), q = fn(x.objectStore('kv')); x.oncomplete = () => ok(q && q.result); x.onerror = x.onabort = () => no(x.error); })).catch(() => undefined);
       let st = null, K = null;
       const fresh = g => ({ g, b: { v5: canon(SL.v5.get(JSON.stringify(defaultState()))) }, v: {}, f: {}, dv: {}, far: true });
-      const boot = async () => { if (!K) K = await keysOf(unb64u(link.s)); if (!st || st.g !== link.g) { const s = await kv('readonly', x => x.get('st')); st = s && s.g === link.g ? s : fresh(link.g); } };
-      const keep = () => kv('readwrite', x => x.put(st, 'st'));
+      const boot = async () => { if (!K) K = await keysOf(unb64u(link.s)); if (!st || st.g !== link.g) { const s = (await kv('readonly', x => x.get('st:' + link.g))) || (await kv('readonly', x => x.get('st'))); st = s && s.g === link.g ? s : fresh(link.g); } };
+      const keep = () => { const v = st; return kv('readwrite', x => x.put(v, 'st:' + v.g)); };
 
       const memo = {}; // разбор раздела нужен, только если его строка изменилась
       const local = s => { if (s === 'dv') return canon(st.dv); const raw = ls.getItem(SL[s].k), m = memo[s]; if (m && m.raw === raw) return m.c; const c = canon(raw == null ? undefined : SL[s].get(raw)); memo[s] = { raw, c }; return c; };
@@ -15125,7 +15183,7 @@ window.kvFly = (function () {
       const boxPut = async (P, box, o) => post('pair', { id: P.id, box, d: await seal(P.key, box, enc8(JSON.stringify(o))) });
       const boxGet = async (P, box) => { const r = await post('pair', { id: P.id, box }, 9000); return r.ok && r.d ? JSON.parse(new TextDecoder().decode(await open(P.key, box, r.d))) : null; };
       const nap = ms => new Promise(r => setTimeout(r, ms));
-      const done = r => { popClose(); if (r === 'ok') { haptic('success'); toast(T('ok')); } else if (r === 'same') toast(T('same')); else { haptic('error'); toast(T(r || 'net')); } };
+      let done = r => { popClose(); if (r === 'ok') { haptic('success'); toast(T('ok')); } else if (r === 'same') toast(T('same')); else { haptic('error'); toast(T(r || 'net')); } };
 
       // это устройство показывает код и ждёт
       let show = 0;
@@ -15180,12 +15238,12 @@ window.kvFly = (function () {
       const IC = n => `<svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${/iPhone|Android|iPad/.test(n) ? 'phone' : 'laptop'}"/></svg>`;
       const when = () => bad || !okAt ? T('off') : T('at', { x: new Date(okAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) });
       const mine0 = () => [['', { n: devName() }]]; // ещё не вошёл: в списке только это устройство
-      const card = () => popCard(`<div class="qr-t">${esc(T('my'))}</div><div class="sy-l">${(link ? devs() : mine0()).map(([id, x]) => `<div>${IC(x.n)}<span><b>${esc(x.n)}</b>${!link || id === link.d ? `<small>${esc(T('here'))}</small>` : ''}</span></div>`).join('')}</div>${link ? `<div class="sy-d" id="syAt">${esc(when())}</div>` : '<div style="height:12px"></div>'}<button class="btn-plain btn-block" data-action="sy-add">${esc(T('add'))}</button>${link ? `<button class="btn-plain btn-block sy-red" data-action="sy-out">${esc(T('out'))}</button>` : ''}`, 'sy');
+      const card = () => popCard(`<div class="qr-t">${esc(T('my'))}</div><div class="sy-l">${(link ? devs() : mine0()).map(([id, x]) => `<div>${IC(x.n)}<span><b>${esc(x.n)}</b>${!link || id === link.d ? `<small>${esc(T('here'))}</small>` : ''}</span></div>`).join('')}</div>${link ? `<div class="sy-d" id="syAt">${esc(when())}</div>` : '<div style="height:12px"></div>'}<button class="btn-plain btn-block" data-action="sy-add">${esc(T('add'))}</button>${link && ls.getItem('kvela_acc') ? `<button class="btn-plain btn-block" data-action="ac-pw">${esc(t('ac_pw'))}</button>` : ''}${link ? `<button class="btn-plain btn-block sy-red" data-action="sy-out">${esc(T('out'))}</button>` : ''}`, 'sy');
       async function leave() {
         if (run) await run; const l = link; try { await boot(); await round(); const dv = { ...st.dv }; delete dv[l.d];
-          if (!Object.keys(dv).length) await post('', { id: K.id, wipe: 1 }); // последнее устройство: копия на сервере больше не нужна
+          if (!Object.keys(dv).length && !ls.getItem('kvela_acc')) await post('', { id: K.id, wipe: 1 }); // последнее устройство: копия на сервере больше не нужна
           else await post('', { id: K.id, have: st.v, put: { dv: { v: st.v.dv || 0, d: await seal(K.key, 'dv', enc8(canon(dv))) } } }); } catch (e) {}
-        link = null; st = null; K = null; okAt = 0; saveLink(); kv('readwrite', x => x.delete('st')); row();
+        link = null; st = null; K = null; okAt = 0; saveLink(); ['kvela_acc', 'kvela_owner'].forEach(k => ls.removeItem(k)); kv('readwrite', x => { x.delete('st'); return x.delete('st:' + l.g); }); if (kvH.kvela_owner) kvH.kvela_owner(); row();
       }
       Object.assign(actions, {
         'sy-open': async () => { if (link) { await boot(); card(); go().then(() => { if ($('syAt') && link) card.now && card.now(); const a = $('syAt'); if (a) a.textContent = when(); }); } else card(); },
@@ -15202,6 +15260,144 @@ window.kvFly = (function () {
       applyLang(); if (link) boot().then(row).then(() => setTimeout(() => go(), 900));
       window.kvSync = { go, on: () => !!link, merge, canon, before: () => kv('readonly', x => x.get('before')) };
 
+      /* ===== 13.3: вход по имени и паролю. Пароль с устройства не уходит: из него считаются два ключа, один подтверждает вход, вторым закрыт ключ от данных ===== */
+      const AL = {
+        ru: { in: 'Войти', new: 'Создать аккаунт', go_new: 'Создать', name: 'Имя', pass: 'Пароль', rem: 'Запомни пароль, почты для сброса нет', qr: 'Войти по QR-коду', wait: 'Минутку…', e_name: 'Напиши имя', e_short: 'Пароль: хотя бы 6 символов', e_taken: 'Это имя занято, попробуй другое', e_no: 'Неверный пароль', e_nf: 'Такого имени нет. Проверь или создай аккаунт', e_net: 'Нет связи, попробуй ещё раз', e_wait: 'Много попыток. Подожди {x}', e_slow: 'Слишком часто. Попробуй через час', skip: 'Пока без аккаунта', acc: 'Аккаунт', sw: 'Сменить или добавить', mk: 'Создать вход по имени и паролю', add: 'Добавить аккаунт', hi: 'Кто сегодня?', offer: 'Создай аккаунт', offer_d: 'Имя и пароль. Данные не потеряются, а открыть их можно на любом телефоне и компьютере', later: 'Позже', done: 'Готово, аккаунт создан', pw: 'Сменить пароль', pw_new: 'Новый пароль', pw_ok: 'Пароль изменён', save: 'Сохранить', mq: 'Объединить данные?', md: 'На этом устройстве уже есть данные. Добавить их в аккаунт «{x}» или открыть его отдельно?', my: 'Объединить', mn: 'Отдельно', s: 'с', m: 'мин', del: 'Аккаунт «{x}» и его копия на сервере тоже удалятся' },
+        ka: { in: 'შესვლა', new: 'ანგარიშის შექმნა', go_new: 'შექმნა', name: 'სახელი', pass: 'პაროლი', rem: 'დაიმახსოვრე პაროლი, ფოსტით აღდგენა არ არის', qr: 'შესვლა QR კოდით', wait: 'ერთი წუთით…', e_name: 'ჩაწერე სახელი', e_short: 'პაროლი: მინიმუმ 6 სიმბოლო', e_taken: 'ეს სახელი დაკავებულია, სცადე სხვა', e_no: 'პაროლი არასწორია', e_nf: 'ასეთი სახელი არ არის. შეამოწმე ან შექმენი ანგარიში', e_net: 'კავშირი არ არის, სცადე თავიდან', e_wait: 'ბევრი მცდელობაა. დაელოდე {x}', e_slow: 'ძალიან ხშირად. სცადე ერთ საათში', skip: 'ჯერ ანგარიშის გარეშე', acc: 'ანგარიში', sw: 'შეცვლა ან დამატება', mk: 'შექმენი შესვლა სახელით და პაროლით', add: 'ანგარიშის დამატება', hi: 'ვინ ხარ დღეს?', offer: 'შექმენი ანგარიში', offer_d: 'სახელი და პაროლი. მონაცემები არ დაიკარგება და ნებისმიერ ტელეფონსა და კომპიუტერზე გაიხსნება', later: 'მოგვიანებით', done: 'მზადაა, ანგარიში შეიქმნა', pw: 'პაროლის შეცვლა', pw_new: 'ახალი პაროლი', pw_ok: 'პაროლი შეიცვალა', save: 'შენახვა', mq: 'გავაერთიანო მონაცემები?', md: 'ამ მოწყობილობაზე უკვე არის მონაცემები. დავამატო ანგარიშს «{x}» თუ ცალკე გავხსნა?', my: 'გაერთიანება', mn: 'ცალკე', s: 'წმ', m: 'წთ', del: 'ანგარიში «{x}» და მისი ასლი სერვერზეც წაიშლება' },
+        en: { in: 'Sign in', new: 'Create account', go_new: 'Create', name: 'Name', pass: 'Password', rem: 'Remember the password, there is no email reset', qr: 'Sign in with a QR code', wait: 'One moment…', e_name: 'Enter your name', e_short: 'Password: at least 6 characters', e_taken: 'This name is taken, try another', e_no: 'Wrong password', e_nf: 'No such name. Check it or create an account', e_net: 'No connection, try again', e_wait: 'Too many tries. Wait {x}', e_slow: 'Too often. Try again in an hour', skip: 'Continue without an account', acc: 'Account', sw: 'Switch or add', mk: 'Create a name and password sign-in', add: 'Add account', hi: 'Who is it today?', offer: 'Create an account', offer_d: 'A name and a password. Your data stays safe and opens on any phone or computer', later: 'Later', done: 'Done, account created', pw: 'Change password', pw_new: 'New password', pw_ok: 'Password changed', save: 'Save', mq: 'Merge the data?', md: 'This device already has data. Add it to the account “{x}” or open the account separately?', my: 'Merge', mn: 'Separately', s: 's', m: 'min', del: 'The account “{x}” and its copy on the server will be deleted too' },
+        de: { in: 'Anmelden', new: 'Konto erstellen', go_new: 'Erstellen', name: 'Name', pass: 'Passwort', rem: 'Merk dir das Passwort, es gibt kein Zurücksetzen per E-Mail', qr: 'Mit QR-Code anmelden', wait: 'Einen Moment…', e_name: 'Gib deinen Namen ein', e_short: 'Passwort: mindestens 6 Zeichen', e_taken: 'Dieser Name ist vergeben, nimm einen anderen', e_no: 'Falsches Passwort', e_nf: 'Diesen Namen gibt es nicht. Prüfe ihn oder erstelle ein Konto', e_net: 'Keine Verbindung, versuch es noch mal', e_wait: 'Zu viele Versuche. Warte {x}', e_slow: 'Zu oft. Versuch es in einer Stunde', skip: 'Erst mal ohne Konto', acc: 'Konto', sw: 'Wechseln oder hinzufügen', mk: 'Anmeldung mit Name und Passwort erstellen', add: 'Konto hinzufügen', hi: 'Wer ist heute da?', offer: 'Erstelle ein Konto', offer_d: 'Name und Passwort. Deine Daten bleiben erhalten und öffnen sich auf jedem Handy und Computer', later: 'Später', done: 'Fertig, Konto erstellt', pw: 'Passwort ändern', pw_new: 'Neues Passwort', pw_ok: 'Passwort geändert', save: 'Speichern', mq: 'Daten zusammenführen?', md: 'Auf diesem Gerät gibt es schon Daten. Zum Konto „{x}“ hinzufügen oder getrennt öffnen?', my: 'Zusammenführen', mn: 'Getrennt', s: 's', m: 'Min.', del: 'Das Konto „{x}“ und seine Kopie auf dem Server werden auch gelöscht' }
+      };
+      Object.keys(AL).forEach(k => { if (I18N[k]) Object.keys(AL[k]).forEach(n => { I18N[k]['ac_' + n] = AL[k][n]; }); });
+      const A = (k, v) => t('ac_' + k, v), ACC = API.replace(/sync\/$/, 'acc/'), NMK = 'kvela_acc', myName = () => ls.getItem(NMK) || '';
+      const normN = s => s.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+      const call = async (path, o) => { const c = new AbortController(), tm = setTimeout(() => c.abort(), 20000); try { return await (await fetch(ACC + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o), signal: c.signal })).json(); } catch (e) { return { ok: false, e: 'net' }; } finally { clearTimeout(tm); } };
+      const accId = async name => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc8('kvela-acc:' + normN(name)))));
+      const creds = async (name, pass) => { const k = await crypto.subtle.importKey('raw', enc8(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: enc8('Kvela:' + normN(name)), iterations: 210000 }, k, 512)); return { id: await accId(name), v: hex(b.slice(0, 32)), key: await crypto.subtle.importKey('raw', b.slice(32), 'AES-GCM', false, ['encrypt', 'decrypt']) }; };
+      const proof = async (s, what) => { const k = await crypto.subtle.importKey('raw', unb64u(s), 'HKDF', false, ['deriveBits']); return hex(new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: enc8('Kvela'), info: enc8(what) }, k, 256))); };
+      const fail = r => { const e = new Error(r.e || 'net'); e.code = r.e || 'net'; e.s = r.s; return e; };
+      const putAcc = async (op, name, pass, s) => { const c = await creds(name, pass), r = await call('', { op, id: c.id, v: c.v, p: await proof(s, 'acc'), box: await seal(c.key, 'acc', enc8(s)) }); if (!r.ok) throw fail(r); };
+      const getAcc = async (name, pass) => { const c = await creds(name, pass), r = await call('', { op: 'in', id: c.id, v: c.v }); if (!r.ok) throw fail(r); return new TextDecoder().decode(await open(c.key, 'acc', r.box)); };
+      const setMe = n => { if (!meName.trim()) { ls.setItem(ME_KEY, n); kvH.kvela_me(); } };
+      // аккаунт для тех данных, что уже здесь
+      const makeHere = async (name, pass) => {
+        const s = link ? link.s : b64u(rnd(32)); await putAcc('new', name, pass, s); ls.setItem(NMK, name); setMe(name);
+        if (!link) { await before(); enter(s); entering = true; saveLink(); entering = false; } await go(true); row(); // если связь пропала на полпути, обмен повторится сам
+      };
+      const hasData = () => !!(state.history.length || state.items.length || mv.items.length || (state.billiard.days || []).length || (state.friends || []).length || (parse(ls.getItem('kvela_wish')) || []).length);
+      const apart = async (name, s) => { try { sessionStorage.setItem('kv_fly', 'wait'); } catch (e) {} if (kvSync.on()) await Promise.race([go(), nap(2500)]); const y = await prSwitch('p' + Date.now().toString(36), { ls: { [LINK]: JSON.stringify({ s, g: hex(rnd(8)), d: hex(rnd(4)) }), [NMK]: name, ...(name ? { [ME_KEY]: name } : {}) } }); if (!y) { try { sessionStorage.removeItem('kv_fly'); } catch (e) {} throw fail({ e: 'net' }); } await new Promise(() => {}); };
+      const joinHere = async (name, s) => { const r = await join(s); if (!r) throw fail({ e: 'net' }); if (!myName()) ls.setItem(NMK, name); setMe(name); await go(); return r; };
+
+      /* --- окно входа: одно и то же для нового человека, для второго аккаунта и для тех, у кого данные уже есть --- */
+      const au = document.createElement('div'); au.id = 'auth'; document.body.append(au);
+      const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path class="no" d="M4 20 20 4"/></svg>';
+      let how = '', tabN = false, busyA = false;
+      const FL = () => LANG_FLAGS[state.lang] || '🌐';
+      const errT = e => e.code === 'wait' ? A('e_wait', { x: e.s < 90 ? e.s + ' ' + A('s') : Math.ceil(e.s / 60) + ' ' + A('m') }) : A({ taken: 'e_taken', no: 'e_no', nf: 'e_nf', slow: 'e_slow', name: 'e_name', short: 'e_short' }[e.code] || 'e_net');
+      const drawAuth = () => {
+        const n = au.querySelector('[name=username]'), p = au.querySelector('[name=password]'), nv = n ? n.value : how === 'mine' ? meName.trim() : '', pv = p ? p.value : '';
+        au.innerHTML = `<button class="au-x" type="button" data-au="x" aria-label="Close"${how === 'first' ? ' hidden' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button class="au-l" type="button" data-au="lang">${FL()}</button>
+          <form class="au-f" autocomplete="on"><img src="${esc($('appLogo').src)}" alt=""><b class="au-t">Kvela</b>
+          <div class="au-s${tabN ? ' n' : ''}"><i></i><button type="button" data-au="in">${esc(A('in'))}</button><button type="button" data-au="new">${esc(A('new'))}</button></div>
+          <input name="username" maxlength="40" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="${esc(A('name'))}">
+          <span class="au-p"><input name="password" type="password" maxlength="100" autocomplete="${tabN ? 'new-password' : 'current-password'}" enterkeyhint="go" placeholder="${esc(A('pass'))}"><button type="button" data-au="eye" tabindex="-1" aria-label="${esc(A('pass'))}">${EYE}</button></span>
+          <p class="au-e">${tabN ? esc(A('rem')) : ''}</p><button class="btn-primary au-go" type="submit">${esc(A(tabN ? 'go_new' : 'in'))}</button>
+          <button class="au-q" type="button" data-au="${how === 'net' ? 'skip' : 'qr'}">${esc(A('qr'))}</button></form>`;
+        au.querySelector('[name=username]').value = nv; au.querySelector('[name=password]').value = pv; au.querySelector('.au-q').hidden = tabN || how === 'add';
+      };
+      const say = (s, bad) => { const e = au.querySelector('.au-e'); e.textContent = s; e.classList.toggle('bad', !!bad); };
+      const authOpen = (h, neu) => { how = h; tabN = neu; busyA = false; au.innerHTML = ''; drawAuth(); au.classList.remove('bye'); au.classList.add('on'); document.documentElement.classList.add('au-on'); if (matchMedia('(hover: hover)').matches) setTimeout(() => { const i = au.querySelector('input'); if (i) i.focus(); }, 500); };
+      const authShut = () => { if (document.activeElement && au.contains(document.activeElement)) document.activeElement.blur(); au.classList.add('bye'); document.documentElement.classList.remove('au-on'); setTimeout(() => { au.classList.remove('on', 'bye'); au.innerHTML = ''; }, 420); };
+      const authDone = () => { haptic('success'); authShut(); if (how === 'first') setTimeout(() => window.kvLaunch(), 260); else wlEnter(); };
+      const submit = async () => {
+        if (busyA) return; const f = au.querySelector('form'), name = f.username.value.replace(/\s+/g, ' ').trim(), pass = f.password.value, neu = tabN;
+        const bad = e => { busyA = false; f.classList.remove('busy'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); say(errT(e), 1); haptic('error'); if (/net|slow/.test(e.code || 'net') && how === 'first') { const q = au.querySelector('.au-q'); q.hidden = false; q.dataset.au = 'skip'; q.textContent = A('skip'); } };
+        if (!name) { bad({ code: 'name' }); f.username.focus(); return; } if (neu && pass.length < 6 || !pass) { bad({ code: neu ? 'short' : 'no' }); f.password.focus(); return; }
+        busyA = true; f.classList.add('busy'); say(A('wait')); document.activeElement && document.activeElement.blur();
+        try {
+          if (how === 'add') { const s = neu ? b64u(rnd(32)) : await getAcc(name, pass); if (link && link.s === s) return authDone(); if (neu) await putAcc('new', name, pass, s); flyAway(); return await apart(name, s); }
+          if (neu) { await makeHere(name, pass); authDone(); if (how !== 'first') toast(A('done')); return; }
+          const s = await getAcc(name, pass); if (link && link.s === s) { ls.setItem(NMK, name); return authDone(); }
+          if (how === 'first' || !(link || hasData())) { await joinHere(name, s); return authDone(); }
+          if (link) return await apart(name, s); // здесь другой аккаунт: чужие данные не смешиваем
+          busyA = false; f.classList.remove('busy'); say(''); mergeAsk(name, s);
+        } catch (e) { if (!e.code) console.error(e); bad(e); }
+      };
+      const mergeAsk = (name, s) => {
+        popCard(`<div class="qr-t">${esc(A('mq'))}</div><div class="sy-d">${esc(A('md', { x: name }))}</div><button class="btn-primary btn-block" style="color:#fff" data-m="1">${esc(A('my'))}</button><button class="btn-plain btn-block" data-m="0">${esc(A('mn'))}</button><button class="btn-plain btn-block" data-pop-close>${esc(T('no'))}</button>`, 'sy');
+        $('popCard').querySelectorAll('[data-m]').forEach(b => { b.onclick = async e => { e.stopPropagation(); popClose(); busyA = true; const f = au.querySelector('form'); f.classList.add('busy'); say(A('wait')); try { if (b.dataset.m === '1') { await joinHere(name, s); authDone(); } else await apart(name, s); } catch (er) { busyA = false; f.classList.remove('busy'); say(errT(er), 1); } }; });
+      };
+      au.addEventListener('submit', e => { e.preventDefault(); submit(); });
+      au.addEventListener('click', e => {
+        const b = e.target.closest('[data-au]'); if (!b || busyA) return; const v = b.dataset.au; haptic('light');
+        if (v === 'x') { authShut(); if (how === 'mine') wlEnter(); return; }
+        if (v === 'lang') { actions.lang({ dataset: { v: LANG_ORDER[(LANG_ORDER.indexOf(state.lang) + 1) % LANG_ORDER.length] } }); drawAuth(); return; }
+        if (v === 'eye') { const i = b.previousElementSibling, y = i.type === 'password'; i.type = y ? 'text' : 'password'; b.classList.toggle('on', y); return; }
+        if (v === 'skip') return authDone(); if (v === 'qr') return hand ? scan() : showQr();
+        const n = v === 'new'; if (n === tabN) return; tabN = n; const s = au.querySelector('.au-s'); s.classList.toggle('n', n); say(n ? A('rem') : ''); au.querySelector('.au-go').textContent = A(n ? 'go_new' : 'in'); au.querySelector('[name=password]').autocomplete = n ? 'new-password' : 'current-password'; const q = au.querySelector('.au-q'); q.hidden = n || how === 'add';
+      });
+      window.kvAccFirst = () => authOpen('first', true);
+      // вошли по QR-коду прямо из этого окна
+      { const _d = done; done = r => { _d(r); if ((r === 'ok' || r === 'same') && au.classList.contains('on')) authDone(); }; }
+
+      /* --- экран аккаунтов: звёзды, большое фото в середине, остальные ниже. Он же спрашивает Face ID при запуске --- */
+      const W0 = $('welcome'); let sky = null, hand0 = false;
+      const skyOn = () => { if (sky) return; const h = document.createElement('div'); h.className = 'wl-sky'; W0.prepend(h); sky = window.kvStars ? window.kvStars(h) : null; }, skyOff = () => { if (sky) sky.stop(); sky = null; const h = W0.querySelector('.wl-sky'); if (h) h.remove(); };
+      new MutationObserver(() => { W0.classList.contains('on') ? skyOn() : skyOff(); }).observe(W0, { attributes: true, attributeFilter: ['class'] }); if (W0.classList.contains('on')) skyOn();
+      { const x = document.createElement('button'); x.className = 'icon-btn wl-ic wl-x'; x.dataset.action = 'wl-back'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>'; $('wlTheme').after(x);
+        const m = document.createElement('button'); m.className = 'btn-primary wl-mk'; m.id = 'wlMk'; m.dataset.action = 'wl-mk'; $('wlAddBtn').before(m); }
+      const wlLabels = () => { W0.querySelector('.wl-hello').textContent = A('hi'); $('wlAddBtn').lastElementChild.textContent = A('add'); $('wlMk').textContent = A('new'); $('wlMk').hidden = !!myName() || !hand0; W0.classList.toggle('hand', hand0); };
+      { const _r = wlRender; wlRender = function () { _r(); wlLabels(); }; }
+      window.wlOpen = () => { hand0 = true; W0.classList.remove('out'); W0.classList.add('on'); document.documentElement.classList.add('wl-lock'); $('wlHint').textContent = ''; $('wlHint').classList.remove('err'); wlRender(); };
+      { const _s = wlShow; wlShow = function () { hand0 = false; _s(); }; }
+      { const _e = wlEnter; wlEnter = function () { const was = W0.classList.contains('on'); if (sky) sky.go(2); if (!was) return; _e(); try { if (window.kvCards) { W0.classList.remove('on'); kvCards(40); W0.classList.add('on'); } } catch (e) {} setTimeout(() => { hand0 = false; }, 500); }; }
+      // нажал на фото: оно летит на тебя, и открывается этот аккаунт
+      const flyAway = el => {
+        if (sky) sky.go(3); W0.classList.add('fly'); const a = el && el.querySelector('.wl-av'); if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+        const r = a.getBoundingClientRect(), k = Math.max(innerWidth, innerHeight) / r.width * 1.5, c = a.cloneNode(true); c.classList.add('wl-go'); c.style.cssText += `;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;font-size:${getComputedStyle(a).fontSize}`; W0.append(c); a.style.visibility = 'hidden';
+        const x = innerWidth / 2 - r.left - r.width / 2, y = innerHeight / 2 - r.top - r.height / 2;
+        return c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${x * .8}px, ${y * .8}px) scale(1.6)`, opacity: 1, offset: .45, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: `translate(${x}px, ${y}px) scale(${k})`, opacity: 0 }], { duration: 720, easing: 'cubic-bezier(.3,0,.5,1)', fill: 'forwards' }).finished.catch(() => {}).then(() => ({ back: () => { c.remove(); a.style.visibility = ''; W0.classList.remove('fly'); } }));
+      };
+      Object.assign(actions, {
+        'wl-open': () => { while (sheetStack.length) closeSheet(sheetStack[sheetStack.length - 1]); wlOpen(); },
+        'wl-back': () => { if (hand0) wlEnter(); },
+        'wl-mk': () => authOpen('mine', true),
+        'wl-add': () => authOpen('add', false),
+        'wl-pick': async el => {
+          const id = el.dataset.id, p = prof.list.find(x => x.id === id); if (!p || prBusy || el.classList.contains('busy')) return;
+          if (p.cred && !(hand0 && id === prof.active) && await fidAvail()) { el.classList.add('busy'); try { await fidCheck(p); } catch (err) { wlFail(el, t('wl_fid_fail')); return; } el.classList.remove('busy'); }
+          haptic('medium');
+          if (id === prof.active) { const q = await Promise.race([flyAway(el), nap(480)]); wlEnter(); setTimeout(() => { W0.classList.remove('fly'); W0.querySelectorAll('.wl-go').forEach(x => x.remove()); }, 520); return; }
+          const f = flyAway(el), up = kvSync.on() ? Promise.race([go(), nap(2500)]) : 0; const q = await f; await up; try { sessionStorage.setItem('kv_fly', 'in'); } catch (e) {}
+          if (!await prSwitch(id)) { try { sessionStorage.removeItem('kv_fly'); } catch (e) {} if (q) q.back(); skyOff(); skyOn(); }
+        },
+        'ac-pw': () => {
+          popCard(`<form class="pn-pop" id="acPw"><div class="qr-t">${esc(A('pw'))}</div><input type="text" name="username" autocomplete="username" value="${esc(myName())}" hidden><input id="acPwI" type="password" autocomplete="new-password" maxlength="100" placeholder="${esc(A('pw_new'))}"><button class="btn-primary btn-block" style="color:#fff">${esc(A('save'))}</button></form>`, 'sy');
+          const f = $('acPw'), i = $('acPwI'); setTimeout(() => i.focus(), 300); f.onclick = e => e.stopPropagation();
+          f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('button'); if (i.value.length < 6) { toast(A('e_short')); haptic('error'); return; } b.disabled = true; try { await putAcc('set', myName(), i.value, link.s); popClose(); haptic('success'); toast(A('pw_ok')); } catch (er) { b.disabled = false; toast(errT(er)); haptic('error'); } };
+        }
+      });
+      document.addEventListener('keydown', e => { if (e.key !== 'Escape' || $('popCard') && $('popCard').classList.contains('show')) return; if (au.classList.contains('on')) { const x = au.querySelector('.au-x'); if (x && !x.hidden) { e.preventDefault(); e.stopImmediatePropagation(); x.click(); } } else if (hand0 && W0.classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); wlEnter(); } }, true);
+      // строка в настройках: первой в своей карточке
+      const ra = document.createElement('button'); ra.className = 'list-row'; ra.dataset.action = 'wl-open'; ra.id = 'acRow';
+      ra.innerHTML = '<svg class="ka li" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-person"/></svg><span class="grow" style="text-align:left;"><span id="acN"></span><span class="faint" id="acS" style="display:block; margin-top:2px; font-size:13px;"></span></span><span class="chev">›</span>'; $('meFid').closest('.list-row').before(ra);
+      const accRow = () => { const n = myName(); $('acN').textContent = n || A('acc'); $('acS').textContent = A(n ? 'sw' : 'mk'); }; kvH[NMK] = accRow; { const al = applyLang; applyLang = function () { al.apply(this, arguments); accRow(); }; }
+      { const _r = row; row = function () { _r(); accRow(); }; }
+      // удаление аккаунта: стираем вход и копию на сервере
+      window.kvAcc = {
+        name: myName, link: () => link, proof, call,
+        bye: () => link ? Promise.race([leave(), nap(5000)]) : Promise.resolve(),
+        wipe: async () => { if (!link) return; const s = link.s; await Promise.race([(async () => { await boot(); if (myName()) await call('', { op: 'del', id: await accId(myName()), p: await proof(s, 'acc') }); await post('', { id: K.id, wipe: 1 }); })().catch(() => {}), nap(6000)]); link = null; }
+      };
+      // у кого данные уже есть: один раз мягко предлагаем аккаунт, не в тот же запуск, что «Что нового»
+      if (window.__kvOld && hasData() && !myName() && !window.__kvHow && !ls.getItem('kvela_acc_ask') && ls.getItem('kvela_news') === APP_VER && !/[#?&](room|ser|pay|bc|ufc|ft|sale|sport|pair)/.test(window.__kvStart || '')) {
+        let n = 0; const tm = setInterval(() => {
+          if (document.hidden || $('kvSplash') || W0.classList.contains('on') || window.__nyBusy || (window.nyHold && window.nyHold())) return; if (++n > 25) return clearInterval(tm);
+          if (n < 4 || sheetStack.length || ['popCard', 'askBox', 'gsTop', 'nowBox'].some(x => $(x) && $(x).classList.contains('show'))) return; clearInterval(tm); ls.setItem('kvela_acc_ask', '1');
+          popCard(`<svg class="ka" style="width:60px;height:60px;margin:0 auto 14px;display:block" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-person"/></svg><div class="qr-t">${esc(A('offer'))}</div><div class="sy-d">${esc(A('offer_d'))}</div><button class="btn-primary btn-block" style="color:#fff" id="acYes">${esc(A('go_new'))}</button><button class="btn-plain btn-block" data-pop-close>${esc(A('later'))}</button>`, 'sy');
+          $('acYes').onclick = e => { e.stopPropagation(); popClose(); wlOpen(); authOpen('mine', true); };
+        }, 800);
+      }
+
       /* --- код сняли обычной камерой iPhone: она открывает Safari, а данные лежат в приложении с экрана «Домой» --- */
       const m = String(window.__kvStart || '').match(/#pair=[\w-]{22}[01]/);
       if (m) {
@@ -15213,6 +15409,47 @@ window.kvFly = (function () {
           $('syGo').onclick = e => { e.stopPropagation(); const b = $('syGo'); b.disabled = true; b.textContent = T('wait'); took(m[0]); };
         }, 1900);
       }
+    }
+    /* ===== 13.3: отзывы. Оставить может каждый, читает только владелец (проверяет сервер) ===== */
+    {
+      const TX = {
+        ru: { t: 'Отзывы', w: 'Оставить отзыв', ph: 'Что нравится, а что исправить?', go: 'Отправить', ok: 'Спасибо, отзыв отправлен', no: 'Нет связи, попробуй ещё раз', slow: 'Сегодня уже много отзывов, попробуй позже', acc: 'Сначала войди в аккаунт', own: 'Готово, теперь отзывы читаешь ты', g: 'Гость', e: 'Пока пусто', d: 'Удалить', dq: 'Удалить отзыв?', c: 'Отмена' },
+        ka: { t: 'შეფასებები', w: 'დატოვე შეფასება', ph: 'რა მოგწონს და რა გამოვასწოროთ?', go: 'გაგზავნა', ok: 'მადლობა, შეფასება გაიგზავნა', no: 'კავშირი არ არის, სცადე თავიდან', slow: 'დღეს უკვე ბევრი შეფასებაა, სცადე მოგვიანებით', acc: 'ჯერ შედი ანგარიშში', own: 'მზადაა, შეფასებებს ახლა შენ კითხულობ', g: 'სტუმარი', e: 'ჯერ ცარიელია', d: 'წაშლა', dq: 'წავშალო შეფასება?', c: 'გაუქმება' },
+        en: { t: 'Feedback', w: 'Leave feedback', ph: 'What do you like, what should be fixed?', go: 'Send', ok: 'Thank you, feedback sent', no: 'No connection, try again', slow: 'That is a lot for today, try later', acc: 'Sign in to an account first', own: 'Done, you can now read the feedback', g: 'Guest', e: 'Nothing yet', d: 'Delete', dq: 'Delete this feedback?', c: 'Cancel' },
+        de: { t: 'Feedback', w: 'Feedback geben', ph: 'Was gefällt dir, was sollen wir verbessern?', go: 'Senden', ok: 'Danke, Feedback gesendet', no: 'Keine Verbindung, versuch es noch mal', slow: 'Das ist viel für heute, versuch es später', acc: 'Melde dich zuerst an', own: 'Fertig, du kannst das Feedback jetzt lesen', g: 'Gast', e: 'Noch nichts da', d: 'Löschen', dq: 'Feedback löschen?', c: 'Abbrechen' }
+      };
+      const F = k => (TX[state.lang] || TX.ru)[k], ls = localStorage, OW = 'kvela_owner', SEEN = 'kvela_fb_seen', own = () => !!ls.getItem(OW) && !!kvAcc.link(), key = async () => { const l = kvAcc.link(); return l ? kvAcc.proof(l.s, 'fb') : undefined; };
+      const IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5 0 8.500 3.100 8.500 7.300S17 18.600 12 18.600c-.9 0-1.800-.1-2.600-.3L5 20.300l1-3.500c-1.600-1.300-2.500-3.200-2.500-5.500C3.500 7.100 7 4 12 4z"/><path d="M8.500 11.300h.01M12 11.300h.01M15.500 11.300h.01" stroke-width="2.600"/></svg>';
+      let list = [], at = 0, draft = '';
+      const mk = id => { const b = document.createElement('button'); b.id = id; b.className = 'fb-b'; b.dataset.action = 'fb-open'; b.innerHTML = IC + '<u></u>'; return b; };
+      const b1 = mk('fbTop'), b2 = mk('fbDk'); document.querySelector('.app > header').append(b1); document.body.append(b2);
+      const row = document.createElement('button'); row.className = 'list-row'; row.id = 'fbRow'; row.dataset.action = 'fb-open'; row.innerHTML = '<svg class="ka li" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-speak"/></svg><span class="grow" style="text-align:left;"></span><u class="fb-n"></u><span class="chev">›</span>';
+      document.querySelector('#meSheet [data-action="open-history"]').after(row);
+      const fresh = () => { const s = ls.getItem(SEEN) || ''; return own() ? list.filter(x => x.i > s).length : 0; };
+      const draw = () => { const n = fresh() || ''; [b1, b2].forEach(b => { b.lastChild.textContent = n; b.setAttribute('aria-label', F(own() ? 't' : 'w')); }); row.children[1].textContent = F(own() ? 't' : 'w'); row.children[2].textContent = n; };
+      const when = t => new Date(t).toLocaleDateString(state.lang === 'ka' ? 'ka-GE' : state.lang, { day: 'numeric', month: 'long', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }) + ', ' + new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      const cards = () => { const s = $('fbSheet')._s || ''; $('fbList').innerHTML = list.map(x => `<button class="fb-c${x.i > s ? ' new' : ''}" data-action="fb-one" data-i="${esc(x.i)}"><span><b>${esc(x.n || F('g'))}</b><small>${esc(when(x.t))}</small></span><p>${esc(x.x)}</p></button>`).join('') || `<div class="center muted" style="padding:48px 16px;">${esc(F('e'))}</div>`; };
+      const load = async () => { if (!own()) return; at = Date.now(); const r = await kvAcc.call('fb', { op: 'list', k: await key() }); if (r.ok) { list = r.l; } else if (r.e === 'no') ls.removeItem(OW); draw(); if ($('fbSheet').classList.contains('open')) cards(); return r.ok; };
+      const write = () => {
+        popCard(`<form id="fbF" class="fb-f"><div class="qr-t">${esc(F('w'))}</div><textarea id="fbX" maxlength="1500" rows="5" placeholder="${esc(F('ph'))}"></textarea><button class="btn-primary btn-block" style="color:#fff">${esc(F('go'))}</button></form>`, 'sy');
+        const f = $('fbF'), x = $('fbX'); x.value = draft; x.oninput = () => { draft = x.value; }; f.onclick = e => e.stopPropagation(); setTimeout(() => x.focus(), 320);
+        f.onsubmit = async e => {
+          e.preventDefault(); const v = x.value.trim(), b = f.querySelector('button'); if (v.length < 2) { x.focus(); haptic('error'); return; } b.disabled = true;
+          const r = await kvAcc.call('fb', { op: 'add', n: meName.trim(), x: v, k: await key() });
+          if (!r.ok) { b.disabled = false; haptic('error'); toast(F(r.e === 'slow' ? 'slow' : r.e === 'acc' ? 'acc' : 'no')); return; }
+          draft = ''; popClose(); haptic('success'); toast(F(r.owner ? 'own' : 'ok')); if (r.owner) { ls.setItem(OW, '1'); load(); }
+        };
+      };
+      Object.assign(actions, {
+        'fb-open': async () => {
+          if (!own()) return write(); $('fbSheet')._s = ls.getItem(SEEN) || ''; cards(); openSheet('fbSheet'); if (!await load() && !list.length) toast(F('no'));
+          if (list[0]) ls.setItem(SEEN, list[0].i); draw();
+        },
+        'fb-one': el => { const x = list.find(q => q.i === el.dataset.i); if (!x) return; popCard(`<div class="fb-v"><b>${esc(x.n || F('g'))}</b><small>${esc(when(x.t))}</small><p>${esc(x.x)}</p></div><button class="btn-plain btn-block sy-red" data-action="fb-del" data-i="${esc(x.i)}">${esc(F('d'))}</button><button class="btn-plain btn-block" data-pop-close>OK</button>`, 'sy'); },
+        'fb-del': el => { const i = el.dataset.i; popClose(); askBox({ q: F('dq'), no: F('c'), yes: F('d'), ok: async () => { const r = await kvAcc.call('fb', { op: 'del', i, k: await key() }); if (!r.ok) return toast(F('no')); list = list.filter(x => x.i !== i); cards(); draw(); } }); }
+      });
+      kvH[OW] = () => { draw(); load(); }; { const al = applyLang; applyLang = function () { al.apply(this, arguments); draw(); }; } draw();
+      setTimeout(load, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - at > 3e5) load(); });
     }
     /* ===== 12.8: большой экран. Раскладка в CSS (html.dk), здесь клавиатура, крестики и стрелки у рядов ===== */
     {
@@ -15258,10 +15495,66 @@ window.kvFly = (function () {
       kvRows(document);
     }
     // заставку убираем, когда приложение готово, но не раньше, чем логотип соберётся
+    /* ===== 13.3: движение. Одно правило: коротко, по одному, нажатия не ждут. Если телефон не успевает, всё это само выключается ===== */
+    {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)'); let off = false, bad = 0, busy = 0; try { off = sessionStorage.getItem('kv_mo') === '0'; } catch (e) {}
+      const ok = () => !off && !calm.matches && !document.hidden && !$('kvSplash');
+      // замер: три дёрганых движения подряд, и до перезапуска обходимся без них
+      const watch = ms => { if (busy) return; busy = 1; let n = 0, slow = 0, last = 0; const t0 = performance.now(); requestAnimationFrame(function f(t) { if (last) { n++; if (t - last > 34) slow++; } last = t; if (t - t0 < ms) return requestAnimationFrame(f); busy = 0; if (n < 4 || slow / n > .3) { if (++bad >= 3) { off = true; try { sessionStorage.setItem('kv_mo', '0'); } catch (e) {} } } else bad = 0; }); };
+      window.kvMo = { ok, off: () => off };
+      /* --- плитка раскрывается в своё окно и складывается обратно --- */
+      let tile = null, tT = 0; const NOT = new Set([...ME_WINS]);
+      document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.game-tile'); if (b && !b.closest('.editing')) { tile = b; tT = performance.now(); } }, true);
+      const _o = openSheet; openSheet = function (id) {
+        const s = $(id), was = s.classList.contains('open'), b = tile && performance.now() - tT < 700 && !sheetStack.length ? tile : null; tile = null; const r = b && b.getBoundingClientRect();
+        const y = _o.apply(this, arguments); if (was || NOT.has(id)) return y;
+        const go = !!(r && r.width && ok()); s.classList.toggle('mo', go); if (go) { meFrom(id, r); s._mo = b; watch(420); } return y;
+      };
+      const _c = closeSheet; closeSheet = function (id) { const s = $(id); if (s.classList.contains('mo') && (!ok() || !s._mo || !s._mo.isConnected || !s._mo.offsetWidth || sheetStack.length > 1)) s.classList.remove('mo'); return _c.apply(this, arguments); };
+      /* --- удалённая строка тает, соседи сдвигаются --- */
+      document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('.frs-del button, [data-action="del-item"]'); if (!b || !ok()) return;
+        const w = b.closest('.frs, .swipe'), P = w && w.parentElement; if (!P) return;
+        const kids = [...P.children], i = kids.indexOf(w), n = kids.length, nx = kids[i + 1], h = nx ? nx.offsetTop - w.offsetTop : w.offsetHeight, top = w.offsetTop, g = w.cloneNode(true), gw = w.offsetWidth, gl = w.offsetLeft, gh = w.offsetHeight, rel = w.offsetParent; if (h < 8 || h > 600) return;
+        const m = new MutationObserver(() => {
+          if (!P.isConnected || P.children.length !== n - 1) { if (!P.isConnected) m.disconnect(); return; } m.disconnect(); clearTimeout(t); watch(320);
+          const E = { duration: 300, easing: 'cubic-bezier(.3,.9,.3,1)' }, mv = [...P.children].slice(i); for (let x = P; x && x.parentElement && !x.matches('.sheet-body, .view'); x = x.parentElement) for (let y = x.nextElementSibling; y; y = y.nextElementSibling) mv.push(y);
+          mv.filter(x => { const r = x.getBoundingClientRect(); return r.height && r.top < innerHeight && r.bottom > -h; }).slice(0, 24).forEach(x => x.animate([{ translate: `0 ${h}px` }, { translate: '0 0' }], E));
+          if (!rel || !rel.isConnected) return; g.removeAttribute('id'); g.setAttribute('aria-hidden', 'true'); g.style.cssText = `position:absolute;left:${gl}px;top:${top}px;width:${gw}px;height:${gh}px;margin:0;pointer-events:none;z-index:0`; rel.append(g);
+          g.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .92 }], { duration: 210, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}).then(() => g.remove());
+        }); m.observe(document.body, { childList: true, subtree: true }); const t = setTimeout(() => m.disconnect(), 1200);
+      }, true);
+      /* --- цифры прокручиваются до нового значения: крутятся только те, что изменились --- */
+      const text = el => { for (const n of el.childNodes) if (n.nodeType === 3 && n.data.trim()) return n; return null; }, was = new WeakMap();
+      const roll = (el, a, b) => {
+        if (el._roll) el._roll(); const n = text(el), H = el.offsetParent; if (!n || !H || !ok() || uiMoving) return; const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(), p = H.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight || Math.abs(p.width - H.offsetWidth) > 1) return;
+        const cs = getComputedStyle(el), o = document.createElement('span'); o.className = 'mo-roll'; o.setAttribute('aria-hidden', 'true'); o.style.cssText = `left:${r.left - p.left - H.clientLeft + H.scrollLeft}px;top:${r.top - p.top - H.clientTop + H.scrollTop}px;height:${r.height}px;line-height:${r.height}px;font-family:${cs.fontFamily.replace(/"/g, "'")};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing};font-variant-numeric:${cs.fontVariantNumeric};color:${cs.color}`;
+        const up = parseFloat(b.replace(/[^\d.,]/g, '').replace(',', '.')) >= parseFloat(a.replace(/[^\d.,]/g, '').replace(',', '.')), A = a.padStart(b.length); let k = 0;
+        const as = []; [...b].forEach((c, i) => { const s = document.createElement('span'); s.textContent = c; const q = A[A.length - b.length + i]; if (/\d/.test(c) && q !== c) { const d = document.createElement('i'); d.textContent = /\d/.test(q) ? q : ' '; s.append(d); as.push([s, d, k++]); } o.append(s); });
+        if (!as.length) return; H.append(o); el.classList.add('rolling'); watch(320);
+        as.forEach(([s, d, j]) => { const T = { duration: 300, delay: j * 18, easing: 'cubic-bezier(.25,1,.35,1)', fill: 'backwards' }, h = up ? 100 : -100; d.style.top = -h + '%'; s.animate([{ transform: `translateY(${h}%)` }, { transform: 'none' }], T); });
+        const end = el._roll = () => { clearTimeout(tm); o.remove(); el.classList.remove('rolling'); el._roll = null; }, tm = setTimeout(end, 320 + k * 18);
+      };
+      const see = (host, sel) => { if (!host) return; const get = () => sel ? [...host.querySelectorAll(sel)] : [host]; let old = get().map(x => (text(x) || {}).data); new MutationObserver(l => { if (l.every(m => m.target.closest ? m.target.closest('.mo-roll') : 0)) return; const e = get(), v = e.map(x => (text(x) || {}).data); e.forEach((x, i) => { if (e.length === old.length && old[i] && v[i] && old[i] !== v[i] && v[i].length < 18 && /\d/.test(old[i])) roll(x, old[i], v[i]); }); old = v; }).observe(host, { childList: true, characterData: true, subtree: true }); };
+      see($('fxHero'), '.val'); see($('billTotal')); see($('barTotal'));
+      /* --- удалось: в подсказке рисуется галочка --- */
+      let good = 0; const TK = document.createElement('i'); TK.className = 'mo-tick'; TK.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="m7 12.500 3.500 3.500 6.500-7.500"/></svg>'; $('toast').prepend(TK);
+      const tick = () => { const e = $('toast'); e.classList.remove('ok'); void TK.offsetWidth; e.classList.add('ok'); };
+      { const _t = toast; toast = function () { $('toast').classList.remove('ok'); _t.apply(this, arguments); toast.at = performance.now(); if (toast.at - good < 80) tick(); }; }
+      { const k = window.kvTick; window.kvTick = kind => { if (kind === 'success') { good = performance.now(); if (good - (toast.at || -1e4) < 80 && $('toast').classList.contains('show')) tick(); } if (k) k(kind); }; }
+      /* --- победа: короткий салют --- */
+      window.kvWin = () => {
+        if (!ok() || $('moWin')) return; const c = document.createElement('canvas'); c.id = 'moWin'; const W = innerWidth, H = innerHeight, q = Math.min(1.5, devicePixelRatio || 1), g = c.getContext('2d'); c.width = W * q; c.height = H * q; g.scale(q, q); document.body.append(c);
+        const HU = ['255,214,130', '150,195,255', '255,140,180', '170,255,214', '255,255,255'], L = []; [[.24, .34, 0], [.76, .3, .14], [.5, .22, .3]].forEach(([x, y, d], b) => { for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283, v = (i % 2 ? 150 : 95) * (.85 + Math.random() * .3) * Math.min(1.7, W / 390) ** .5; L.push([W * x, H * y, Math.cos(a) * v, Math.sin(a) * v, d, HU[(b * 2 + i % 2) % 5], 2 + Math.random() * 1.6]); } });
+        let t0 = 0; watch(700); requestAnimationFrame(function f(n) { t0 = t0 || n; const t = (n - t0) / 1000; if (t > 1.35 || document.hidden) return c.remove(); g.clearRect(0, 0, W, H); L.forEach(([x, y, vx, vy, d, h, r]) => { const u = t - d; if (u < 0 || u > 1.05) return; const e = (1 - Math.exp(-3.2 * u)) / 3.2, X = x + vx * e * 1.6, Y = y + vy * e * 1.6 + 60 * u * u, a = 1 - u / 1.05; g.fillStyle = `rgba(${h},${a * .22})`; g.beginPath(); g.arc(X, Y, r * 2.6, 0, 7); g.fill(); g.fillStyle = `rgba(${h},${a})`; g.beginPath(); g.arc(X, Y, r * (1 - u * .4), 0, 7); g.fill(); }); requestAnimationFrame(f); });
+      };
+      { const _d = dlLog; dlLog = function (w) { const y = _d.apply(this, arguments), net = DL.net && DL.net.g === DL.id; if ((w === 0 || w === 1) && (net ? w === DL.net.side : !dlIsBot(w))) setTimeout(kvWin, 260); return y; }; }
+      { const _j = jkSaveHistory; jkSaveHistory = function (g) { const nw = !state.joker.history.some(x => x.id === g.id), y = _j.apply(this, arguments); if (nw && $('jokerSheet').classList.contains('open')) setTimeout(kvWin, 260); return y; }; }
+    }
     /* 13.1: конец заставки. Логотип собрался и всё загрузилось: летим сквозь него, карточки из глубины встают на места с лёгкой пружиной */
     { const sp = $('kvSplash'); if (sp) {
       const fly = window.kvFly || { calm: true }; let gone = false;
-      const cards = () => {
+      const cards = window.kvCards = (wait = 616) => {
         const wl = $('welcome').classList.contains('on'), W = innerWidth, H = innerHeight, root = wl ? $('welcome') : document.querySelector('.app > .view:not(.hidden)'); let l = [];
         if (wl) l = [...root.children]; else {
           l = [document.querySelector('.app > header'), $('hubBar'), $('tabbar'), ...root.querySelectorAll('.seg.mode-seg, .card, .game-tile')].filter(e => e && !(e.closest('.card') && !e.classList.contains('card')) && !(e.parentElement.closest('.card')));
@@ -15273,19 +15566,23 @@ window.kvFly = (function () {
         l.forEach(([e, r]) => {
           const dx = r.left + r.width / 2 - W / 2, dy = r.top + r.height / 2 - H / 2, d = Math.min(1, Math.hypot(dx, dy) / far);
           const k = S.map((s, i) => { const u = i / 24 * 1.05, o = Math.min(1, u / .26); return { translate: `${(-dx * .3 * s).toFixed(2)}px ${(-dy * .3 * s).toFixed(2)}px`, scale: (1 - .34 * s).toFixed(4), opacity: o * o * (3 - 2 * o) }; }); k[24] = { translate: '0px 0px', scale: '1', opacity: 1 };
-          e.animate(k, { duration: 1050, delay: 616 + d * 430, fill: 'backwards', easing: 'linear' });
+          e.animate(k, { duration: 1050, delay: wait + d * 430, fill: 'backwards', easing: 'linear' });
         });
       };
       const open = () => {
         if (gone) return; gone = true;
-        if (fly.calm) { sp.classList.add('go'); setTimeout(() => sp.remove(), 500); return; }
+        if (fly.calm) { if (window.__kvHow === 'in') try { cards(60); } catch (e) {} sp.classList.add('go'); setTimeout(() => sp.remove(), 500); return; }
         try { cards(); } catch (e) {}
         fly.go(); requestAnimationFrame(() => sp.classList.add('fly'));
         setTimeout(() => { fly.stop(); sp.remove(); }, 1480);
       };
       const arm = () => { const n = performance.now(), at = Math.max(0, Math.min((fly.calm ? 700 : 1750) - (n - window.__kvT1), Math.max(700, 5000 - n + (window.__kvT0 || 0)))); setTimeout(() => requestAnimationFrame(open), at); setTimeout(open, at + 400); }; // второй таймер: если вкладка в фоне и кадров нет
-      if (window.__kvT1) arm(); else { const late = setTimeout(() => { window.__kvT1 = window.__kvT1 || performance.now(); arm(); }, 2500); requestAnimationFrame(() => { clearTimeout(late); window.__kvT1 = window.__kvT1 || performance.now(); arm(); }); }
-      sp.addEventListener('click', open); // не хочешь ждать: коснись
+      window.kvLaunch = () => { sp.classList.remove('auth'); setTimeout(open, fly.calm ? 500 : 1750); }; // вошли: теперь собирается логотип и начинается полёт
+      if (window.__kvHow === 'auth') window.kvAccFirst();
+      else if (window.__kvHow === 'wait') Promise.race([window.kvSync.go(), new Promise(r => setTimeout(r, 7000))]).then(() => setTimeout(open, Math.max(0, 1750 - performance.now() + (window.__kvT1 || 0)))); // первый вход в аккаунт: ждём его данные под звёздами
+      else if (window.__kvHow === 'in') requestAnimationFrame(() => requestAnimationFrame(open));
+      else { if (window.__kvT1) arm(); else { const late = setTimeout(() => { window.__kvT1 = window.__kvT1 || performance.now(); arm(); }, 2500); requestAnimationFrame(() => { clearTimeout(late); window.__kvT1 = window.__kvT1 || performance.now(); arm(); }); } }
+      sp.addEventListener('click', () => { if (!sp.classList.contains('auth') && window.__kvHow !== 'wait') open(); }); // не хочешь ждать: коснись
     } }
   })();
   </script>
