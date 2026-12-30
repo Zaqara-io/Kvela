@@ -1,9 +1,10 @@
+import { palRoute, palHandle } from './pal.js';
 // v27: вход по имени и паролю, отзывы и панель владельца (время на сайте, новый пароль для того, кто забыл свой).
 // Пароль сюда не приходит: устройство само считает из него два ключа. Один подтверждает вход (храним только его отпечаток), вторым закрыт ключ от данных, и его мы не видим.
-const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
-const HEX = /^[a-f0-9]{64}$/, B64 = /^[A-Za-z0-9+/]+=*$/;
-const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
-const normN = s => String(s || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase(); // как на устройстве
+export const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
+export const HEX = /^[a-f0-9]{64}$/, B64 = /^[A-Za-z0-9+/]+=*$/;
+export const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+export const normN = s => String(s || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase(); // как на устройстве
 const same = (a, b) => { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 // владелец читает отзывы: им станет аккаунт, который один раз отправит секретное слово. Здесь лишь его отпечаток
 const OWNER = 'dc5de641cac8856fde78e40ff11a161d67a264f06ed9af89d87638b4f93293b8';
@@ -14,7 +15,8 @@ export async function accRoute(req, env, url, json, okOrigin) {
   if (Number(req.headers.get('Content-Length') || 0) > 2e4) return json({ ok: false, e: 'big' }, 413);
   let b; try { b = JSON.parse(await req.text()); } catch (e) { return json({ ok: false, e: 'bad' }, 400); }
   if (!b || typeof b !== 'object') return json({ ok: false, e: 'bad' }, 400);
-  const fb = url.pathname === '/acc/fb', use = url.pathname === '/acc/use', adm = url.pathname === '/acc/adm'; if (!fb && !use && !adm && url.pathname !== '/acc/') return json({ ok: false, e: 'path' }, 404);
+  const fb = url.pathname === '/acc/fb', use = url.pathname === '/acc/use', adm = url.pathname === '/acc/adm'; if (!fb && !use && !adm && url.pathname !== '/acc/pal' && url.pathname !== '/acc/') return json({ ok: false, e: 'path' }, 404);
+  if (url.pathname === '/acc/pal') return palRoute(b, env, json);
   if (!fb && !use && !adm && !HEX.test(String(b.id || ''))) return json({ ok: false, e: 'bad' }, 400);
   const ip = await sha('ip:' + (req.headers.get('CF-Connecting-IP') || ''));
   const get = n => env.ROOMS.get(env.ROOMS.idFromName(n)), ask = async (n, path, o) => (await get(n).fetch('https://acc/ac/' + path, { method: 'POST', body: JSON.stringify(o) })).json();
@@ -37,7 +39,7 @@ export async function accRoute(req, env, url, json, okOrigin) {
 
 export async function accHandle(st, path, req) {
   const b = await req.json();
-  return path === '/ac/use' ? usage(st, b) : path === '/ac/adm' ? panel(st, b) : path === '/ac/fb' ? feedback(st, b) : path === '/ac/gate' ? gate(st) : account(st, b);
+  return path === '/ac/use' ? usage(st, b) : path === '/ac/adm' ? panel(st, b) : path === '/ac/fb' ? feedback(st, b) : path === '/ac/gate' ? gate(st) : path === '/ac/pal' ? palHandle(st, b) : account(st, b);
 }
 
 async function gate(st) {

@@ -4,6 +4,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
+  if (/#game=/.test(d.url || '')) e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage({ kvInv: 1 })))); // Kvela открыта: приглашение покажется прямо в ней
   e.waitUntil(self.registration.showNotification(d.title || 'Kvela', {
     body: d.body || '', tag: d.tag || undefined, data: { url: d.url || './Kvela.html' },
     ...(d.img ? { icon: d.img, image: d.img } : {}) // постер серии: iPhone пока показывает только значок приложения

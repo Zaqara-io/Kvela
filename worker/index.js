@@ -1,6 +1,7 @@
 import { Tech } from './tech.js';
 import { syncRoute, syncHandle } from './sync.js';
 import { accRoute, accHandle } from './acc.js';
+import { busRoute, Bus } from './bus.js';
 
 const ORIGINS = ['https://zaqara-io.github.io'];
 const HOSTS = ['api.aggregator.ge', 'www.tikwm.com', 'tiktok.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokv.com',
@@ -20,6 +21,7 @@ export default {
     if (url.pathname.startsWith('/pay/')) return payRoute(req, env, url, json, origin);
     if (url.pathname.startsWith('/sync/')) return syncRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
     if (url.pathname.startsWith('/acc/')) return accRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
+    if (url.pathname.startsWith('/bus/')) return ORIGINS.includes(origin) || (env && env.DEV_ANY_ORIGIN === '1') ? busRoute(env, url, json) : json({ ok: false, e: 'origin' }, 403);
     if (url.pathname.startsWith('/room')) return roomRoute(req, env, url, cors, json, origin);
     if (url.pathname === '/push/sigcron' || url.pathname === '/push/ny') return json({ ok: false, err: 'path' }, 404); // только по расписанию
     if (url.pathname.startsWith('/push/')) {
@@ -47,7 +49,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors, env);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v27 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v28 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -333,17 +335,22 @@ async function roomRoute(req, env, url, cors, json, origin) {
     return json({ e: 'busy' }, 503);
   }
   const code = parts[1];
-  if (!/^\d{4}$/.test(code || '')) return json({ e: 'bad' }, 400);
+  if (!/^(\d{4}|g[a-f0-9]{32})$/.test(code || '')) return json({ e: 'bad' }, 400); // четыре цифры или комната приглашения, её код нигде не виден
   const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
   if (parts[2] === 'ws') {
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected websocket', { status: 426, headers: cors });
     return stub.fetch('https://room/ws' + url.search, req);
   }
+  if (parts[2] === 'voice') { // рация: звук идёт мимо сокета, он большой
+    if (Number(req.headers.get('Content-Length') || 0) > VOICE) return json({ ok: false, e: 'big' }, 413);
+    const v = await stub.fetch('https://room/voice' + url.search, { method: req.method, body: req.method === 'POST' ? await req.text() : undefined });
+    return new Response(v.body, { status: v.status, headers: { ...cors, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } });
+  }
   const r = await stub.fetch('https://room/state');
   return new Response(r.body, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json' } });
 }
 
-const TTL = 24 * 3600 * 1000;
+const TTL = 24 * 3600 * 1000, VOICE = 15e5;
 const cut = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 const rid = () => Math.random().toString(36).slice(2, 10);
 
@@ -361,8 +368,10 @@ export class Room {
   }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
   broadcast(excl) { const v = { t: 'state', s: this.view(excl) }; this.ctx.getWebSockets().forEach(w => { if (w !== excl) this.send(w, v); }); }
+  busDo() { return this._bus || (this._bus = new Bus(this.ctx.storage)); }
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/bus/')) return this.busDo().handle(url);
     if (url.pathname.startsWith('/syn/')) return syncHandle(this.ctx.storage, url.pathname, req);
     if (url.pathname.startsWith('/ac/')) return accHandle(this.ctx.storage, url.pathname, req);
     if (/^\/pay(int)?\//.test(url.pathname)) return this.payDo().handle(req);
@@ -381,6 +390,11 @@ export class Room {
     }
     if (!(await this.load())) return Response.json({ e: 'nf' }, { status: 404 });
     if (url.pathname === '/state') return Response.json(this.view());
+    if (url.pathname === '/voice') return this.voice(req, url);
+    if (url.pathname === '/nope') { // друг ответил «Не сейчас»; если создатель отошёл, узнает, когда вернётся
+      const n = cut(await req.text(), 24); let ok = 0; for (const w of this.ctx.getWebSockets()) if ((w.deserializeAttachment() || {}).isHost && w.readyState === 1) { this.send(w, { t: 'g', from: n, d: { a: 'nope' } }); ok = 1; }
+      if (!ok) { this.s.nope = [...(this.s.nope || []), n].slice(-6); await this.save(); } return Response.json({ ok: true });
+    }
     if (url.pathname === '/ws') {
       const name = cut(url.searchParams.get('name'), 24) || 'Guest';
       const isHost = url.searchParams.get('key') === this.s.key;
@@ -396,10 +410,24 @@ export class Room {
       this.s.seen = this.s.seen || []; if (!this.s.seen.includes(name)) this.s.seen.push(name);
       await this.save();
       this.send(pair[1], { t: 'hello', me: name, isHost });
+      (this.s.vo || []).filter(v => v.to === name).forEach(v => this.send(pair[1], { t: 'v', id: v.id, from: v.from, s: v.s })); // ждали, пока он вернётся
+      if (isHost && this.s.nope) { this.s.nope.forEach(n => this.send(pair[1], { t: 'g', from: n, d: { a: 'nope' } })); delete this.s.nope; await this.save(); }
       this.broadcast();
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
     return new Response('nf', { status: 404 });
+  }
+  // рация: сообщение лежит здесь, только пока его не послушали; после первого раза стирается совсем
+  async voice(req, url) {
+    const q = url.searchParams, s = this.s, bad = e => new Response(e, { status: 400 });
+    if (req.method === 'GET') { const v = (s.vo || []).find(x => x.id === q.get('id')), d = v && await this.ctx.storage.get('vo:' + v.id); return d ? new Response(d) : new Response('gone', { status: 404 }); }
+    if (req.method !== 'POST') return bad('method');
+    const from = cut(q.get('from'), 24), to = [...new Set(q.getAll('to').map(x => cut(x, 24)))].filter(x => x !== from && s.members.includes(x)).slice(0, 5), d = await req.text();
+    const all = this.ctx.getWebSockets().map(w => [w, (w.deserializeAttachment() || {}).name]); if (!to.length || !all.some(x => x[1] === from)) return bad('who');
+    if (d.length > VOICE || !/^data:audio\/(mp4|webm|wav|ogg);base64,[A-Za-z0-9+/]+=*$/.test(d)) return bad('data');
+    s.vo = s.vo || []; if (to.some(n => s.vo.filter(v => v.to === n).length >= 12) || s.vo.length >= 24) return new Response('full', { status: 429 });
+    for (const n of to) { const v = { id: crypto.randomUUID(), from, to: n, s: Math.max(1, Math.min(31, Math.round(Number(q.get('s')) || 1))) }; await this.ctx.storage.put('vo:' + v.id, d); s.vo.push(v); all.forEach(([w, m]) => { if (m === n) this.send(w, { t: 'v', id: v.id, from, s: v.s }); }); }
+    await this.save(); return new Response('ok');
   }
   async webSocketMessage(ws, raw) {
     if (!(await this.load())) { this.send(ws, { t: 'err', e: 'nf' }); return; }
@@ -416,6 +444,7 @@ export class Room {
       this.ctx.getWebSockets().forEach(w => { if (w !== ws) { try { w.send(out); } catch (e) {} } });
       return;
     }
+    if (m.t === 'vdel') { const v = (s.vo || []).find(x => x.id === m.id && x.to === me.name); if (v) { s.vo = s.vo.filter(x => x !== v); await this.ctx.storage.delete('vo:' + v.id); await this.save(); } return; } // послушал: стираем навсегда
     // счёт ведёт только создатель комнаты, остальные смотрят
     if (!me.isHost && !['photo', 'sub'].includes(m.t)) return;
     if (m.t === 'add') {
