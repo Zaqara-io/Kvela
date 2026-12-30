@@ -4614,6 +4614,22 @@ var qrcode = function() {
     html.dk .fu-chips { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; }
     html.dk .sheet-body .fu-chips { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
     html.dk .game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    /* ===== 13.2 ===== */
+    .kfl { width: 1.42em; height: 1.09em; vertical-align: -.2em; overflow: visible; } .fl > .kfl { width: 1.42em !important; height: 1.09em !important; } #wlLang .kfl { width: 26px; height: 20px; }
+    .game-tile.full { grid-column: 1 / -1; }
+    html.snowy .card::before, html.snowy .game-tile::before { top: -10px; height: 40px; }
+    /* Морской бой на компьютере: два больших поля рядом, всё помещается без прокрутки */
+    html.dk #duelSheet .sheet-panel:has(.sea-wrap) { max-width: min(1120px, calc((100dvh - 300px) * 2 + 80px)); }
+    html.dk .sea-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; align-items: end; }
+    html.dk :is(.sea-row, .sea-stats) { display: contents; }
+    html.dk .sea-wrap .sea-box:is(.big, .small) { width: 100%; grid-row: 2; } html.dk .sea-wrap .sea-box.small { grid-column: 2; }
+    html.dk .sea-stats .st { grid-row: 1; flex-direction: row; align-items: baseline; gap: 8px; padding: 0 4px; background: none; } html.dk .sea-stats .st span { order: -1; margin: 0; font-size: 16px; font-weight: 700; color: var(--text); } html.dk .sea-stats .st b { font-size: 16px; color: var(--muted); }
+    html.dk .sea { gap: 3px; padding: 6px; border-radius: 16px; } html.dk .sea-c { border-radius: 6px; } html.dk .sea-c:is(.hit, .sunk)::after { font-size: 18px; }
+    html.dk .sheet-body > .sea, html.dk #duelBody > .sea { max-width: calc(100dvh - 290px); margin: 0 auto; }
+    /* Шашки: доска почти во всю высоту экрана */
+    html.dk #duelSheet .sheet-panel:has(.chk) { max-width: max(560px, min(860px, calc(100dvh - 230px))); }
+    html.dk .chk { width: min(100%, calc(100dvh - 270px)); border-radius: 18px; } html.dk .pc.k::after { font-size: 30px; }
+    html.dk .ttt { width: min(100%, 460px, calc(100dvh - 300px)); gap: 12px; }
     html.dk .tiles-done { bottom: 28px; }
     /* окна: по центру, проявляются на месте */
     html.dk body.locked .app > :is(.view, #hubBar, header) { transform: none !important; }
@@ -7703,7 +7719,11 @@ window.kvFly = (function () {
     const FX_NBG = 'https://nbg.gov.ge/gw/api/ct/monetarypolicy/currencies/en/json';
     const FX_CODES = ['USD', 'EUR', 'GBP', 'RUB', 'TRY', 'AMD', 'AZN', 'PLN', 'UAH', 'ILS', 'CNY'];
     const FX_ALL = ['GEL', ...FX_CODES];
-    const FX_FLAG = { GEL: '🇬🇪', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', RUB: '🇷🇺', TRY: '🇹🇷', AMD: '🇦🇲', AZN: '🇦🇿', PLN: '🇵🇱', UAH: '🇺🇦', ILS: '🇮🇱', CNY: '🇨🇳' };
+    // 13.2: в Windows нет флагов-эмодзи (вместо них буквы), поэтому там рисуем свои
+    const WINF = /Windows/.test(navigator.userAgent), flSvg = c => `<svg class="kfl" aria-hidden="true"><use href="#fl-${c}"/></svg>`;
+    if (WINF) document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="flS"><stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset=".22" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#000" stop-opacity=".1"/><stop offset=".78" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><clipPath id="flC"><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></clipPath></defs><symbol id="fl-ge" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#fff" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path fill="#e8112d" d="M1 10.0C6 7.6 10 7.8 15 9.6S24 11.8 29 9.2L29 12.0C24 14.7 20 14.2 15 12.4S6 10.4 1 12.8Z"/><path fill="#e8112d" d="M13.5 0h2.9v24h-2.9z"/><path fill="#e8112d" d="M5.5 5.656000000000001h1.1560000000000001v-1.1560000000000001h1.088v1.1560000000000001h1.1560000000000001v1.088h-1.1560000000000001v1.1560000000000001h-1.088v-1.1560000000000001h-1.1560000000000001z"/><path fill="#e8112d" d="M20.6 7.655999999999999h1.1560000000000001v-1.1560000000000001h1.088v1.1560000000000001h1.1560000000000001v1.088h-1.1560000000000001v1.1560000000000001h-1.088v-1.1560000000000001h-1.1560000000000001z"/><path fill="#e8112d" d="M5.5 13.655999999999999h1.1560000000000001v-1.1560000000000001h1.088v1.1560000000000001h1.1560000000000001v1.088h-1.1560000000000001v1.1560000000000001h-1.088v-1.1560000000000001h-1.1560000000000001z"/><path fill="#e8112d" d="M20.6 15.556000000000001h1.1560000000000001v-1.1560000000000001h1.088v1.1560000000000001h1.1560000000000001v1.088h-1.1560000000000001v1.1560000000000001h-1.088v-1.1560000000000001h-1.1560000000000001z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-ru" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#fff" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 8.2C24 10.8 20 10.4 15 8.6S6 6.6 1 9.0Z"/><path fill="#1f4fbf" d="M1 8.9C6 6.5 10 6.7 15 8.5S24 10.7 29 8.1L29 13.0C24 15.6 20 15.2 15 13.4S6 11.4 1 13.8Z"/><path fill="#e0232e" d="M1 13.7C6 11.3 10 11.5 15 13.3S24 15.5 29 12.9L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-de" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#1b1b1d" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 8.2C24 10.8 20 10.4 15 8.6S6 6.6 1 9.0Z"/><path fill="#e3132c" d="M1 8.9C6 6.5 10 6.7 15 8.5S24 10.7 29 8.1L29 13.0C24 15.6 20 15.2 15 13.4S6 11.4 1 13.8Z"/><path fill="#ffcd1c" d="M1 13.7C6 11.3 10 11.5 15 13.3S24 15.5 29 12.9L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-ua" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#2b6fd6" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 10.6C24 13.2 20 12.8 15 11.0S6 9.0 1 11.4Z"/><path fill="#ffd83a" d="M1 11.3C6 8.9 10 9.1 15 10.9S24 13.1 29 10.5L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-pl" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#fff" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 10.6C24 13.2 20 12.8 15 11.0S6 9.0 1 11.4Z"/><path fill="#e0213f" d="M1 11.3C6 8.9 10 9.1 15 10.9S24 13.1 29 10.5L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-am" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#e01f2d" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 8.2C24 10.8 20 10.4 15 8.6S6 6.6 1 9.0Z"/><path fill="#2147b5" d="M1 8.9C6 6.5 10 6.7 15 8.5S24 10.7 29 8.1L29 13.0C24 15.6 20 15.2 15 13.4S6 11.4 1 13.8Z"/><path fill="#f7a81b" d="M1 13.7C6 11.3 10 11.5 15 13.3S24 15.5 29 12.9L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-az" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#22a7dd" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 8.2C24 10.8 20 10.4 15 8.6S6 6.6 1 9.0Z"/><path fill="#e8213a" d="M1 8.9C6 6.5 10 6.7 15 8.5S24 10.7 29 8.1L29 13.0C24 15.6 20 15.2 15 13.4S6 11.4 1 13.8Z"/><path fill="#4aae3f" d="M1 13.7C6 11.3 10 11.5 15 13.3S24 15.5 29 12.9L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><circle cx="14.6" cy="11" r="2" fill="#fff"/><circle cx="15.3" cy="11" r="1.6" fill="#e8213a"/><path fill="#fff" d="M17.10 10.00L17.36 10.74L18.15 10.76L17.52 11.24L17.75 11.99L17.10 11.54L16.45 11.99L16.68 11.24L16.05 10.76L16.84 10.74Z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-us" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#d92539" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 5.5C24 8.1 20 7.7 15 5.9S6 3.9 1 6.3Z"/><path fill="#fff" d="M1 6.2C6 3.8 10 4.0 15 5.8S24 8.0 29 5.4L29 7.5C24 10.1 20 9.7 15 7.9S6 5.9 1 8.3Z"/><path fill="#d92539" d="M1 8.2C6 5.8 10 6.0 15 7.8S24 10.0 29 7.4L29 9.6C24 12.2 20 11.8 15 10.0S6 8.0 1 10.4Z"/><path fill="#fff" d="M1 10.3C6 7.9 10 8.1 15 9.9S24 12.1 29 9.5L29 11.6C24 14.2 20 13.8 15 12.0S6 10.0 1 12.4Z"/><path fill="#d92539" d="M1 12.3C6 9.9 10 10.1 15 11.9S24 14.1 29 11.5L29 13.7C24 16.3 20 15.9 15 14.1S6 12.1 1 14.5Z"/><path fill="#fff" d="M1 14.4C6 12.0 10 12.2 15 14.0S24 16.2 29 13.6L29 15.7C24 18.3 20 17.9 15 16.1S6 14.1 1 16.5Z"/><path fill="#d92539" d="M1 16.4C6 14.0 10 14.2 15 16.0S24 18.2 29 15.6L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path fill="#2a3f86" d="M1 4.2C6 1.8 9 1.7 13.500 3.400V11.300C9 9.700 6 9.700 1 12z"/><circle cx="3" cy="5.3" r=".55" fill="#fff"/><circle cx="6" cy="4.4" r=".55" fill="#fff"/><circle cx="9" cy="4.3" r=".55" fill="#fff"/><circle cx="12" cy="5" r=".55" fill="#fff"/><circle cx="4.5" cy="7.2" r=".55" fill="#fff"/><circle cx="7.5" cy="6.7" r=".55" fill="#fff"/><circle cx="10.5" cy="6.9" r=".55" fill="#fff"/><circle cx="3" cy="9.2" r=".55" fill="#fff"/><circle cx="6" cy="8.7" r=".55" fill="#fff"/><circle cx="9" cy="8.7" r=".55" fill="#fff"/><circle cx="12" cy="9.3" r=".55" fill="#fff"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-eu" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#2048b0" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path fill="#ffd52e" d="M19.70 10.25L19.92 10.89L20.60 10.91L20.06 11.32L20.26 11.97L19.70 11.58L19.14 11.97L19.34 11.32L18.80 10.91L19.48 10.89Z"/><path fill="#ffd52e" d="M19.07 12.60L19.29 13.24L19.97 13.26L19.43 13.67L19.63 14.32L19.07 13.93L18.51 14.32L18.71 13.67L18.17 13.26L18.85 13.24Z"/><path fill="#ffd52e" d="M17.35 14.32L17.57 14.96L18.25 14.98L17.71 15.39L17.91 16.04L17.35 15.65L16.79 16.04L16.99 15.39L16.45 14.98L17.13 14.96Z"/><path fill="#ffd52e" d="M15.00 14.95L15.22 15.59L15.90 15.61L15.36 16.02L15.56 16.67L15.00 16.28L14.44 16.67L14.64 16.02L14.10 15.61L14.78 15.59Z"/><path fill="#ffd52e" d="M12.65 14.32L12.87 14.96L13.55 14.98L13.01 15.39L13.21 16.04L12.65 15.65L12.09 16.04L12.29 15.39L11.75 14.98L12.43 14.96Z"/><path fill="#ffd52e" d="M10.93 12.60L11.15 13.24L11.83 13.26L11.29 13.67L11.49 14.32L10.93 13.93L10.37 14.32L10.57 13.67L10.03 13.26L10.71 13.24Z"/><path fill="#ffd52e" d="M10.30 10.25L10.52 10.89L11.20 10.91L10.66 11.32L10.86 11.97L10.30 11.58L9.74 11.97L9.94 11.32L9.40 10.91L10.08 10.89Z"/><path fill="#ffd52e" d="M10.93 7.90L11.15 8.54L11.83 8.56L11.29 8.97L11.49 9.62L10.93 9.23L10.37 9.62L10.57 8.97L10.03 8.56L10.71 8.54Z"/><path fill="#ffd52e" d="M12.65 6.18L12.87 6.82L13.55 6.84L13.01 7.25L13.21 7.90L12.65 7.51L12.09 7.90L12.29 7.25L11.75 6.84L12.43 6.82Z"/><path fill="#ffd52e" d="M15.00 5.55L15.22 6.19L15.90 6.21L15.36 6.62L15.56 7.27L15.00 6.88L14.44 7.27L14.64 6.62L14.10 6.21L14.78 6.19Z"/><path fill="#ffd52e" d="M17.35 6.18L17.57 6.82L18.25 6.84L17.71 7.25L17.91 7.90L17.35 7.51L16.79 7.90L16.99 7.25L16.45 6.84L17.13 6.82Z"/><path fill="#ffd52e" d="M19.07 7.90L19.29 8.54L19.97 8.56L19.43 8.97L19.63 9.62L19.07 9.23L18.51 9.62L18.71 8.97L18.17 8.56L18.85 8.54Z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-gb" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#22408f" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path d="M0 2 30 21M30 2 0 21" stroke="#fff" stroke-width="3.400"/><path d="M0 2 30 21M30 2 0 21" stroke="#d8223a" stroke-width="1.200"/><path fill="#fff" d="M1 8.9C6 6.5 10 6.7 15 8.5S24 10.7 29 8.1L29 13.1C24 15.7 20 15.3 15 13.5S6 11.5 1 13.9Z"/><path fill="#fff" d="M12.5 0h5v24h-5z"/><path fill="#d8223a" d="M1 10.0C6 7.6 10 7.8 15 9.6S24 11.8 29 9.2L29 12.0C24 14.7 20 14.2 15 12.4S6 10.4 1 12.8Z"/><path fill="#d8223a" d="M13.55 0h2.9v24h-2.9z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-tr" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#e3192d" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><circle cx="11" cy="11" r="4.200" fill="#fff"/><circle cx="12.200" cy="11" r="3.400" fill="#e3192d"/><path fill="#fff" d="M14.60 11.30L15.95 10.83L15.98 9.40L16.85 10.54L18.22 10.12L17.40 11.30L18.22 12.48L16.85 12.06L15.98 13.20L15.95 11.77Z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-il" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#fff" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path fill="#2456c4" d="M1 5.8C6 3.4 10 3.5 15 5.3S24 7.5 29 5.0L29 6.9C24 9.5 20 9.1 15 7.2S6 5.2 1 7.7Z"/><path fill="#2456c4" d="M1 15.2C6 12.8 10 13.1 15 14.8S24 17.1 29 14.4L29 16.3C24 18.9 20 18.5 15 16.8S6 14.7 1 17.1Z"/><path fill="none" stroke="#2456c4" stroke-width=".9" d="M15 8.300l2.700 4.500h-5.400zM15 14.500l2.700-4.500h-5.400z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol><symbol id="fl-cn" viewBox="0 0 30 23"><g clip-path="url(#flC)"><path fill="#e1251b" d="M1 4.1C6 1.7 10 1.9 15 3.7S24 5.9 29 3.3L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/><path fill="#ffde2e" d="M6.70 5.40L7.31 7.16L9.17 7.20L7.69 8.32L8.23 10.10L6.70 9.04L5.17 10.10L5.71 8.32L4.23 7.20L6.09 7.16Z"/><path fill="#ffde2e" d="M11.30 4.00L11.51 4.61L12.16 4.62L11.64 5.01L11.83 5.63L11.30 5.26L10.77 5.63L10.96 5.01L10.44 4.62L11.09 4.61Z"/><path fill="#ffde2e" d="M13.00 6.10L13.21 6.71L13.86 6.72L13.34 7.11L13.53 7.73L13.00 7.36L12.47 7.73L12.66 7.11L12.14 6.72L12.79 6.71Z"/><path fill="#ffde2e" d="M13.00 8.90L13.21 9.51L13.86 9.52L13.34 9.91L13.53 10.53L13.00 10.16L12.47 10.53L12.66 9.91L12.14 9.52L12.79 9.51Z"/><path fill="#ffde2e" d="M11.30 11.10L11.51 11.71L12.16 11.72L11.64 12.11L11.83 12.73L11.30 12.36L10.77 12.73L10.96 12.11L10.44 11.72L11.09 11.71Z"/><path fill="url(#flS)" d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z"/></g><path d="M1 4.2C6 1.8 10 2.0 15 3.8S24 6.0 29 3.4L29 17.8C24 20.4 20 20.0 15 18.2S6 16.2 1 18.6Z" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".5"/></symbol></svg>');
+    const FX_FLAG = { GEL: '🇬🇪', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', RUB: '🇷🇺', TRY: '🇹🇷', AMD: '🇦🇲', AZN: '🇦🇿', PLN: '🇵🇱', UAH: '🇺🇦', ILS: '🇮🇱', CNY: '🇨🇳' }, FX_FT = WINF ? {} : { ...FX_FLAG }; // FX_FT для мест, где может быть только текст
+    if (WINF) Object.entries({ GEL: 'ge', USD: 'us', EUR: 'eu', GBP: 'gb', RUB: 'ru', TRY: 'tr', AMD: 'am', AZN: 'az', PLN: 'pl', UAH: 'ua', ILS: 'il', CNY: 'cn' }).forEach(([k, c]) => { FX_FLAG[k] = flSvg(c); });
     const FX_SCALE = { RUB: 100, AMD: 100 };
     function fxLoad() {
       const d = { agg: {}, aggAt: 0, nbg: {}, nbgAt: 0, nbgDate: '', tried: 0, aggOk: null, fuel: {}, fuelAt: 0, fuTried: 0, fuOk: null, ui: { fuType: 'Euro Regular', fuSelf: false, fuLit: '40', mode: 'bill', rateCur: 'USD', from: 'USD', to: 'GEL', amt: '100', edit: 'from', side: 'sell', mBase: 'GEL', mAmt: '100', mMode: 'ex' } };
@@ -7827,7 +7847,7 @@ window.kvFly = (function () {
     function fxCurPicker(id, value, key, list = FX_ALL) {
       const el = $(id); if (!el) return;
       el.innerHTML = `<span class="fl">${FX_FLAG[value] || ''}</span><span>${value}</span>${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'}` +
-        `<select data-fx="${key}" aria-label="${value}">${list.map(c => `<option value="${c}" ${c === value ? 'selected' : ''}>${FX_FLAG[c] || ''} ${c} · ${esc(fxName(c))}</option>`).join('')}</select>`;
+        `<select data-fx="${key}" aria-label="${value}">${list.map(c => `<option value="${c}" ${c === value ? 'selected' : ''}>${FX_FT[c] ? FX_FT[c] + ' ' : ''}${c} · ${esc(fxName(c))}</option>`).join('')}</select>`;
     }
 
     function renderFxStatus() {
@@ -9013,11 +9033,11 @@ window.kvFly = (function () {
     }
     const FID_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M9 9v1.5M15 9v1.5M12 9v4.5h-1M9 16.2a4.6 4.6 0 0 0 6 0"/></svg>';
     const TH_ICONS = { system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg>', light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>', dark: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>' };
-    const LANG_FLAGS = { ka: '🇬🇪', ru: '🇷🇺', en: '🇬🇧', de: '🇩🇪' }, LANG_ORDER = ['ka', 'ru', 'en', 'de'], TH_ORDER = ['system', 'light', 'dark'];
+    const LANG_FLAGS = WINF ? { ka: flSvg('ge'), ru: flSvg('ru'), en: flSvg('gb'), de: flSvg('de') } : { ka: '🇬🇪', ru: '🇷🇺', en: '🇬🇧', de: '🇩🇪' }, LANG_ORDER = ['ka', 'ru', 'en', 'de'], TH_ORDER = ['system', 'light', 'dark'];
     function wlRender() {
       const w = $('welcome'); if (!w) return;
       $('wlLogo').src = $('appLogo').src;
-      $('wlLang').textContent = LANG_FLAGS[state.lang] || '🌐';
+      $('wlLang').innerHTML = LANG_FLAGS[state.lang] || '🌐';
       $('wlLang').dataset.v = LANG_ORDER[(LANG_ORDER.indexOf(state.lang) + 1) % LANG_ORDER.length];
       $('wlTheme').innerHTML = TH_ICONS[state.theme] || TH_ICONS.system;
       $('wlTheme').dataset.v = TH_ORDER[(TH_ORDER.indexOf(state.theme) + 1) % TH_ORDER.length];
@@ -10052,13 +10072,16 @@ window.kvFly = (function () {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '13.1', APP_DATE = '30.12.2026';
+    const APP_VER = '13.2', APP_DATE = '30.12.2026';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
+      ['screen', 'На компьютере Морской бой и Шашки во весь экран', 'კომპიუტერზე საზღვაო ბრძოლა და შაში მთელ ეკრანზე', 'Sea Battle and Checkers fill the computer screen', 'Schiffe versenken und Dame füllen den Bildschirm'],
+      ['star', 'Удержи значок профиля: только то, что важно сегодня', 'დააჭირე პროფილის ხატულას: მხოლოდ დღევანდელი მთავარი', 'Hold the profile icon: only what matters today', 'Profil-Symbol halten: nur was heute zählt'],
+      ['snow', 'Снег на карточках стал как настоящий', 'ბარათებზე თოვლი ნამდვილს დაემსგავსა', 'The snow on the cards looks real', 'Der Schnee auf den Karten sieht echt aus'],
       ['star', 'Новая заставка: логотип летит сквозь звёзды', 'ახალი სტარტი: ლოგო ვარსკვლავებს შორის მიფრინავს', 'New launch: the logo flies through the stars', 'Neuer Start: Das Logo fliegt durch die Sterne'],
       ['spark', 'В новогоднюю ночь загляни сюда ровно в полночь', 'საახალწლო ღამეს ზუსტად შუაღამისას შემოიხედე აქ', 'On New Year’s Eve, drop in right at midnight', 'Schau in der Silvesternacht genau um Mitternacht vorbei'],
       ['drop', 'На компьютере вместо стрелки живая капля', 'კომპიუტერზე ისრის ნაცვლად ცოცხალი წვეთია', 'On a computer the pointer is now a living drop', 'Am Computer ist der Mauszeiger jetzt ein lebendiger Tropfen'],
-      ['star', 'Одни данные на телефоне и компьютере: Профиль → Телефон и компьютер', 'ერთი მონაცემები ტელეფონსა და კომპიუტერზე: პროფილი → ტელეფონი და კომპიუტერი', 'The same data on phone and computer: Profile → Phone and computer', 'Gleiche Daten auf Handy und Computer: Profil → Handy und Computer'],
+      ['star', 'Одни данные на телефоне и компьютере: Профиль → Устройства → Новый вход', 'ერთი მონაცემები ტელეფონსა და კომპიუტერზე: პროფილი → მოწყობილობები → ახალი შესვლა', 'The same data on phone and computer: Profile → Devices → New sign-in', 'Gleiche Daten auf Geräte: Profil → Geräte → Neue Anmeldung'],
       ['grip', 'На компьютере Kvela теперь занимает весь экран', 'კომპიუტერზე Kvela ახლა მთელ ეკრანს იყენებს', 'On a computer Kvela now uses the whole screen', 'Am Computer nutzt Kvela jetzt den ganzen Bildschirm']
     ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
@@ -10165,7 +10188,7 @@ window.kvFly = (function () {
       };
       const money = (g, p) => (p * scale(g)).toLocaleString(LOCALES[state.lang] || 'ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: g.k === 'fuel' ? 2 : 4 }) + ' ₾';
       const fuName = c => t((FU_TYPES.find(x => x[0] === c) || [0, c])[1]);
-      const label = g => g.k === 'fuel' ? '⛽ ' + fuName(g.c) : FX_FLAG[g.c] + ' ' + (scale(g) > 1 ? scale(g) + ' ' + g.c : fxName(g.c));
+      const label = g => g.k === 'fuel' ? '⛽ ' + fuName(g.c) : (FX_FT[g.c] ? FX_FT[g.c] + ' ' : '') + (scale(g) > 1 ? scale(g) + ' ' + g.c : fxName(g.c));
       const val = () => { const v = parseFloat(String(f.v).replace(',', '.')); return v > 0 && v < 1000 ? v / scale(cur()) : null; };
       const inp = v => v.toFixed(2).replace('.', state.lang === 'en' ? '.' : ',');
       // цель по умолчанию рядом с текущей ценой, в выгодную сторону
@@ -10188,7 +10211,7 @@ window.kvFly = (function () {
         if (!f.v && b) suggest();
         $('sigTitle').textContent = t('sg_title_' + f.k); setSeg('sigSide', f.side); setSeg('sigMode', f.mode);
         const list = fuel ? FU_TYPES.filter(([k]) => !hasFuel() || (fx.fuel[k] || []).length).map(([k]) => k) : FX_CODES;
-        const name = c => fuel ? fuName(c) : `${FX_FLAG[c]} ${c} · ${fxName(c)}`;
+        const name = c => fuel ? fuName(c) : `${FX_FT[c] ? FX_FT[c] + ' ' : ''}${c} · ${fxName(c)}`;
         $('sigPick').innerHTML = `${fuel ? '' : `<span class="fl">${FX_FLAG[g.c]}</span>`}<span>${esc(fuel ? fuName(g.c) : g.c)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><select id="sigSel" aria-label="${esc(g.c)}">${list.map(c => `<option value="${c}" ${c === g.c ? 'selected' : ''}>${esc(name(c))}</option>`).join('')}</select>`;
         $('sigNow').softHTML = b ? `<b>${money(g, b.p)}</b>${t('sg_now')}${b.src ? ' · ' + logoI(b.src) + esc(b.src) : ''}${scale(g) > 1 ? ' · ' + t('fx_per', { n: scale(g) + ' ' + g.c }) : ''}` : esc(t(fxBusy || fuBusy ? 'fx_loading' : 'sg_nodata'));
         $('sigSide').classList.toggle('hidden', fuel); $('sigMode').classList.toggle('hidden', !fuel);
@@ -10847,7 +10870,7 @@ window.kvFly = (function () {
       top.after(th); th.after(lg);
       const row = document.createElement('button'); row.className = 'list-row lang-cur'; row.dataset.action = 'lang-toggle';
       $('meLang').before(row); $('meLang').classList.add('lang-list');
-      const LN = { ka: '🇬🇪&nbsp; ქართული', ru: '🇷🇺&nbsp; Русский', en: '🇬🇧&nbsp; English', de: '🇩🇪&nbsp; Deutsch' };
+      const LN = {}; $('meLang').querySelectorAll('button[data-v]').forEach(b => { const x = b.firstElementChild; if (WINF) x.innerHTML = LANG_FLAGS[b.dataset.v] + x.innerHTML.replace(/^[^&\s]*?(?=&nbsp;)/, ''); LN[b.dataset.v] = x.innerHTML; });
       const draw = () => { row.innerHTML = `<span>${LN[state.lang] || LN.ka}</span><span class="chev">›</span>`; };
       draw(); const _al2 = applyLang; applyLang = function () { _al2(); draw(); lg.classList.remove('open'); };
       actions['lang-toggle'] = () => { lg.classList.toggle('open'); haptic('light'); };
@@ -11064,14 +11087,15 @@ window.kvFly = (function () {
         const byId = id => tiles.find(x => x.dataset.v === id);
         const store = () => { try { localStorage.setItem(TK, JSON.stringify(cfg)); } catch (e) {} };
         const save = () => { cfg.o = order; cfg.w = { ...size }; store(); };
-        const lay = () => tiles.forEach(x => { const z = size[x.dataset.v]; x.style.order = order.indexOf(x.dataset.v); x.classList.toggle('wide', z > 0); x.classList.toggle('big', z === 2); });
+        const lay = () => tiles.forEach(x => { const z = size[x.dataset.v]; x.style.order = order.indexOf(x.dataset.v); x.classList.toggle('wide', z > 0); x.classList.toggle('big', z === 2); x.classList.toggle('full', z === 3); });
+        const cols = () => getComputedStyle(grid).gridTemplateColumns.split(' ').length;
         const box = x => ({ l: x.offsetLeft, t: x.offsetTop, w: x.offsetWidth, h: x.offsetHeight });
         // после каждой перерисовки сетки: вернуть уголки, порядок и размеры
         const mount = () => {
           tiles = [...grid.querySelectorAll('.game-tile')];
           order = (Array.isArray(cfg.o) ? cfg.o : []).filter((id, i, a) => byId(id) && a.indexOf(id) === i);
           tiles.forEach(x => { if (!order.includes(x.dataset.v)) order.push(x.dataset.v); });
-          size = {}; tiles.forEach(x => { const s = cfg.w && cfg.w[x.dataset.v]; size[x.dataset.v] = s == null ? (x.classList.contains('big') ? 2 : x.classList.contains('wide') ? 1 : 0) : Math.max(0, Math.min(2, Number(s) || 0)); });
+          size = {}; tiles.forEach(x => { const s = cfg.w && cfg.w[x.dataset.v]; size[x.dataset.v] = s == null ? (x.classList.contains('big') ? 2 : x.classList.contains('wide') ? 1 : 0) : Math.max(0, Math.min(3, Number(s) || 0)); });
           tiles.forEach(x => {
             if (x.querySelector('.rz')) return;
             const h = document.createElement('span'); h.className = 'rz'; h.setAttribute('role', 'button'); h.setAttribute('aria-label', t('ap_size'));
@@ -11107,8 +11131,8 @@ window.kvFly = (function () {
           if (g.kind === 'size') {
             g.pw += (g.tw - g.pw) * k; g.ph += (g.th - g.ph) * k;
             if (g.up && Math.abs(g.tw - g.pw) + Math.abs(g.th - g.ph) < .004) { clear(x); g = null; return; }
-            const [A, B, C] = g.P, m = (a, b, q) => a + (b - a) * q, at = key => m(m(A[key], B[key], g.pw), C[key] + (g.pw < 1 ? (m(A[key], B[key], g.pw) - B[key]) : 0), g.ph), n = box(x), c01 = v => Math.max(0, Math.min(1, v));
-            x.style.width = m(A.w, B.w, g.pw) + 'px'; x.style.height = m(B.h, C.h, g.ph) + 'px';
+            const far = g.pw > 1 && g.t2, A = far ? g.P[1] : g.P[0], B = far ? g.P[3] : g.P[1], C = g.P[2], pw = far ? g.pw - 1 : g.pw, m = (a, b, q) => a + (b - a) * q, at = key => m(m(A[key], B[key], pw), C[key] + (g.pw < 1 ? (m(A[key], B[key], pw) - B[key]) : 0), g.ph), n = box(x), c01 = v => Math.max(0, Math.min(1, v));
+            x.style.width = m(A.w, B.w, pw) + 'px'; x.style.height = m(B.h, C.h, g.ph) + 'px';
             x.style.setProperty('--p', c01(g.pw)); x.style.setProperty('--q', c01(g.ph));
             x.style.transform = `translate(${at('l') - n.l}px, ${at('t') - n.t}px)`;
           } else {
@@ -11127,7 +11151,7 @@ window.kvFly = (function () {
           const pos = {}, busy = new Set(), cw = (q.w - q.gap * (q.n - 1)) / q.n;
           ord.forEach(id => {
             if (q.off.has(id)) return;
-            const cs = size[id] ? 2 : 1, rs = size[id] === 2 ? 2 : 1;
+            const cs = size[id] === 3 ? q.n : size[id] ? 2 : 1, rs = size[id] === 2 ? 2 : 1;
             for (let r = 0; ; r++) for (let c = 0; c + cs <= q.n; c++) {
               let ok = true; for (let i = 0; i < rs; i++) for (let j = 0; j < cs; j++) if (busy.has((r + i) * 99 + c + j)) ok = false;
               if (!ok) continue;
@@ -11157,17 +11181,17 @@ window.kvFly = (function () {
           g.n = box(x); save(); haptic('select');
         };
         const startSize = (x, e) => {
-          const id = x.dataset.v, was = size[id], keep = order.slice();
+          const id = x.dataset.v, was0 = size[id], keep = order.slice();
           // куда плитка встанет в каждом размере; из правой колонки она растёт влево и остаётся в своём ряду
           const S0 = box(x); let wo = keep;
-          if (!was && S0.l > 4) { const nb = tiles.find(y => y !== x && y.offsetWidth && y.offsetTop === S0.t && y.offsetLeft < S0.l); if (nb) { wo = keep.filter(v => v !== id); wo.splice(wo.indexOf(nb.dataset.v), 0, id); } }
+          if (!was0 && S0.l > 4) { const nb = tiles.find(y => y !== x && y.offsetWidth && y.offsetTop === S0.t && y.offsetLeft < S0.l); if (nb) { wo = keep.filter(v => v !== id); wo.splice(wo.indexOf(nb.dataset.v), 0, id); } }
           const at = (z, o) => { size[id] = z; order = o; lay(); return box(x); };
-          const P = [at(0, keep), at(1, wo), at(2, wo)]; at(was, keep);
+          const N4 = cols() > 2, P = [at(0, keep), at(1, wo), at(2, wo)]; P.push(N4 ? at(3, wo) : P[1]); const was = was0 === 3 && !N4 ? 1 : was0; at(was0, keep);
           if (window.tileInfo) window.tileInfo(x, true);
           const gap = Math.abs((P[1].l + P[1].w) - (P[0].l + P[0].w)), room = innerWidth - e.clientX - 2;
           const travel = was ? Math.max(60, gap) : gap > 40 ? gap : Math.max(18, Math.min(80, room));
-          const w0 = was ? 1 : 0, h0 = was === 2 ? 1 : 0;
-          g = { kind: 'size', el: x, pid: e.pointerId, x0: e.clientX, y0: e.clientY, P, so: keep, wo, travel, was, w0, h0, pw: w0, ph: h0, tw: w0, th: h0, run: true, last: 0 };
+          const w0 = was === 3 ? 2 : was ? 1 : 0, h0 = was === 2 ? 1 : 0, t2 = N4 ? Math.max(90, Math.min(P[3].w - P[1].w, was === 3 ? 1e9 : room)) : 0;
+          g = { kind: 'size', el: x, pid: e.pointerId, x0: e.clientX, y0: e.clientY, P, t2, so: keep, wo, travel, was, w0, h0, pw: w0, ph: h0, tw: w0, th: h0, run: true, last: 0 };
           x.style.zIndex = 5; x.style.justifySelf = 'start'; x.style.alignSelf = 'start'; x.querySelector('.rz').classList.add('on');
           haptic('light'); requestAnimationFrame(loop);
         };
@@ -11193,16 +11217,18 @@ window.kvFly = (function () {
           if (g.kind === 'move') { g.dx = dx; g.dy = dy; return; }
           if (Math.abs(dx) > 5 || Math.abs(dy) > 5) g.drag = true;
           let pw = g.w0 + dx / g.travel, ph = g.h0 + dy / 128;
+          if (g.t2) { const a = g.w0 === 2 ? g.t2 : g.w0 === 1 ? 0 : -g.travel, u = a + dx; pw = u > 0 ? 1 + u / g.t2 : 1 + u / g.travel; if (g.was === 2) pw = Math.min(pw, 1); } // вправо от двойной начинается весь ряд
           if (g.was === 2) { if (pw < 1) ph = Math.min(ph, pw); } else pw = Math.max(pw, Math.min(ph, 1)); // вниз растёт и вширь, влево сжимается целиком
-          const soft = p => p < 0 ? -.05 * Math.tanh(-p * 2) : p > 1 ? 1 + .012 * Math.tanh((p - 1) * 2) : p; // за пределами размеров плитка чуть пружинит
-          g.tw = soft(pw); g.th = ph < 0 ? 0 : soft(ph);
-          const z = size[g.el.dataset.v]; setSize(ph > (z === 2 ? .45 : .55) ? 2 : pw > (z ? .45 : .55) ? 1 : 0);
+          const soft = (p, x = 1) => p < 0 ? -.05 * Math.tanh(-p * 2) : p > x ? x + .012 * Math.tanh((p - x) * 2) : p; // за пределами размеров плитка чуть пружинит
+          if (g.t2 && pw > 1.3 && pw - 1 > ph) ph = 0; else if (ph > .3) pw = Math.min(pw, 1);
+          g.tw = soft(pw, g.t2 && ph <= .3 ? 2 : 1); g.th = ph < 0 ? 0 : soft(ph);
+          const z = size[g.el.dataset.v]; setSize(ph > (z === 2 ? .45 : .55) ? 2 : g.t2 && pw > (z === 3 ? 1.4 : 1.5) ? 3 : pw > (z ? .45 : .55) ? 1 : 0);
         });
         const up = e => {
           clearTimeout(hold);
           if (!g || g.pid !== e.pointerId || g.up) return;
           if (g.kind === 'wait') { g = null; return; }
-          if (g.kind === 'size') { if (!g.drag && e.type === 'pointerup') setSize((g.was + 1) % 3); const z = size[g.el.dataset.v]; g.tw = z ? 1 : 0; g.th = z === 2 ? 1 : 0; g.el.querySelector('.rz').classList.remove('on'); }
+          if (g.kind === 'size') { if (!g.drag && e.type === 'pointerup') setSize((g.was + 1) % (g.t2 ? 4 : 3)); const z = size[g.el.dataset.v]; g.tw = z === 3 && g.t2 ? 2 : z ? 1 : 0; g.th = z === 2 ? 1 : 0; g.el.querySelector('.rz').classList.remove('on'); }
           else { g.moved = 0; reorder(g.el, performance.now()); }
           g.up = true;
         };
@@ -12574,7 +12600,9 @@ window.kvFly = (function () {
       const drawNow = () => { drawHome(); drawMatch(); drawTeam(); drawMan(); drawTab(); drawSearch(); };
       let drawT = 0; const draw = () => { if (!drawT) drawT = setTimeout(() => { drawT = 0; drawNow(); }, 60); }; // ответы приходят пачками, экран обновляем один раз
 
-      window.ftInfo = () => { const l = all().filter(live).sort((a, b) => rate(b) - rate(a)), m = l[0] || nextM(); return m ? { live: live(m), over: over(m), a: tn(m.h, m.l), b: tn(m.a, m.l), sc: played(m) ? `${m.h.s || 0}:${m.a.s || 0}` : '', k: live(m) ? clock(m) : '', t: at(m), when: `${dt(at(m), { day: 'numeric', month: 'short' })}, ${hm(at(m))}`, la: logo(m.h), lb: logo(m.a) } : null; };
+      const ftCard = m => m ? { live: live(m), over: over(m), a: tn(m.h, m.l), b: tn(m.a, m.l), sc: played(m) ? `${m.h.s || 0}:${m.a.s || 0}` : '', k: live(m) ? clock(m) : '', t: at(m), when: `${dt(at(m), { day: 'numeric', month: 'short' })}, ${hm(at(m))}`, la: logo(m.h), lb: logo(m.a) } : null;
+      window.ftInfo = () => { const l = all().filter(live).sort((a, b) => rate(b) - rate(a)); return ftCard(l[0] || nextM()); };
+      window.ftToday = () => { const d = new Date().toDateString(); return ftCard(all().filter(m => !over(m) && (live(m) || new Date(at(m)).toDateString() === d)).sort((a, b) => (live(b) ? 1 : 0) - (live(a) ? 1 : 0) || rate(b) - rate(a) || at(a) - at(b))[0]); }; // самый важный из сегодняшних
 
       /* ---- окна: смахивание возвращает туда, откуда пришли, даже если окно встретилось дважды ---- */
       const NAV = { ftMatch: { get: () => cur, set: v => { cur = v; } }, ftTeam: { get: () => team, set: v => { team = v; } }, ftMan: { get: () => man, set: v => { man = v; } }, ftTab: { get: () => tab, set: v => { tab = v; } } }, B = id => $(id + 'B');
@@ -13462,10 +13490,10 @@ window.kvFly = (function () {
     /* ===== 11.9: удержать свой значок внизу: «Сейчас», всё важное одним взглядом. Не отрывая пальца, можно довести до строки и отпустить: она откроется ===== */
     {
       const T = {
-        ru: { hi: ['Доброй ночи', 'Доброе утро', 'Добрый день', 'Добрый вечер'], sell: 'лучше сдать: {x}', live: 'идёт сейчас', ny: 'До Нового года', buy: 'Купить', nyw: 'С Новым годом!', today: 'сегодня', tom: 'завтра', d: ['день', 'дня', 'дней'], h: ['час', 'часа', 'часов'], it: ['покупка', 'покупки', 'покупок'] },
-        ka: { hi: ['ღამე მშვიდობისა', 'დილა მშვიდობისა', 'გამარჯობა', 'საღამო მშვიდობისა'], sell: 'საუკეთესო გასაყიდად: {x}', live: 'ახლა მიდის', ny: 'ახალ წლამდე', buy: 'საყიდელი', nyw: 'გილოცავ ახალ წელს!', today: 'დღეს', tom: 'ხვალ', d: ['დღე', 'დღე', 'დღე'], h: ['საათი', 'საათი', 'საათი'], it: ['ნივთი', 'ნივთი', 'ნივთი'] },
-        en: { hi: ['Good night', 'Good morning', 'Good afternoon', 'Good evening'], sell: 'best to sell at {x}', live: 'live now', ny: 'Until New Year', buy: 'To buy', nyw: 'Happy New Year!', today: 'today', tom: 'tomorrow', d: ['day', 'days', 'days'], h: ['hour', 'hours', 'hours'], it: ['item', 'items', 'items'] },
-        de: { hi: ['Gute Nacht', 'Guten Morgen', 'Guten Tag', 'Guten Abend'], sell: 'am besten verkaufen: {x}', live: 'läuft gerade', ny: 'Bis Neujahr', buy: 'Einkaufen', nyw: 'Frohes neues Jahr!', today: 'heute', tom: 'morgen', d: ['Tag', 'Tage', 'Tage'], h: ['Stunde', 'Stunden', 'Stunden'], it: ['Artikel', 'Artikel', 'Artikel'] }
+        ru: { hi: ['Доброй ночи', 'Доброе утро', 'Добрый день', 'Добрый вечер'], sell: 'лучше сдать: {x}', live: 'идёт сейчас', ny: 'До Нового года', buy: 'Купить', deal: 'Выгодно:', nyw: 'С Новым годом!', today: 'сегодня', tom: 'завтра', d: ['день', 'дня', 'дней'], h: ['час', 'часа', 'часов'], it: ['покупка', 'покупки', 'покупок'] },
+        ka: { hi: ['ღამე მშვიდობისა', 'დილა მშვიდობისა', 'გამარჯობა', 'საღამო მშვიდობისა'], sell: 'საუკეთესო გასაყიდად: {x}', live: 'ახლა მიდის', ny: 'ახალ წლამდე', buy: 'საყიდელი', deal: 'ხელსაყრელი ფასი:', nyw: 'გილოცავ ახალ წელს!', today: 'დღეს', tom: 'ხვალ', d: ['დღე', 'დღე', 'დღე'], h: ['საათი', 'საათი', 'საათი'], it: ['ნივთი', 'ნივთი', 'ნივთი'] },
+        en: { hi: ['Good night', 'Good morning', 'Good afternoon', 'Good evening'], sell: 'best to sell at {x}', live: 'live now', ny: 'Until New Year', buy: 'To buy', deal: 'Great price:', nyw: 'Happy New Year!', today: 'today', tom: 'tomorrow', d: ['day', 'days', 'days'], h: ['hour', 'hours', 'hours'], it: ['item', 'items', 'items'] },
+        de: { hi: ['Gute Nacht', 'Guten Morgen', 'Guten Tag', 'Guten Abend'], sell: 'am besten verkaufen: {x}', live: 'läuft gerade', ny: 'Bis Neujahr', buy: 'Einkaufen', deal: 'Top-Preis:', nyw: 'Frohes neues Jahr!', today: 'heute', tom: 'morgen', d: ['Tag', 'Tage', 'Tage'], h: ['Stunde', 'Stunden', 'Stunden'], it: ['Artikel', 'Artikel', 'Artikel'] }
       }, L = () => T[state.lang] || T.ru;
       const num_ = (n, w) => `${n} ${state.lang === 'ru' ? (n % 10 === 1 && n % 100 !== 11 ? w[0] : n % 10 > 1 && n % 10 < 5 && !(n % 100 > 11 && n % 100 < 15) ? w[1] : w[2]) : n === 1 ? w[0] : w[1]}`;
       const when = ms => { const a = new Date(ms), z = new Date(), d = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(z.getFullYear(), z.getMonth(), z.getDate())) / 864e5), h = `${String(a.getHours()).padStart(2, '0')}:${String(a.getMinutes()).padStart(2, '0')}`; return `${d === 0 ? L().today : d === 1 ? L().tom : fmtOf('DateTimeFormat', { weekday: 'short', day: 'numeric', month: 'short' }).format(a)}, ${h}`; };
@@ -13473,19 +13501,27 @@ window.kvFly = (function () {
       const rows = () => {
         const l = L(), o = [], now = Date.now(), add = (ic, a, b, run) => o.push({ ic, a, b, run }), safe = f => { try { f(); } catch (e) {} };
         safe(() => { const d = new Date(), y = d.getMonth() === 11 ? new Date(d.getFullYear() + 1, 0, 1) : null; if (y) { const h = Math.floor((y - d) / 36e5), n = Math.floor(h / 24); add('cal', l.ny, [n && num_(n, l.d), (n < 3 || !n) && num_(h % 24, l.h)].filter(Boolean).join(' '), null); } else if (d.getMonth() === 0 && d.getDate() < 3) add('cal', l.nyw, '', null); });
-        safe(() => { const c = fxUi().rateCur, r = fxBest(c, 'sell'); if (r) add('fx', `${(FX_SCALE[c] || 1) > 1 ? FX_SCALE[c] + ' ' : ''}${c} ${fxRateFmt(c, r.rate)} ₾`, r.nbg ? t('fx_by_nbg') : l.sell.replace('{x}', r.source), () => { showTab('order'); actions['order-mode']($('modeSeg').querySelector('[data-v="fx"]')); }); });
-        safe(() => { const z = [ftInfo(), ufcInfo()].map((x, i) => x && !x.over && x.a && { x, i }).filter(Boolean).sort((p, q) => (q.x.live ? 1 : 0) - (p.x.live ? 1 : 0) || p.x.t - q.x.t)[0]; if (z && z.x.t < now + 14 * 864e5) add('sport', `${z.x.a} – ${z.x.b}`, z.x.live ? [z.x.sc, l.live].filter(Boolean).join(' · ') : when(z.x.t), () => { sportSet(z.i ? 'ufcSheet' : 'ftSheet'); app('sport')(); }); });
-        safe(() => { const z = mv.items.map(it => { const n = srNext(it); return n && n.t > now ? { it, n } : null; }).filter(Boolean).sort((p, q) => p.n.t - q.n.t)[0]; if (z) add('mvSheet', mvTitle(z.it), `${when(z.n.t)} · ${t('sr_se', z.n)}`, () => { app('mvSheet')(); setTimeout(() => { if (!mvFind(z.it.id)) return; mv.tab = 'now'; renderMovies(); mvOpen(z.it.id); }, 420); }); });
+        const day0 = ms => { const a = new Date(ms), z = new Date(); return Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(z.getFullYear(), z.getMonth(), z.getDate())) / 864e5); };
+        safe(() => { const r = fxBest('USD', 'sell'); if (r) add('fx', `${fxName('USD')} ${fxRateFmt('USD', r.rate)} ₾`, r.nbg ? t('fx_by_nbg') : l.sell.replace('{x}', r.source), () => { showTab('order'); actions['order-mode']($('modeSeg').querySelector('[data-v="fx"]')); }); });
+        // спорт только сегодняшний; бои, что начнутся этой ночью до шести утра, тоже сегодняшние
+        const game = (x, i) => { if (x && !x.over && x.a) add(i ? 'sport' : 'ball', `${x.a} – ${x.b}`, x.live ? [x.sc, l.live].filter(Boolean).join(' · ') : when(x.t), () => { sportSet(i ? 'ufcSheet' : 'ftSheet'); app('sport')(); }); };
+        safe(() => game(ftToday(), 0));
+        safe(() => { const x = ufcInfo(); if (x && (x.live || day0(x.t - 6 * 36e5) === 0 || day0(x.t) === 0)) game(x, 1); });
+        safe(() => { const z = mv.items.map(it => { const n = srNext(it); return n && n.t > now && day0(n.t) < 2 ? { it, n } : null; }).filter(Boolean).sort((p, q) => p.n.t - q.n.t)[0]; if (z) add('mvSheet', mvTitle(z.it), `${when(z.n.t)} · ${t('sr_se', z.n)}`, () => { app('mvSheet')(); setTimeout(() => { if (!mvFind(z.it.id)) return; mv.tab = 'now'; renderMovies(); mvOpen(z.it.id); }, 420); }); });
+        // товар из уведомлений (и продукты, и техника) подешевел до цены, которую человек сам назвал: показываем самый выгодный
+        safe(() => { const w = JSON.parse(localStorage.getItem('kvela_sales_watch') || '[]').filter(x => x && x.price != null && x.price <= x.target && now - (x.at || 0) < 864e5).sort((a, b) => a.price / a.target - b.price / b.target)[0]; if (w) add('salesSheet', w.name, `${l.deal} ${Number(w.price).toFixed(2)} ₾`, () => kvWatchOpen()); });
         safe(() => { const w = JSON.parse(localStorage.getItem('kvela_sales_list') || '[]'), n = (Array.isArray(w) ? w : Object.values(w)).filter(x => x && !x.done).length; if (n) add('list', l.buy, num_(n, l.it), () => actions['tw-list']()); });
         return o;
       };
-      const ov = document.createElement('div'); ov.id = 'nowBox'; ov.innerHTML = '<div class="nb-c"></div>'; document.body.append(ov); const card = ov.firstChild, me = $('meBtn'); let R = [], g = null, eat = 0, hot = -1;
+      const ov = document.createElement('div'); ov.id = 'nowBox'; ov.innerHTML = '<div class="nb-c"></div>'; document.body.append(ov); const card = ov.firstChild, me = $('meBtn'); let R = [], g = null, eat = 0, hot = -1, tick = 0;
       const shut = () => { ov.classList.remove('show'); document.body.classList.remove('now-z'); };
       // пасхалка: зимой из значка вылетают снежинки
       const burst = r => { const m = new Date().getMonth(); if ((m !== 11 && m > 1) || matchMedia('(prefers-reduced-motion: reduce)').matches) return; for (let i = 0; i < 16; i++) { const f = document.createElement('i'), a = Math.PI * (1.02 + .72 * Math.random()), d = 90 + Math.random() * 170, z = 9 + Math.random() * 10; f.className = 'nb-f'; f.style.cssText = `left:${r.left + r.width / 2 - z / 2}px;top:${r.top + r.height / 2 - z / 2}px;width:${z}px;height:${z}px`; ov.append(f); f.animate([{ transform: 'translate3d(0,0,0) scale(.3)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate3d(${Math.cos(a) * d}px, ${Math.sin(a) * d}px, 0) rotate(${Math.random() * 300 - 150}deg) scale(1)`, opacity: 0 }], { duration: 900 + Math.random() * 700, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'both' }); setTimeout(() => f.remove(), 1700); } };
       const open = () => {
         if (sheetStack.length) while (sheetStack.length) closeSheet(sheetStack[sheetStack.length - 1]); R = rows(); hot = -1; const h = new Date().getHours(), r = me.getBoundingClientRect();
-        card.innerHTML = `<div class="nb-h">${esc(L().hi[h < 5 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3])}${meName ? ', ' + esc(meName) : ''}</div>` + R.map((x, i) => `<button class="nb-r" data-i="${i}"${x.run ? '' : ' disabled'}><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${x.ic}"/></svg><span><b>${esc(x.a)}</b>${x.b ? `<small>${esc(x.b)}</small>` : ''}</span>${x.run ? '<em>›</em>' : ''}</button>`).join('');
+        const fill = () => { card.innerHTML = `<div class="nb-h">${esc(L().hi[h < 5 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3])}${meName ? ', ' + esc(meName) : ''}</div>` + R.map((x, i) => `<button class="nb-r" data-i="${i}"${x.run ? '' : ' disabled'}><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${x.ic}"/></svg><span><b>${esc(x.a)}</b>${x.b ? `<small>${esc(x.b)}</small>` : ''}</span>${x.run ? '<em>›</em>' : ''}</button>`).join(''); }; fill();
+        // курс прямо сейчас: просим свежий и меняем строки, если что-то обновилось, пока карточка открыта
+        try { fxMaybeRefresh(); } catch (e) {} const key = () => JSON.stringify(R); let was = key(); clearInterval(tick); tick = setInterval(() => { if (!ov.classList.contains('show')) return clearInterval(tick); if (hot >= 0) return; const p = R; R = rows(); const k = key(); if (k === was) R = p; else { was = k; fill(); } }, 1000);
         ov.style.setProperty('--b', innerHeight - r.top + 14 + 'px'); card.style.transformOrigin = `${r.left + r.width / 2 - card.offsetLeft}px ${isDk() ? r.top + r.height / 2 - card.offsetTop + 'px' : `calc(100% + ${14 + r.height / 2}px)`}`;
         document.body.classList.add('now-z'); void card.offsetWidth; ov.classList.add('show'); haptic('medium'); burst(r);
       };
@@ -13534,7 +13570,7 @@ window.kvFly = (function () {
         const q = g; Object.assign(q, find(q.t) || {}); if (!q.seg || !q.el) { g = null; return; }
         q.bs = btns(q.seg); q.i = q.bs.findIndex(b => b.classList.contains('on')); q.th = q.seg.querySelector(':scope > :is(.seg-thumb, i)'); if (q.bs.length < 2 || q.i < 0 || !q.th) { g = null; return; }
         const f = document.activeElement; if (f && f.matches('input, textarea')) f.blur(); if (typeof closeOpenRow === 'function') closeOpenRow();
-        q.on = true; q.x0 = e.clientX; q.W = q.el.offsetWidth + 32; q.tw = q.bs[1].getBoundingClientRect().left - q.bs[0].getBoundingClientRect().left; q.el.style.willChange = 'transform'; document.documentElement.classList.add('pg'); if (q.sheet) q.sheet.classList.add('pg-s');
+        q.on = true; q.x0 = e.clientX; q.W = q.sheet ? q.el.offsetWidth + 32 : Math.max(q.el.offsetWidth + 32, Math.ceil((innerWidth + q.el.offsetWidth) / 2) + 24 * (innerWidth > 700)); q.tw = q.bs[1].getBoundingClientRect().left - q.bs[0].getBoundingClientRect().left; q.el.style.willChange = 'transform'; document.documentElement.classList.add('pg'); if (q.sheet) q.sheet.classList.add('pg-s');
       };
       const draw = () => {
         const q = g; if (!q || !q.on) return; q.raf = 0; const d = q.dx > 0 ? 1 : -1, has = q.bs[q.i - d]; if (q.dx) side(d);
@@ -13550,7 +13586,7 @@ window.kvFly = (function () {
       const fin = e => {
         const q = g; if (!q || e.pointerId !== q.pid) return; if (!q.on) { g = null; return; } cancelAnimationFrame(q.raf); draw(); g = null; eat = Date.now();
         const a = q.pts[0], z = q.pts[q.pts.length - 1], v = a && z[0] - a[0] > 8 && e.timeStamp - z[0] < 80 ? (z[1] - a[1]) / (z[0] - a[0]) : 0, d = q.dx > 0 ? 1 : -1, b = q.bs[q.i - d];
-        const yes = e.type === 'pointerup' && b && v * d > -.15 && (Math.abs(q.dx) > q.W * .3 || v * d > .3 && Math.abs(q.dx) > 24);
+        const yes = e.type === 'pointerup' && b && v * d > -.15 && (Math.abs(q.dx) > Math.min(q.W * .3, 260) || v * d > .3 && Math.abs(q.dx) > 24);
         const over = () => { if (scrollX) window.scrollTo(0, scrollY); document.documentElement.classList.remove('pg'); if (q.sheet) q.sheet.classList.remove('pg-s'); q.th.style.translate = ''; q.th.style.transition = ''; clean(q.el); };
         let tm; const last = fn => { end = () => { clearTimeout(tm); end = null; fn(); }; }; const ms = yes ? Math.max(200, Math.min(360, (q.W - Math.abs(q.x)) / Math.max(1.1, Math.abs(v)))) : 440;
         if (!yes) { const tr = `transform ${ms}ms ${BACK}`; put(q.el, 0, 0, tr); if (q.pk) put(q.pk, -d * q.W, scrollY, tr); thumb(q, 0, `translate ${ms}ms ${BACK}`); last(() => { if (q.pk) { q.pk.classList.add('hidden'); clean(q.pk); } over(); }); tm = setTimeout(() => end && end(), ms + 20); return; }
@@ -14242,12 +14278,13 @@ window.kvFly = (function () {
           const q = items[Number(el.dataset.i)]; if (!q) return;
           if (q.type === 'sr') { akSer.open(q.a.k); return; }
           if (q.type === 'sg') { actions['sig-open']({ dataset: { v: q.a.k } }); return; }
-          if (q.type === 'wt') { actions['open-app']({ dataset: { v: 'salesSheet' } }); let n = 0; (function w() { const f = document.querySelector('#salesWrap iframe'), b = f && f.contentDocument && f.contentDocument.getElementById('wBell'); if (b && f.contentWindow.akListSync) return b.click(); if (++n < 60) setTimeout(w, 100); })(); return; }
+          if (q.type === 'wt') { kvWatchOpen(); return; }
           const a = q.a; if (a.k === 'uf') return;
           try { if (a.k === 'uc') await akUfc.load(); else await akFt.load(); } catch (e) {}
           akAlerts.open(a.k, a.id);
         }
       });
+      window.kvWatchOpen = () => { actions['open-app']({ dataset: { v: 'salesSheet' } }); let n = 0; (function w() { const f = document.querySelector('#salesWrap iframe'), b = f && f.contentDocument && f.contentDocument.getElementById('wBell'); if (b && f.contentWindow.akListSync) return b.click(); if (++n < 60) setTimeout(w, 100); })(); };
       const isOpenMe = () => $('meSheet').classList.contains('open'), om = actions['open-me']; actions['open-me'] = el => { draw('soft'); om(el); setTimeout(() => { if (isOpenMe()) need(); }, 1200); };
       const mo = new MutationObserver(() => { if ($('meSheet').classList.contains('open')) draw('soft'); });
       ['alSheet', 'sigSheet', 'salesSheet', 'mvActSheet'].forEach(id => mo.observe($(id), { attributes: true, attributeFilter: ['class'] }));
@@ -14691,16 +14728,36 @@ window.kvFly = (function () {
         document.body.append(b);
         const H = document.documentElement.classList, css = document.createElement('style'); document.head.append(css);
         // снег ложится на карточки каждый раз в новых местах: при запуске и при возвращении в приложение
-        const cap = (k, w, x) => { const c = w / 100; return [`var(--cap${k})`, `${x} ${(8 - 8 * c).toFixed(1)}px`, `${w.toFixed(0)}px ${(24 * c).toFixed(1)}px`]; };
+        // сугробы 13.2: форма каждый раз новая. Гладкая шапка по скруглению карточки, снизу голубая тень, по краям отдельные крупинки
+        const DR = [], drifts = () => {
+          DR.length = 0; let o = ['', ''];
+          for (let n = 0; n < 12; n++) {
+            const kind = n < 4 ? 'L' : n < 8 ? 'R' : 'M', w = Math.round(kind === 'M' ? rnd(90, 230) : rnd(96, 210)), R = 26, top = rnd(5, 8.5), a = rnd(0, 9), b = rnd(0, 9), peak = kind === 'M' ? rnd(.3, .7) : rnd(.16, .34);
+            const sm = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, edge = x => kind !== 'M' && x < R ? 10 + R - Math.sqrt(Math.max(0, R * R - (R - x) * (R - x))) : 10;
+            const x0 = kind === 'M' ? 1 : 4.5, h = x => { const u = (x - x0) / (w - 2 - x0), e = u < peak ? sm(u / peak) : Math.pow(1 - sm((u - peak) / (1 - peak)), 1.15); return Math.max(0, e) * top * (.8 + .16 * Math.sin(x / 13 + a) + .1 * Math.sin(x / 5.3 + b)); };
+            const U = [], D = []; for (let x = x0; x <= w - 2; x += 3) { const q = h(x), y = edge(x), lean = kind !== 'M' && x < R ? (R - x) / R * q * .35 : 0; U.push([x - lean, y - q]); D.push([x, y + Math.min(3.4, q * .34) * (.75 + .5 * Math.sin(x / 7 + b) * Math.sin(x / 17 + a)) + .3]); }
+            const X = v => (kind === 'R' ? w - v : v).toFixed(1), line = l => l.map((p, i) => i ? `Q${X(l[i - 1][0])} ${l[i - 1][1].toFixed(1)} ${X((l[i - 1][0] + p[0]) / 2)} ${((l[i - 1][1] + p[1]) / 2).toFixed(1)}` : '').join(''), body = d => `M${X(U[0][0])} ${U[0][1].toFixed(1)}${line(U)}L${D.slice().reverse().map(p => X(p[0]) + ' ' + (p[1] + d).toFixed(1)).join('L')}Z`;
+            let g = ''; for (let i = 0; i < 7; i++) { const x = i < 5 ? w - rnd(0, 26) : rnd(R, w); g += `<circle cx="${X(x)}" cy="${(edge(x) - rnd(-.6, .8)).toFixed(1)}" r="${rnd(.4, .95).toFixed(2)}"/>`; }
+            [['#ffffff', '#eaf1fb', '#b4c7e4', '#050a18', .42], ['#ffffff', '#e6eefa', '#a3b9dc', '#4f6fa8', .3]].forEach((c, k) => {
+              const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="40" viewBox="0 0 ${w} 40"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="14"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient><filter id="b" x="-5%" y="-40%" width="110%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><path d="${body(1.8)}" fill="${c[3]}" opacity="${c[4]}" filter="url(#b)"/><path d="${body(0)}" fill="url(#g)"${k ? ' stroke="#9fb6da" stroke-width=".5" stroke-opacity=".7"' : ''}/><g fill="${k ? '#c3d3ec' : '#fff'}" opacity=".9">${g}</g></svg>`;
+              o[k] += `--sn${n}:url("data:image/svg+xml,${encodeURIComponent(svg)}");`;
+            });
+            DR.push({ n, kind, w });
+          }
+          let e = $('kvDrift'); if (!e) { e = document.createElement('style'); e.id = 'kvDrift'; document.head.append(e); }
+          e.textContent = `html{${o[0]}}html[data-theme="light"]{${o[1]}}`;
+        };
+        const cap = (k, x) => { const l = DR.filter(d => d.kind === k), d = l[Math.random() * l.length | 0]; return [`var(--sn${d.n})`, `${x} 0`, `${d.w}px 40px`]; };
         const heap = () => {
           const l = [], v = Math.random();
-          if (v < .16) return ''; // эта карточка без снега
-          if (v < .72) { const right = Math.random() < .5; l.push(cap(right ? 'R' : 'L', rnd(74, 116), right ? '100%' : '0')); if (v < .3) l.push(cap(right ? 'L' : 'R', rnd(66, 86), right ? '0' : '100%')); }
-          if (v > .55) l.push(cap('M', rnd(54, 118), rnd(26, 74).toFixed(0) + '%'));
+          if (v < .14) return ''; // эта карточка без снега
+          if (v < .74) { const right = Math.random() < .5; l.push(cap(right ? 'R' : 'L', right ? '100%' : '0')); if (v < .3) l.push(cap(right ? 'L' : 'R', right ? '0' : '100%')); }
+          if (v > .55) l.push(cap('M', rnd(28, 72).toFixed(0) + '%'));
           return [0, 1, 2].map(i => ['background-image', 'background-position', 'background-size'][i] + ':' + l.map(c => c[i]).join(',')).join(';') + `;--sd:${rnd(0, 4).toFixed(1)}s`;
         };
         let snT = 0;
         const pile = () => {
+          drifts();
           const ids = new Set(['appGrid', 'gameGrid']); document.querySelectorAll('.card').forEach(c => { if (c.parentElement.id && !c.closest('.sheet')) ids.add(c.parentElement.id); });
           let o = ''; const add = (sel, n) => { for (let k = 1; k <= n; k++) { const h = heap(); if (h) o += `html.snowy ${sel}:nth-child(${k})::before{${h}}`; } };
           add('.card', 12); ids.forEach(id => add(`#${CSS.escape(id)} > ${/Grid$/.test(id) ? '.game-tile' : '.card'}`, 16));
@@ -14719,6 +14776,7 @@ window.kvFly = (function () {
         grip: IC('<path d="M5 7.500h14M5 12h14M5 16.500h14"/>'),
         star: IC('<path d="m12 4 2.400 5 5.500.700-4 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500-4-3.800 5.500-.700z"/>'),
         spark: IC('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.900 2.900M15.500 15.500l2.900 2.900M18.400 5.600l-2.900 2.900M8.500 15.500l-2.900 2.900"/>'),
+        screen: IC('<rect x="3" y="4.500" width="18" height="12" rx="2.500"/><path d="M9 20h6M12 16.500V20"/>'),
         drop: IC('<path d="M12 3.500c3.500 4.200 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-5.800 5.500-10z"/>'),
         bag: IC('<path d="M6 8.500h12l1 11H5zM9 8.500V7a3 3 0 0 1 6 0v1.500"/>'),
         fast: IC('<path d="M13 3 5.500 13.500H11L10 21l8-11h-5.500z"/>')
@@ -14900,10 +14958,10 @@ window.kvFly = (function () {
        Каждый раздел сливается отдельно: «что было в прошлый раз», «что здесь», «что пришло». Так видно, что добавили, а что удалили, и ничего не затирается. */
     {
       const L = {
-        ru: { t: 'Телефон и компьютер', s: 'Одни данные на всех устройствах', scan: 'Наведи на QR-код', scan_d: 'На другом устройстве: Профиль → Телефон и компьютер', show: 'Показать мой QR-код', qr: 'Войти с телефона', qr_d: 'На телефоне открой Kvela: Профиль → Телефон и компьютер. Наведи камеру на этот код', cam: 'Нет доступа к камере. Разреши её в настройках телефона', wait: 'Соединяю…', ok: 'Готово, данные теперь общие', same: 'Уже подключено', old: 'Код устарел, открой новый', net: 'Не получилось, проверь интернет', my: 'Мои устройства', here: 'это устройство', at: 'Обновлено в {x}', off: 'Нет связи, обновлю позже', add: 'Подключить ещё', out: 'Выйти', out_q: 'Отключить это устройство?', out_d: 'Данные здесь останутся, но обновляться больше не будут', no: 'Отмена', yes: 'Отключить', home: 'Открой Kvela с экрана «Домой»', home_d: 'Там твои данные. Дальше: Профиль → Телефон и компьютер, и наведи камеру на код', link: 'Подключить компьютер?', link_d: 'Данные станут общими на обоих устройствах', go: 'Подключить' },
-        ka: { t: 'ტელეფონი და კომპიუტერი', s: 'ერთი მონაცემები ყველა მოწყობილობაზე', scan: 'მიუშვირე QR კოდს', scan_d: 'მეორე მოწყობილობაზე: პროფილი → ტელეფონი და კომპიუტერი', show: 'ჩემი QR კოდის ჩვენება', qr: 'შესვლა ტელეფონით', qr_d: 'ტელეფონზე გახსენი Kvela: პროფილი → ტელეფონი და კომპიუტერი. მიუშვირე კამერა ამ კოდს', cam: 'კამერაზე წვდომა არ არის. ჩართე ტელეფონის პარამეტრებში', wait: 'ვაკავშირებ…', ok: 'მზადაა, მონაცემები საერთოა', same: 'უკვე დაკავშირებულია', old: 'კოდს ვადა გაუვიდა, გახსენი ახალი', net: 'ვერ მოხერხდა, შეამოწმე ინტერნეტი', my: 'ჩემი მოწყობილობები', here: 'ეს მოწყობილობა', at: 'განახლდა {x}', off: 'კავშირი არ არის, მოგვიანებით განახლდება', add: 'კიდევ დაკავშირება', out: 'გასვლა', out_q: 'გავთიშო ეს მოწყობილობა?', out_d: 'მონაცემები აქ დარჩება, მაგრამ აღარ განახლდება', no: 'გაუქმება', yes: 'გათიშვა', home: 'გახსენი Kvela მთავარი ეკრანიდან', home_d: 'შენი მონაცემები იქ არის. შემდეგ: პროფილი → ტელეფონი და კომპიუტერი, და მიუშვირე კამერა კოდს', link: 'დავაკავშირო კომპიუტერი?', link_d: 'მონაცემები საერთო გახდება ორივე მოწყობილობაზე', go: 'დაკავშირება' },
-        en: { t: 'Phone and computer', s: 'The same data on every device', scan: 'Point at the QR code', scan_d: 'On the other device: Profile → Phone and computer', show: 'Show my QR code', qr: 'Sign in with your phone', qr_d: 'On your phone open Kvela: Profile → Phone and computer. Point the camera at this code', cam: 'No camera access. Allow it in your phone settings', wait: 'Connecting…', ok: 'Done, your data is now shared', same: 'Already connected', old: 'The code has expired, open a new one', net: 'That didn’t work, check your internet', my: 'My devices', here: 'this device', at: 'Updated at {x}', off: 'Offline, will update later', add: 'Connect another', out: 'Sign out', out_q: 'Disconnect this device?', out_d: 'Your data stays here but will no longer update', no: 'Cancel', yes: 'Disconnect', home: 'Open Kvela from the Home Screen', home_d: 'Your data is there. Then: Profile → Phone and computer, and point the camera at the code', link: 'Connect the computer?', link_d: 'Your data will be shared by both devices', go: 'Connect' },
-        de: { t: 'Handy und Computer', s: 'Gleiche Daten auf allen Geräten', scan: 'Auf den QR-Code richten', scan_d: 'Auf dem anderen Gerät: Profil → Handy und Computer', show: 'Meinen QR-Code zeigen', qr: 'Mit dem Handy anmelden', qr_d: 'Öffne Kvela auf dem Handy: Profil → Handy und Computer. Richte die Kamera auf diesen Code', cam: 'Kein Kamerazugriff. Erlaube ihn in den Handy-Einstellungen', wait: 'Verbinde…', ok: 'Fertig, die Daten sind jetzt gemeinsam', same: 'Schon verbunden', old: 'Der Code ist abgelaufen, öffne einen neuen', net: 'Hat nicht geklappt, prüfe das Internet', my: 'Meine Geräte', here: 'dieses Gerät', at: 'Aktualisiert um {x}', off: 'Offline, wird später aktualisiert', add: 'Weiteres verbinden', out: 'Abmelden', out_q: 'Dieses Gerät trennen?', out_d: 'Die Daten bleiben hier, werden aber nicht mehr aktualisiert', no: 'Abbrechen', yes: 'Trennen', home: 'Öffne Kvela vom Home-Bildschirm', home_d: 'Dort sind deine Daten. Dann: Profil → Handy und Computer und die Kamera auf den Code richten', link: 'Computer verbinden?', link_d: 'Die Daten werden auf beiden Geräten gemeinsam', go: 'Verbinden' }
+        ru: { t: 'Устройства', s: 'Одни данные на всех устройствах', scan: 'Наведи на QR-код', scan_d: 'На другом устройстве: Профиль → Устройства → Новый вход', show: 'Показать мой QR-код', qr: 'Войти с телефона', qr_d: 'На телефоне открой Kvela: Профиль → Устройства → Новый вход. Наведи камеру на этот код', cam: 'Нет доступа к камере. Разреши её в настройках телефона', wait: 'Соединяю…', ok: 'Готово, данные теперь общие', same: 'Уже подключено', old: 'Код устарел, открой новый', net: 'Не получилось, проверь интернет', my: 'Устройства', here: 'это устройство', at: 'Обновлено в {x}', off: 'Нет связи, обновлю позже', add: 'Новый вход', out: 'Выйти', out_q: 'Отключить это устройство?', out_d: 'Данные здесь останутся, но обновляться больше не будут', no: 'Отмена', yes: 'Отключить', home: 'Открой Kvela с экрана «Домой»', home_d: 'Там твои данные. Дальше: Профиль → Устройства → Новый вход, и наведи камеру на код', link: 'Подключить компьютер?', link_d: 'Данные станут общими на обоих устройствах', go: 'Подключить' },
+        ka: { t: 'მოწყობილობები', s: 'ერთი მონაცემები ყველა მოწყობილობაზე', scan: 'მიუშვირე QR კოდს', scan_d: 'მეორე მოწყობილობაზე: პროფილი → მოწყობილობები → ახალი შესვლა', show: 'ჩემი QR კოდის ჩვენება', qr: 'შესვლა ტელეფონით', qr_d: 'ტელეფონზე გახსენი Kvela: პროფილი → მოწყობილობები → ახალი შესვლა. მიუშვირე კამერა ამ კოდს', cam: 'კამერაზე წვდომა არ არის. ჩართე ტელეფონის პარამეტრებში', wait: 'ვაკავშირებ…', ok: 'მზადაა, მონაცემები საერთოა', same: 'უკვე დაკავშირებულია', old: 'კოდს ვადა გაუვიდა, გახსენი ახალი', net: 'ვერ მოხერხდა, შეამოწმე ინტერნეტი', my: 'ჩემი მოწყობილობები', here: 'ეს მოწყობილობა', at: 'განახლდა {x}', off: 'კავშირი არ არის, მოგვიანებით განახლდება', add: 'ახალი შესვლა', out: 'გასვლა', out_q: 'გავთიშო ეს მოწყობილობა?', out_d: 'მონაცემები აქ დარჩება, მაგრამ აღარ განახლდება', no: 'გაუქმება', yes: 'გათიშვა', home: 'გახსენი Kvela მთავარი ეკრანიდან', home_d: 'შენი მონაცემები იქ არის. შემდეგ: პროფილი → მოწყობილობები → ახალი შესვლა, და მიუშვირე კამერა კოდს', link: 'დავაკავშირო კომპიუტერი?', link_d: 'მონაცემები საერთო გახდება ორივე მოწყობილობაზე', go: 'დაკავშირება' },
+        en: { t: 'Devices', s: 'The same data on every device', scan: 'Point at the QR code', scan_d: 'On the other device: Profile → Devices → New sign-in', show: 'Show my QR code', qr: 'Sign in with your phone', qr_d: 'On your phone open Kvela: Profile → Devices → New sign-in. Point the camera at this code', cam: 'No camera access. Allow it in your phone settings', wait: 'Connecting…', ok: 'Done, your data is now shared', same: 'Already connected', old: 'The code has expired, open a new one', net: 'That didn’t work, check your internet', my: 'My devices', here: 'this device', at: 'Updated at {x}', off: 'Offline, will update later', add: 'New sign-in', out: 'Sign out', out_q: 'Disconnect this device?', out_d: 'Your data stays here but will no longer update', no: 'Cancel', yes: 'Disconnect', home: 'Open Kvela from the Home Screen', home_d: 'Your data is there. Then: Profile → Devices → New sign-in, and point the camera at the code', link: 'Connect the computer?', link_d: 'Your data will be shared by both devices', go: 'Connect' },
+        de: { t: 'Geräte', s: 'Gleiche Daten auf allen Geräten', scan: 'Auf den QR-Code richten', scan_d: 'Auf dem anderen Gerät: Profil → Geräte → Neue Anmeldung', show: 'Meinen QR-Code zeigen', qr: 'Mit dem Handy anmelden', qr_d: 'Öffne Kvela auf dem Handy: Profil → Geräte → Neue Anmeldung. Richte die Kamera auf diesen Code', cam: 'Kein Kamerazugriff. Erlaube ihn in den Handy-Einstellungen', wait: 'Verbinde…', ok: 'Fertig, die Daten sind jetzt gemeinsam', same: 'Schon verbunden', old: 'Der Code ist abgelaufen, öffne einen neuen', net: 'Hat nicht geklappt, prüfe das Internet', my: 'Meine Geräte', here: 'dieses Gerät', at: 'Aktualisiert um {x}', off: 'Offline, wird später aktualisiert', add: 'Neue Anmeldung', out: 'Abmelden', out_q: 'Dieses Gerät trennen?', out_d: 'Die Daten bleiben hier, werden aber nicht mehr aktualisiert', no: 'Abbrechen', yes: 'Trennen', home: 'Öffne Kvela vom Home-Bildschirm', home_d: 'Dort sind deine Daten. Dann: Profil → Geräte → Neue Anmeldung und die Kamera auf den Code richten', link: 'Computer verbinden?', link_d: 'Die Daten werden auf beiden Geräten gemeinsam', go: 'Verbinden' }
       };
       Object.keys(L).forEach(k => { if (I18N[k]) Object.keys(L[k]).forEach(n => { I18N[k]['sy_' + n] = L[k][n]; }); });
       const API = (window.__ROOM_API || 'https://kvela.g-zakariadze.workers.dev') + '/sync/', LINK = 'kvela_sync', ls = localStorage;
@@ -15121,7 +15179,8 @@ window.kvFly = (function () {
       const devs = () => Object.entries(st && st.dv || {}).sort((a, b) => (b[0] === link.d) - (a[0] === link.d) || b[1].t - a[1].t);
       const IC = n => `<svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${/iPhone|Android|iPad/.test(n) ? 'phone' : 'laptop'}"/></svg>`;
       const when = () => bad || !okAt ? T('off') : T('at', { x: new Date(okAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) });
-      const card = () => popCard(`<div class="qr-t">${esc(T('my'))}</div><div class="sy-l">${devs().map(([id, x]) => `<div>${IC(x.n)}<span><b>${esc(x.n)}</b>${id === link.d ? `<small>${esc(T('here'))}</small>` : ''}</span></div>`).join('')}</div><div class="sy-d" id="syAt">${esc(when())}</div><button class="btn-plain btn-block" data-action="sy-add">${esc(T('add'))}</button><button class="btn-plain btn-block sy-red" data-action="sy-out">${esc(T('out'))}</button>`, 'sy');
+      const mine0 = () => [['', { n: devName() }]]; // ещё не вошёл: в списке только это устройство
+      const card = () => popCard(`<div class="qr-t">${esc(T('my'))}</div><div class="sy-l">${(link ? devs() : mine0()).map(([id, x]) => `<div>${IC(x.n)}<span><b>${esc(x.n)}</b>${!link || id === link.d ? `<small>${esc(T('here'))}</small>` : ''}</span></div>`).join('')}</div>${link ? `<div class="sy-d" id="syAt">${esc(when())}</div>` : '<div style="height:12px"></div>'}<button class="btn-plain btn-block" data-action="sy-add">${esc(T('add'))}</button>${link ? `<button class="btn-plain btn-block sy-red" data-action="sy-out">${esc(T('out'))}</button>` : ''}`, 'sy');
       async function leave() {
         if (run) await run; const l = link; try { await boot(); await round(); const dv = { ...st.dv }; delete dv[l.d];
           if (!Object.keys(dv).length) await post('', { id: K.id, wipe: 1 }); // последнее устройство: копия на сервере больше не нужна
@@ -15129,7 +15188,7 @@ window.kvFly = (function () {
         link = null; st = null; K = null; okAt = 0; saveLink(); kv('readwrite', x => x.delete('st')); row();
       }
       Object.assign(actions, {
-        'sy-open': async () => { if (link) { await boot(); card(); go().then(() => { if ($('syAt') && link) card.now && card.now(); const a = $('syAt'); if (a) a.textContent = when(); }); } else hand ? scan() : showQr(); },
+        'sy-open': async () => { if (link) { await boot(); card(); go().then(() => { if ($('syAt') && link) card.now && card.now(); const a = $('syAt'); if (a) a.textContent = when(); }); } else card(); },
         'sy-add': (el, e) => { if (e) e.stopPropagation(); hand ? scan() : showQr(); },
         'sy-out': () => { popClose(); askBox({ q: T('out_q'), d: T('out_d'), no: T('no'), yes: T('yes'), ok: () => leave() }); }
       });
@@ -15137,7 +15196,7 @@ window.kvFly = (function () {
       /* --- строка в профиле --- */
       const r0 = document.createElement('button'); r0.className = 'list-row'; r0.dataset.action = 'sy-open'; r0.id = 'syRow';
       r0.innerHTML = '<svg class="ka li" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-laptop"/></svg><span class="grow" style="text-align:left;"><span data-i18n="sy_t"></span><span class="faint" id="sySub" style="display:block; margin-top:2px; font-size:13px;"></span></span><span class="chev">›</span>';
-      $('meFid').closest('.list-row').before(r0);
+      $('meFid').closest('.list-row').after(r0);
       function row() { const n = link && st ? devs().map(x => x[1].n) : [], x = n.length ? [...new Set(n)].map(a => { const c = n.filter(b => b === a).length; return c > 1 ? `${a} ×${c}` : a; }).join(', ') : T('s'); if ($('sySub').textContent !== x) $('sySub').textContent = x; }
       { const al = applyLang; applyLang = function () { al.apply(this, arguments); row(); }; }
       applyLang(); if (link) boot().then(row).then(() => setTimeout(() => go(), 900));
