@@ -4359,8 +4359,14 @@ var qrcode = function() {
     :where(html.hap :is(.seg, .sl-seg, .sp-seg) > button, html.hap .sheet-head :is(.view-btn, .ft-tb)) { position: relative; }
     .hx { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; border: 0; opacity: 0 !important; z-index: 3; appearance: auto !important; -webkit-appearance: auto !important; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     #meHap { -webkit-appearance: auto; appearance: auto; }
-    :where(html.hap :is(.jea-btns button, .pop-ov button, .da-hold, .da-cancel, #endAllBtn, [data-hold="imp"], .sheet-head button)) { position: relative; }
+    :where(html.hap :is(.jea-btns button, .pop-ov button, .da-hold, .da-cancel, #endAllBtn, [data-hold="imp"], .sheet-head button, .mv-kind-btn, .mv-sort, .ws-catb)) { position: relative; }
     .switch { --sx: initial; }
+    /* кнопка становится меню */
+    .kv-fl { position: fixed; pointer-events: none; overflow: visible; stroke: var(--hairline); stroke-width: 1; }
+    .fl.fl { background: transparent !important; box-shadow: none !important; transform: none !important; opacity: 1 !important; transition: none !important; overflow: visible; } .fl-src { opacity: 0 !important; transition: none !important; }
+    .ak-menu, .jea-card, .pop-card { transition: box-shadow .22s ease !important; } .ak-menu button.hot { background: var(--fill-strong); }
+    :is(.mv-kind-btn, .mv-sort, .ws-catb, [data-action="mv-move"]) { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    #askBox.at { display: block; padding: 0; } #askBox.at .jea-card { position: absolute; }
     .kv-as { position: fixed; z-index: 70; width: 148px; height: 148px; pointer-events: none; transition: opacity .25s ease; }
     /* разделы листаются пальцем */
     body { touch-action: pan-y; } .fx-cur { overflow: clip; } html.pg, html.pg > body { overflow-x: clip; } .pg-s .sheet-panel { overflow: hidden; }
@@ -6482,16 +6488,16 @@ var qrcode = function() {
       const drop = () => { const b = g && g.back; g = null; s.classList.remove('dragging'); scrim.style.opacity = ''; if (b && document.body.classList.contains('back-drag')) backDrag(b, null); };
       // жест прерван: окно остаётся в том размере, в котором было
       const undo = () => { const f = g && g.full, m = s._gm; drop(); sheetReset(s); if (m) growSet(s, f); };
-      grips.forEach(h => h.addEventListener('pointerdown', e => {
-        if ((e.button || 0) > 0 || e.isPrimary === false || e.target.closest('button, input, .mv-find')) return;
+      const begin = (e, h) => {
         if (g) undo();
         clearTimeout(s._grT);
         const canGrow = GROW.has(s.id) && !(s.id === 'jokerSheet' && s.classList.contains('jk-on')), base = s._gm ? growNow(s) : 0;
         g = { y: e.clientY, pid: e.pointerId, h: panel.offsetHeight, canGrow, base, full: s._gm ? base < s._gm.D / 2 : s.classList.contains('full'), dy: 0, ty: 0, pts: [[e.timeStamp, 0]], hint: !!e.target.closest('.grab-hint'), back: sheetStack.length === 1 && s.id !== 'meSheet' ? backEls() : null };
         s.classList.add('dragging'); panel.style.transition = 'none';
         if (s._gm) { s.classList.remove('gdn'); s._gw.style.transition = ''; growY(s, base); }
-        try { h.setPointerCapture(e.pointerId); } catch (er) {}
-      }));
+        if (h) try { h.setPointerCapture(e.pointerId); } catch (er) {}
+      };
+      grips.forEach(h => h.addEventListener('pointerdown', e => { if ((e.button || 0) > 0 || e.isPrimary === false || e.target.closest('button, input, .mv-find')) return; begin(e, h); }));
       const move = e => {
         if (!g || e.pointerId !== g.pid) return;
         if (e.pointerType === 'mouse' && !e.buttons) { undo(); return; }
@@ -6525,6 +6531,7 @@ var qrcode = function() {
       };
       // вопрос «Закрыть?» забирает отпускание себе, поэтому захват сбрасываем здесь
       window.addEventListener('pointerup', e => { if (g && e.pointerId === g.pid && s.querySelector('.end-ask.show')) undo(); }, true);
+      if (dir > 0) s._drag = { begin, move, up };
       grips.forEach(h => { h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTopSheet(); });
@@ -9886,10 +9893,11 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '12.6', APP_DATE = '29.12.2026';
+    const APP_VER = '12.7', APP_DATE = '30.12.2026';
     // «Что нового»: меняется вместе с APP_VER, коротко, до 3 строк: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
-      ['star', 'Поиск без лишних линий', 'ძებნა ზედმეტი ხაზების გარეშე', 'Search without stray lines', 'Suche ohne störende Linien']
+      ['star', 'Меню и вопросы вытекают из кнопки', 'მენიუ და კითხვები ღილაკიდან იშლება', 'Menus and questions flow out of the button', 'Menüs und Fragen fließen aus dem Knopf'],
+      ['grip', 'Окно можно тянуть вниз за любое место', 'ფანჯარა ქვემოთ ნებისმიერი ადგილიდან იწევა', 'Pull a window down from anywhere', 'Fenster überall nach unten ziehen']
     ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
@@ -10505,19 +10513,21 @@ var qrcode = function() {
       let ov = $('popCard');
       if (!ov) { ov = document.createElement('div'); ov.id = 'popCard'; ov.className = 'pop-ov'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-pop-close]')) popClose(); }); }
       ov.innerHTML = `<div class="pop-card ${cls || ''}">${html}</div>`;
-      requestAnimationFrame(() => ov.classList.add('show')); haptic('light');
+      if (kvFlow.from()) { ov.classList.add('show'); flowIn(ov, ov.lastElementChild); } else requestAnimationFrame(() => ov.classList.add('show')); haptic('light');
     }
-    function popClose() { const ov = $('popCard'); if (ov) ov.classList.remove('show'); }
+    function popClose() { const ov = $('popCard'); if (ov) flowOut(ov); }
     // один вопрос на всё приложение: «Отмена» и действие, мимо окна не закрывается
     function askBox({ q, d, no, yes, ok }) {
       let ov = $('askBox');
       if (!ov) {
         ov = document.createElement('div'); ov.id = 'askBox'; ov.className = 'end-ask'; document.body.appendChild(ov);
-        ov.addEventListener('click', e => { const b = e.target.closest('[data-jea]'); if (!b || !ov.classList.contains('show')) return; const f = ov._ok; ov._ok = null; ov.classList.remove('show'); if (b.dataset.jea === 'yes' && f) f(); });
+        ov.addEventListener('click', e => { const b = e.target.closest('[data-jea]'); if (!b || !ov.classList.contains('show')) return; const f = ov._ok; ov._ok = null; flowOut(ov); if (b.dataset.jea === 'yes' && f) f(); });
       }
       ov._ok = ok;
       ov.innerHTML = `<div class="jea-card" role="alertdialog" aria-modal="true"><div class="jea-q">${esc(q)}</div>${d ? `<div class="jea-d">${esc(d)}</div>` : ''}<div class="jea-btns"><button data-jea="no">${esc(no)}</button><button data-jea="yes" class="danger">${esc(yes)}</button></div></div>`;
-      void ov.offsetHeight; ov.classList.add('show'); haptic('warning');
+      { const c = ov.firstChild, a = kvFlow.from(), w = innerWidth, h = innerHeight; ov.classList.toggle('at', !!a); // вопрос появляется там, где нажали
+        if (a) { const r = a.getBoundingClientRect(), cw = Math.min(300, w - 24), ch = c.offsetHeight; c.style.left = Math.max(12, Math.min(w - cw - 12, r.left + r.width / 2 - cw / 2)) + 'px'; c.style.top = Math.max(60, Math.min(h - ch - 24, r.top + r.height / 2 > h / 2 ? r.bottom - ch : r.top)) + 'px'; } }
+      void ov.offsetHeight; ov.classList.add('show'); flowIn(ov, ov.lastElementChild); haptic('warning');
     }
     /* Нажатие: кнопка растёт из-под пальца на одни и те же пиксели, большая плитка чуть вжимается. Здесь только числа, ничего не появляется: иначе iPhone отменяет click */
     (() => {
@@ -10811,13 +10821,13 @@ var qrcode = function() {
         m.innerHTML = (title ? `<div class="mt">${esc(title)}</div>` : '') + opts.map((o, i) => `<button data-i="${i}"><span class="ck">${o.on ? '✓' : ''}</span>${esc(o.label)}</button>`).join('');
         document.body.append(bg, m);
         const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight, vw = innerWidth, vh = innerHeight;
-        let x = Math.min(Math.max(8, r.left), vw - mw - 8), below = r.bottom + 8 + mh < vh - 8, y = below ? r.bottom + 8 : Math.max(8, r.top - 8 - mh);
+        let x = Math.min(Math.max(8, r.left + r.width / 2 > vw * .6 ? r.right - mw : r.left), vw - mw - 8), below = r.top + mh < vh - 12, y = below ? Math.max(8, r.top) : Math.max(8, r.bottom - mh);
         m.style.left = x + 'px'; m.style.top = y + 'px';
         m.style.transformOrigin = `${Math.max(16, Math.min(mw - 16, r.left + r.width / 2 - x))}px ${below ? 0 : mh}px`;
         anchor.classList.add('on');
-        requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('show')));
+        const fl = kvFlow.open(m, anchor); if (fl) m.classList.add('show'); else requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('show')));
         haptic('light');
-        const close = (fast) => { if (menuClose !== close) return; menuClose = null; anchor.classList.remove('on'); bg.remove(); if (fast) { m.remove(); return; } m.classList.remove('show'); m.classList.add('out'); setTimeout(() => m.remove(), 220); };
+        const close = (fast) => { if (menuClose !== close) return; menuClose = null; anchor.classList.remove('on'); bg.remove(); if (fast) { if (m._fl) m._fl(); kvFlow.free(anchor); m.remove(); return; } if (fl) { m.style.pointerEvents = 'none'; kvFlow.close(m, anchor, () => m.remove()); return; } m.classList.remove('show'); m.classList.add('out'); setTimeout(() => m.remove(), 220); };
         menuClose = close;
         bg.addEventListener('pointerdown', e => { e.preventDefault(); close(); });
         m.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); close(); pick(opts[Number(b.dataset.i)].v); });
@@ -13101,16 +13111,89 @@ var qrcode = function() {
       applyLang(); renderOrder(); renderRoom();
     }
 
+    /* ===== 12.7: кнопка становится меню. Форма из двух фигур: капля растёт в окно, кнопка худеет, между ними шейка (плавный минимум двух расстояний).
+       Рисуем один контур на SVG под окном, буквы проступают в конце, а при закрытии уходят первыми ===== */
+    window.kvFlow = (() => {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)'), NS = 'http://www.w3.org/2000/svg', K = 26;
+      let tapR = null, tapT = 0, tapX = 0, tapY = 0; // последняя нажатая кнопка: из неё всё и вытекает
+      window.addEventListener('click', e => { if (!e.isTrusted || !e.target.closest) return; const b = e.target.closest('button, [data-action], a, label'); if (b && !b.closest('.ak-menu, .jea-card, .pop-card')) { tapR = b; tapT = performance.now(); tapX = e.clientX; tapY = e.clientY; } }, true);
+      const from = () => { if (!tapR || performance.now() - tapT > 450 || !tapR.isConnected) return null; const r = tapR.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight ? tapR : null; };
+      const box = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height });
+      const sd = (px, py, b, r) => { r = Math.min(r, b.w / 2, b.h / 2); const x = Math.abs(px - b.x) - b.w / 2 + r, y = Math.abs(py - b.y) - b.h / 2 + r; return Math.hypot(Math.max(x, 0), Math.max(y, 0)) + Math.min(Math.max(x, y), 0) - r; };
+      // контур: из середины капли пускаем лучи до края общей фигуры
+      const outline = (A, ra, B, rb) => {
+        let d = ''; const f = (x, y) => { const a = sd(x, y, A, ra); if (!B) return a; const b = sd(x, y, B, rb), n = Math.max(K - Math.abs(a - b), 0); return Math.min(a, b) - n * n / 4 / K; };
+        const pts = [], n = 88; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2, q = Math.atan2(Math.sin(t) * A.h, Math.cos(t) * A.w), cx = Math.cos(q), cy = Math.sin(q); let s = 0; for (let j = 0; j < 26; j++) { const v = -f(A.x + cx * s, A.y + cy * s); s += v; if (v < .15) break; } pts.push([A.x + cx * s, A.y + cy * s]); }
+        for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; d += i ? `Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}` : `M${mx.toFixed(1)} ${my.toFixed(1)}`; }
+        const a = pts[0], b = pts[1]; return d + `Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}Z`;
+      };
+      const srcBox = src => { const b = box(src.getBoundingClientRect()); return b.w > 230 || b.h > 76 ? (src === tapR && tapX ? { x: tapX, y: tapY, w: 44, h: 44, big: 1 } : { x: b.x, y: b.y, w: 44, h: 44, big: 1 }) : b; }; // большая карточка не прячется: капля выходит из-под пальца
+      const mix = (a, b, t) => a + (b - a) * t, cl = x => Math.max(0, Math.min(1, x));
+      const run = (el, src, back, done) => {
+        if (el._fl) el._fl(); const cs = getComputedStyle(el), bg = cs.backgroundColor; el.classList.add('fl'); const P = box(el.getBoundingClientRect()), S = srcBox(src), R = parseFloat(cs.borderTopLeftRadius) || 24;
+        const big = S.big, rs = Math.min(parseFloat(getComputedStyle(src).borderTopLeftRadius) || 18, S.h / 2), D = (back ? 250 : 430) * (window.kvFlowSlow || 1);
+        const x0 = Math.min(P.x - P.w / 2, S.x - S.w / 2) - 30, y0 = Math.min(P.y - P.h / 2, S.y - S.h / 2) - 30, W = Math.max(P.x + P.w / 2, S.x + S.w / 2) + 30 - x0, H = Math.max(P.y + P.h / 2, S.y + S.h / 2) + 30 - y0;
+        const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'); svg.setAttribute('class', 'kv-fl'); svg.setAttribute('viewBox', `${x0} ${y0} ${W} ${H}`); svg.style.cssText = `left:${x0}px;top:${y0}px;width:${W}px;height:${H}px;z-index:${cs.zIndex === 'auto' ? 0 : cs.zIndex}`; path.setAttribute('fill', bg); svg.append(path); el.before(svg);
+        if (!big) src.classList.add('fl-src'); const kids = [...el.children].map(k => k.animate(back ? [{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(5px)', offset: .4 }, { opacity: 0, filter: 'blur(5px)' }] : [{ opacity: 0, filter: 'blur(6px)' }, { opacity: 0, filter: 'blur(6px)', offset: .3 }, { opacity: 1, filter: 'blur(0px)' }], { duration: D, easing: 'ease-out', fill: 'both' }));
+        let raf = 0, t0 = 0, over = false;
+        const end = () => { if (over) return; over = true; cancelAnimationFrame(raf); svg.remove(); el.classList.remove('fl'); if (back) src.classList.remove('fl-src'); kids.forEach(k => k.cancel()); if (el._fl === end) el._fl = null; if (done) done(); }; el._fl = end;
+        const draw = t => {
+          const p = back ? 1 - t * t * (3 - 2 * t) : 1 - Math.exp(-6.2 * t) * (Math.cos(7.4 * t) + .84 * Math.sin(7.4 * t)), q = cl(p * 1.15), s = Math.max(0, p); // пружина с одним мягким отскоком
+          const A = { x: mix(S.x, P.x, s), y: mix(S.y, P.y, s), w: Math.max(8, mix(S.w * .7, P.w, s)), h: Math.max(8, mix(S.h * .7, P.h, s)) }, z = 1 - q;
+          path.setAttribute('d', outline(A, mix(Math.min(A.w, A.h) / 2, R, cl(s * s)), z > .04 ? { x: S.x, y: S.y, w: S.w * z, h: S.h * z } : null, rs * z));
+        };
+        const step = ts => { if (over) return; if (!svg.isConnected) { end(); return; } if (!t0) t0 = ts; const t = Math.min(1, (ts - t0) / D); draw(t); if (t < 1) raf = requestAnimationFrame(step); else end(); };
+        draw(0); raf = requestAnimationFrame(step);
+      };
+      return { from, open: (el, src) => { if (calm.matches || !src) return false; run(el, src, false); return true; }, close: (el, src, done) => { if (calm.matches || !src || !src.isConnected || !src.getBoundingClientRect().width) { if (src) src.classList.remove('fl-src'); done(); return; } run(el, src, true, done); }, free: src => src && src.classList.remove('fl-src') };
+    })();
+    // окно-вопрос и карточки: вытекают из нажатой кнопки и втекают обратно
+    const flowIn = (ov, card) => { const src = kvFlow.from(); if (ov._fs) kvFlow.free(ov._fs); ov._fs = null; card.style.transition = 'none'; void card.offsetWidth; if (src && kvFlow.open(card, src)) ov._fs = src; else card.style.transition = ''; };
+    const flowOut = ov => { const src = ov._fs, card = ov.lastElementChild; ov._fs = null; if (!ov.classList.contains('show')) return; ov.classList.remove('show'); if (!src || !card) { kvFlow.free(src); return; } const a = [ov.animate([{ opacity: 1 }, { opacity: 1, backgroundColor: 'rgba(0,0,0,0)' }], { duration: 260, fill: 'forwards' }), card.animate([{ transform: 'none' }, { transform: 'none' }], { duration: 260, fill: 'forwards' })]; kvFlow.close(card, src, () => a.forEach(x => x.cancel())); };
+    // меню можно открыть, не отпуская пальца: зажал, довёл до строки, отпустил
+    (() => {
+      const M = '.mv-kind-btn, .mv-sort, .ws-catb, [data-action="mv-move"]'; let g = null, eat = 0;
+      const row = e => { const b = document.elementFromPoint(e.clientX, e.clientY); return b && b.closest('.ak-menu button'); };
+      const hot = b => { if (b === g.b) return; if (g.b) g.b.classList.remove('hot'); g.b = b; if (b) { b.classList.add('hot'); haptic('select'); } };
+      document.addEventListener('pointerdown', e => { g = null; if (e.isPrimary === false || (e.button || 0) > 0 || !e.target.closest) return; const b = e.target.closest(M); if (!b || b.disabled) return; const q = g = { x: e.clientX, y: e.clientY, pid: e.pointerId }; q.t = setTimeout(() => { if (g === q && b.isConnected) { q.on = true; actions[b.dataset.action](b); } }, 280); }, { capture: true, passive: true });
+      document.addEventListener('pointermove', e => { if (!g || e.pointerId !== g.pid) return; if (!g.on) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 10) { clearTimeout(g.t); g = null; } return; } if (g.far || Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8) { g.far = 1; hot(row(e)); } }, { capture: true, passive: true });
+      const fin = e => { if (!g || e.pointerId !== g.pid) return; const q = g; clearTimeout(q.t); if (q.on) { eat = Date.now(); if (e.type === 'pointerup' && q.b) { const b = q.b; b.classList.remove('hot'); b.click(); } } g = null; };
+      document.addEventListener('pointerup', fin, true); document.addEventListener('pointercancel', fin, true);
+      window.addEventListener('click', e => { if (eat && e.isTrusted && Date.now() - eat < 350) { e.preventDefault(); e.stopImmediatePropagation(); } if (e.isTrusted) eat = 0; }, true);
+      document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest(M)) e.preventDefault(); });
+    })();
+    // окно тянется вниз за любое место, когда список уже наверху (как шторка на iPhone). В играх и формах только за шапку
+    (() => {
+      const NO = new Set(['salesSheet', 'billiardSheet', 'jokerSheet', 'impSheet', 'crocSheet', 'duelSheet', 'rcpEdit', 'wishItem', 'editSheet', 'receiptSheet', 'ntfSheet', 'ntfOne']); let eat = 0;
+      document.querySelectorAll('.sheet').forEach(s => {
+        const body = s.querySelector('.sheet-body'); if (!body || NO.has(s.id) || !s._drag) return; let g = null;
+        const ev = (e, t) => ({ clientY: t.clientY, clientX: t.clientX, pointerId: 'body', timeStamp: e.timeStamp, type: e.type === 'touchend' ? 'pointerup' : 'pointercancel', target: body });
+        body.addEventListener('touchstart', e => {
+          if (g && g.on) s._drag.up({ ...ev(e, g.p), type: 'pointercancel' }); g = null; if (e.touches.length !== 1 || !e.target.closest || e.target.closest('input, textarea, select, canvas, [data-hold], .stepper, .seg, .sl-seg, .sp-seg')) return;
+          const sc = []; for (let n = e.target; n && n !== s; n = n.parentElement) if (n.scrollTop > 0) return; else if (n.scrollHeight > n.clientHeight + 1) sc.push(n);
+          const t = e.touches[0]; g = { x: t.clientX, y: t.clientY, at: e.timeStamp, sc };
+        }, { passive: true });
+        body.addEventListener('touchmove', e => {
+          if (!g) return; const t = e.touches[0]; if (g.on) { if (e.cancelable) e.preventDefault(); g.p = t; s._drag.move(ev(e, t)); return; }
+          const dx = Math.abs(t.clientX - g.x), dy = t.clientY - g.y; if (Math.max(dx, Math.abs(dy)) < 4) return;
+          if (dy <= 0 || dx > dy * .8 || !e.cancelable || e.touches.length > 1 || e.timeStamp - g.at > 420 || g.sc.some(n => n.scrollTop > 0)) { g = null; return; }
+          e.preventDefault(); g.on = true; g.p = t; s._drag.begin(ev(e, t));
+        }, { passive: false });
+        ['touchend', 'touchcancel'].forEach(n => body.addEventListener(n, e => { const q = g; g = null; if (!q || !q.on) return; eat = Date.now(); s._drag.up(ev(e, q.p)); }, { passive: true }));
+      });
+      window.addEventListener('click', e => { if (eat && e.isTrusted && Date.now() - eat < 350) { e.preventDefault(); e.stopImmediatePropagation(); } if (e.isTrusted) eat = 0; }, true);
+    })();
+
     /* ===== 12.5: вибрация. На iPhone щёлкает только системный выключатель, поэтому три способа:
        1) невидимый выключатель лежит поверх кнопки (там, где не прокручивают), 2) сразу после нажатия серия щелчков через скрытый выключатель, секунду браузер это разрешает,
        3) пока палец держит кнопку с выключателем дольше 0.2 с, меняем ему сторону, и он щёлкает при следующем движении пальца. Android умеет вибрировать сам ===== */
     {
-      const KEY = 'kv_hap', NAT = '#tabbar > button, .seg > button, .sl-seg > button, .sp-seg > button, .sheet-head button:not(.kf-b, .kf-x)', DLG = '.jea-btns button, .pop-ov button, .da-hold, .da-cancel, #endAllBtn, [data-hold="imp"]', HOST = NAT + ', ' + DLG;
+      const KEY = 'kv_hap', NAT = '#tabbar > button, .seg > button, .sl-seg > button, .sp-seg > button, .sheet-head button:not(.kf-b, .kf-x)', DLG = '.mv-kind-btn, .mv-sort, .ws-catb, .jea-btns button, .pop-ov button, .da-hold, .da-cancel, #endAllBtn, [data-hold="imp"]', HOST = NAT + ', ' + DLG;
       const on = () => window.kvHap, own = !navigator.vibrate, isHx = e => e.target && e.target.className === 'hx';
       const lab = document.createElement('label'), li = document.createElement('input'); li.type = 'checkbox'; li.setAttribute('switch', ''); lab.className = 'hx-l'; lab.style.display = 'none'; lab.setAttribute('aria-hidden', 'true'); lab.append(li);
       const add = b => { const l = b.lastElementChild; if (l && l.className === 'hx') return; const o = b.querySelector(':scope > .hx'); if (o) o.remove(); const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.className = 'hx'; i.tabIndex = -1; i.setAttribute('aria-hidden', 'true'); b.append(i); };
       let raf = 0; const sweep = () => { raf = 0; if (on() && own) document.querySelectorAll(HOST).forEach(add); };
-      const IN = '#tabbar, .seg, .sl-seg, .sp-seg, .sheet-head, .end-ask, .pop-ov, .da-card, #endAllBtn', NEW = '.seg, .jea-btns, .pop-card, .da-card, [data-hold]';
+      const IN = '#tabbar, .seg, .sl-seg, .sp-seg, .sheet-head, .end-ask, .pop-ov, .da-card, #endAllBtn', NEW = '.mv-kind-btn, .seg, .jea-btns, .pop-card, .da-card, [data-hold]';
       const mo = new MutationObserver(l => { if (!raf && l.some(m => m.addedNodes.length && !(m.addedNodes.length === 1 && m.addedNodes[0].className === 'hx') && (m.target.closest && m.target.closest(IN) || [...m.addedNodes].some(n => n.querySelector && (n.matches(NEW) || n.querySelector(NEW)))))) raf = requestAnimationFrame(sweep); });
       const set = v => {
         document.documentElement.classList.toggle('hap', v); window.kvHap = v; $('meHap').checked = v; mo.disconnect();
