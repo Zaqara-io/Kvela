@@ -20,7 +20,7 @@ export async function busRoute(env, url, json) {
 }
 
 export class Bus {
-  constructor(st) { this.st = st; this.at = new Map(); this.run = {}; this.last = { t: [], g: [] }; this.c = {}; }
+  constructor(st) { this.st = st; this.at = new Map(); this.run = {}; this.last = { t: [], g: [] }; this.c = {}; this.stay = new Map(); }
   async handle(url) { try { return url.pathname === '/bus/stops' ? await this.stops(url.searchParams.get('c') || 't') : await this.board(url.searchParams.get('s') || ''); } catch (e) { return J({ ok: false, e: 'net' }); } }
   // c: t Тбилиси, b Батуми, k Кутаиси
   async city(c) {
@@ -58,11 +58,16 @@ export class Bus {
   // r: 0 по расписанию, 1 точное время, 2 примерно, сервис посчитал по месту автобуса
   async atGt(s) {
     const c = s[0], C = CITY[c], v = await this.city(c), S = s.slice(2); if (!v.l.some(x => x[0] === s)) return { ok: true, now: Date.now(), l: [] };
-    const d = await gt(`${C.id}/stops/${encodeURIComponent(C.p + S)}/arrivals`, { locale: 'ka', limit: 20 }), seen = new Set(), l = [];
+    const d = await gt(`${C.id}/stops/${encodeURIComponent(C.p + S)}/arrivals`, { locale: 'ka', limit: 20 }), seen = new Set(), l = [], now = Date.now(), min = x => Math.round((Date.parse(x.expectedAt) - now) / 6e4);
+    // стоящий в парке автобус сервис тоже считает едущим, и минуты у него не убывают: такие не показываем
+    const hm = new Date(now + 4 * 36e5), late = hm.getUTCHours() * 60 + hm.getUTCMinutes(), night = late >= 1365 || late < 390, pack = {};
+    for (const x of d.items || []) if (x.expectedAt && !x.realtime) { const k = x.routeId + min(x); pack[k] = (pack[k] || 0) + 1; }
+    if (this.stay.size > 3000) for (const [k, v] of this.stay) if (now - v.at > 9e5) this.stay.delete(k);
+    const parked = x => { if (!x.expectedAt || x.realtime) return false; const m = min(x), k = s + x.vehicleId; let v = this.stay.get(k); if (!v || m < v.m || now - v.at > 9e5) { v = { m, t: now }; this.stay.set(k, v); } v.at = now; return (m > 1 && now - v.t >= 18e4) || (night && pack[x.routeId + m] > 1); };
     for (const x of d.items || []) {
       const w = (v.r || {})[x.routeId], t = Date.parse(x.expectedAt || x.scheduledAt || ''), n = w ? w[0] : nice((x.headsign || {}).ka).slice(0, 8), r = x.realtime ? 1 : x.expectedAt ? 2 : 0, id = n + '|' + Math.round(t / 6e4);
-      if (x.cancelled || !(t > 0) || !n || (r && d.stale) || seen.has(id)) continue; seen.add(id); l.push({ n, t, r, c: w ? w[1] : '', h: w ? w[2] : '', e: w ? w[3] : '', u: w ? w[4] : '' });
+      if (x.cancelled || !(t > 0) || !n || (r && d.stale) || parked(x) || seen.has(id)) continue; seen.add(id); l.push({ n, t, r, c: w ? w[1] : '', h: w ? w[2] : '', e: w ? w[3] : '', u: w ? w[4] : '' });
     }
-    return { ok: true, now: Date.now(), l: l.sort((a, b) => a.t - b.t) };
+    return { ok: true, now, l: l.sort((a, b) => a.t - b.t) };
   }
 }
