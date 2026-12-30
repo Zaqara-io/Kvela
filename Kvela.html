@@ -10636,9 +10636,9 @@ var qrcode = function() {
     const PLK = 'kv_pool', plSet = () => { const S = duelSet().pool; if (S.aim === undefined) S.aim = true; return S; };
     const PCOL = ['#fbf8ef', '#f7c325', '#1f62dc', '#e8392f', '#6d3fc0', '#f5801f', '#149155', '#93203a', '#17181d'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
     const EMO = ['👍', '👏', '🔥', '😂', '😎', '😮', '😡', '🍀'];
-    const RAIL = .1, PSEC = 30, PHOT = 10; // ширина борта, секунд на удар, с какой секунды стол торопит
+    const RAIL = .112, PSEC = 30, PHOT = 10; // ширина борта, секунд на удар, с какой секунды стол торопит
     // где лузы нарисованы: целиком в борту, на поле не заходят (физика ловит шар по PE.PK)
-    const PH = PE.PK.map((p, i) => i % 3 === 1 ? [PE.L / 2, i < 3 ? -.05 : PE.W + .05, .05] : [p[0] < 1 ? -.03 : PE.L + .03, i < 3 ? -.03 : PE.W + .03, .058]);
+    const PH = PE.PK.map((p, i) => i % 3 === 1 ? [PE.L / 2, i < 3 ? -.05 : PE.W + .05, .05] : [p[0] < 1 ? -.0316 : PE.L + .0316, i < 3 ? -.0316 : PE.W + .0316, .0645]);
     const plIC = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
     /* окно «Бильярд»: Счёт и Игра */
@@ -10745,26 +10745,36 @@ var qrcode = function() {
     const plX = x => P.x0 + x * P.kx, plY = y => P.y0 + (PE.W - y) * P.kx;
     function plTable() {
       const c = P.c0.getContext('2d'), k = P.kx, L = PE.L, W = PE.W, x = plX, y = plY, rail = RAIL * k; c.setTransform(P.dpr, 0, 0, P.dpr, 0, 0); c.clearRect(0, 0, P.W, P.H);
-      const X = x(0) - rail, Y = y(W) - rail, w = L * k + rail * 2, h = W * k + rail * 2, rr = .062 * k, box = (a, b, d, e, r) => { c.beginPath(); if (c.roundRect) c.roundRect(a, b, d, e, r); else c.rect(a, b, d, e); };
+      const X = x(0) - rail, Y = y(W) - rail, w = L * k + rail * 2, h = W * k + rail * 2, rr = .07 * k, box = (a, b, d, e, r) => { c.beginPath(); if (c.roundRect) c.roundRect(a, b, d, e, r); else c.rect(a, b, d, e); };
       c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = P.big ? 46 : 22; c.shadowOffsetY = P.big ? 20 : 8; box(X, Y, w, h, rr); c.fillStyle = '#1b2233'; c.fill(); c.restore();
       let g = c.createLinearGradient(X, Y, X, Y + h); g.addColorStop(0, '#3a4766'); g.addColorStop(.12, '#262f47'); g.addColorStop(.88, '#1a2135'); g.addColorStop(1, '#121727'); box(X, Y, w, h, rr); c.fillStyle = g; c.fill();
       c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.26)'; box(X + .5, Y + .5, w - 1, h - 1, rr); c.stroke();
-      // сукно под бортами и поле
-      const cu = .043 * k; box(x(0) - cu, y(W) - cu, L * k + cu * 2, W * k + cu * 2, cu * .7); c.fillStyle = '#0d5f7d'; c.fill();
-      g = c.createRadialGradient(x(L / 2), y(W * .62), 0, x(L / 2), y(W / 2), L * k * .62); g.addColorStop(0, '#2aa6c9'); g.addColorStop(.55, '#1787ab'); g.addColorStop(1, '#0c6283'); c.fillStyle = g; c.fillRect(x(0) - 1, y(W) - 1, L * k + 2, W * k + 2);
+      // угловые накладки: от края стола ровно до луз, дальше сразу сукно
+      const cu = .043 * k, ce = .032;
+      c.save(); box(X, Y, w, h, rr); c.clip();
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const ox = sx > 0 ? X : X + w, oy = sy > 0 ? Y : Y + h, z = (RAIL + ce) * k, q = c.createLinearGradient(ox, oy, ox + sx * z, oy + sy * z); q.addColorStop(0, '#8b98bb'); q.addColorStop(.22, '#4a5675'); q.addColorStop(.62, '#6a789d'); q.addColorStop(1, '#c3cde6');
+        c.fillStyle = q; c.fillRect(ox, oy, sx * z, sy * z); c.fillStyle = 'rgba(225,233,252,.5)'; c.fillRect(ox + sx * z, oy, -sx, sy * (RAIL * k - cu)); c.fillRect(ox, oy + sy * z, sx * (RAIL * k - cu), -sy);
+      }
+      c.restore(); c.strokeStyle = 'rgba(214,224,248,.5)'; c.lineWidth = 1; box(X + .5, Y + .5, w - 1, h - 1, rr); c.stroke();
+      // сукно одним куском до самых луз
+      g = c.createRadialGradient(x(L / 2), y(W * .62), 0, x(L / 2), y(W / 2), L * k * .62); g.addColorStop(0, '#2aa6c9'); g.addColorStop(.55, '#1787ab'); g.addColorStop(1, '#0c6283'); c.fillStyle = g; c.fillRect(x(0) - cu, y(W) - cu, L * k + cu * 2, W * k + cu * 2);
       c.strokeStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(x(L / 4), y(0)); c.lineTo(x(L / 4), y(W)); c.stroke(); c.fillStyle = 'rgba(255,255,255,.28)'; for (const q of [L / 4, L * .75]) { c.beginPath(); c.arc(x(q), y(W / 2), Math.max(1.2, .005 * k), 0, 7); c.fill(); }
       // лузы
-      const holes = () => PH.forEach(p => { const r = p[2] * k, px = x(p[0]), py = y(p[1]); const q = c.createRadialGradient(px, py + r * .3, r * .1, px, py, r); q.addColorStop(0, '#000'); q.addColorStop(.78, '#04060c'); q.addColorStop(1, '#1a2234'); c.beginPath(); c.arc(px, py, r, 0, 7); c.fillStyle = q; c.fill(); c.lineWidth = Math.max(1, .006 * k); c.strokeStyle = '#56668c'; c.stroke(); });
-      // углы стола: светлые накладки, как у настоящего
-      for (const [cx, cy] of [[X, Y], [X + w, Y], [X, Y + h], [X + w, Y + h]]) { c.save(); box(X, Y, w, h, rr); c.clip(); const z = (RAIL + .028) * k, q = c.createLinearGradient(cx - z, cy - z, cx + z, cy + z); q.addColorStop(0, '#5d6d94'); q.addColorStop(1, '#3a4667'); c.beginPath(); if (c.roundRect) c.roundRect(cx - z, cy - z, z * 2, z * 2, .03 * k); else c.rect(cx - z, cy - z, z * 2, z * 2); c.fillStyle = q; c.fill(); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1; c.stroke(); c.restore(); }
+      // дыра темнеет к столу, со стороны стола у сукна светлый краешек, как на настоящем столе
+      const holes = () => PH.forEach((p, i) => {
+        const z = p[2] * k, px = x(p[0]), py = y(p[1]), mid = i % 3 === 1, ux = mid ? 0 : i % 3 ? -1 : 1, uy = i < 3 ? -1 : 1, n = Math.hypot(ux, uy), vx = ux / n, vy = uy / n, q = c.createRadialGradient(px + vx * z * .45, py + vy * z * .45, z * .5, px + vx * z * .3, py + vy * z * .3, z * 1.35);
+        q.addColorStop(0, '#000'); q.addColorStop(.35, '#03050b'); q.addColorStop(1, '#2c3853'); c.beginPath(); c.arc(px, py, z, 0, 7); c.fillStyle = q; c.fill();
+        const a = Math.atan2(vy, vx); c.lineWidth = Math.max(1, .004 * k); if (!mid) { c.beginPath(); c.arc(px, py, z, a - .97, a + .97); c.strokeStyle = 'rgba(70,190,230,.75)'; c.stroke(); } c.beginPath(); c.arc(px, py, z, a + (mid ? 1.72 : 1), a - (mid ? 1.72 : 1)); c.strokeStyle = 'rgba(178,194,232,.42)'; c.stroke();
+      });
       // резина: тени на сукно, затем сами борта
       const C = .087, S = .066, j = .07, a = .788 * j, b = .616 * j, d = .043, D = d / b, poly = p => { c.beginPath(); p.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](x(q[0]), y(q[1]))); c.closePath(); }, bars = [];
       for (const [Y0, z] of [[0, -1], [W, 1]]) { bars.push([[C, Y0], [L / 2 - S, Y0], [L / 2 - S + .25 * d, Y0 + z * d], [C - a * D, Y0 + z * d]], [[L / 2 + S, Y0], [L - C, Y0], [L - C + a * D, Y0 + z * d], [L / 2 + S - .25 * d, Y0 + z * d]]); }
       for (const [X0, z] of [[0, -1], [L, 1]]) bars.push([[X0, C], [X0, W - C], [X0 + z * d, W - C + a * D], [X0 + z * d, C - a * D]]);
-      c.save(); c.beginPath(); c.rect(x(0), y(W), L * k, W * k); c.clip(); c.shadowColor = 'rgba(0,20,34,.6)'; c.shadowBlur = .02 * k * P.dpr; c.shadowOffsetY = .008 * k * P.dpr; c.fillStyle = '#1b93b6'; bars.forEach(p => { poly(p); c.fill(); }); c.restore();
+      c.save(); c.beginPath(); c.rect(x(0) - cu, y(W) - cu, L * k + cu * 2, W * k + cu * 2); c.clip(); c.shadowColor = 'rgba(0,20,34,.6)'; c.shadowBlur = .02 * k * P.dpr; c.shadowOffsetY = .008 * k * P.dpr; c.fillStyle = '#1b93b6'; bars.forEach(p => { poly(p); c.fill(); }); c.restore();
       bars.forEach((p, i) => { poly(p); c.fillStyle = i === 2 || i === 3 ? '#2fb0d2' : i < 2 ? '#1482a3' : '#1f9dbf'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.32)'; c.lineWidth = Math.max(.8, .0022 * k); c.beginPath(); c.moveTo(x(p[0][0]), y(p[0][1])); c.lineTo(x(p[1][0]), y(p[1][1])); c.stroke(); });
       holes(); c.fillStyle = 'rgba(235,242,255,.75)'; const dot = (q, z) => { c.beginPath(); c.arc(x(q), y(z), Math.max(1.1, .0048 * k), 0, 7); c.fill(); };
-      for (let i = 1; i < 8; i++) if (i !== 4) { dot(L * i / 8, -.074); dot(L * i / 8, W + .074); } for (let i = 1; i < 4; i++) { dot(-.074, W * i / 4); dot(L + .074, W * i / 4); }
+      for (let i = 1; i < 8; i++) if (i !== 4) { dot(L * i / 8, -.078); dot(L * i / 8, W + .078); } for (let i = 1; i < 4; i++) { dot(-.078, W * i / 4); dot(L + .078, W * i / 4); }
     }
     const plTray = () => { P.q('.pl-tray').innerHTML = P.tray.map(n => `<img src="${plImg(n)}" alt="${n}">`).join(''); };
 
@@ -11279,7 +11289,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '13.8', APP_DATE = '30.12.2026';
+    const APP_VER = '13.9', APP_DATE = '30.12.2026';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
       ['pool', 'Бильярд: 30 секунд на удар, новые лузы и удобные кнопки', 'ბილიარდი: 30 წამი დარტყმაზე, ახალი ლუზები და მოსახერხებელი ღილაკები', 'Pool: 30 seconds per shot, new pockets, handier buttons', 'Billard: 30 Sekunden pro Stoß, neue Taschen, bequemere Knöpfe'],
