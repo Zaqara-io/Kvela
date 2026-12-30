@@ -408,6 +408,14 @@ export class Tech {
     if (nx[1] <= Date.now()) { this.last = nx[0][0]; await this.run(nx[0]); }
     const n2 = this.next(); await this.st.setAlarm(Math.max(Date.now() + (n2 && n2[0][0] === 'e' && this.last === 'e' ? 5500 : STEP), n2 ? Math.min(n2[1], Date.now() + DAY / 4) : 0));
   }
+  async ztok() {
+    if (this.zt !== undefined) return this.zt;
+    const r = await this.get('https://zoommer.ge/');
+    const m = (r.headers.get('set-cookie') || '').match(/zoommer-access_token=([^;]+)/);
+    this.zt = m ? m[1] : '';
+    return this.zt;
+  }
+
   async get(u, h) {
     const r = await fetch(u, { headers: { 'User-Agent': TUA, 'Accept-Language': 'ru,ka;q=0.8,en;q=0.6', Accept: '*/*', ...h }, redirect: 'follow', signal: AbortSignal.timeout(25e3) });
     if (!r.ok) { const e = new Error('http ' + r.status); e.s = r.status; throw e; } return r;
@@ -419,7 +427,8 @@ export class Tech {
     const m = this.m, shop = kindOf(name), [kind, ...rest] = name.split(':'), arg = rest.join(':'); let n = 0;
     try {
       if (kind === 'z') {
-        const j = await (await this.get('https://zoommer.ge/api/proxy/v1/Products/v3?Page=' + arg + '&Limit=200')).json(), r = zList(j); n = r.length;
+const zt = await this.ztok();
+      const j = await (await this.get('https://zoommer.ge/api/proxy/v1/Products/v3?Page=' + arg + '&Limit=200', { Referer: 'https://zoommer.ge/en', ...(zt ? { Authorization: 'Bearer ' + zt } : {}) })).json(), r = zlist(j), n = r.length;
         if (j.productsCount) { const zp = Math.min(80, Math.ceil(j.productsCount / 200)); for (let i = zp + 1; i <= m.zp; i++) await this.drop('z:' + i); m.zp = zp; }
         if (n) await this.put(name, r); else if (+arg <= m.zp) throw new Error('empty');
       } else if (kind === 'zh') {
@@ -430,7 +439,7 @@ export class Tech {
       } else if (kind === 'ap') { const r = aList(await (await this.get('https://alta.ge/promotions/' + encodeURIComponent(arg))).text()); n = r.length; if (n) await this.put(name, r); else await this.drop(name); }
       else if (kind === 'ac') {
         const x = await (await this.get('https://alta.ge/sitemap-categories.xml')).text(), a = {};
-        for (const q of x.matchAll(/<loc>https:\/\/alta\.ge\/((?!en\/)[^<]+-c\d+[st])<\/loc>/g)) if (!/servisebi/.test(q[1])) a[q[1]] = 1;
+        (const q of x.matchAll(/<loc>https:\/\/alta\.ge\/([^<]+-c\d+st?)<\/loc>/g)) if (!/servicebi/.test(q[1])) a[q[1]] = 1;
         n = Object.keys(a).length; if (!n) throw new Error('empty'); for (const c in m.alta) if (!a[c]) await this.drop('a:' + c); m.alta = a;
       } else if (kind === 'as') {
         const r = aMap(await (await this.get('https://alta.ge/sitemap-products-' + arg + '.xml')).text()); n = r.length; if (!n) throw new Error('empty');
