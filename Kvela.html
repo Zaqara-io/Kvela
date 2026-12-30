@@ -3656,7 +3656,7 @@ var qrcode = function() {
     .pal-x { flex: none; width: 36px; height: 44px; padding: 0; margin-right: -8px; background: none; color: var(--muted); display: grid; place-items: center; } .pal-x svg { width: 17px; height: 17px; } .pal-ph { display: grid; place-items: center; margin-bottom: 10px; } .pal-wait { text-align: center; margin: 4px 0 16px; }
     /* 14.5: автобусы */
     .bus-tile { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; } .bus-tile .ic { margin: 0; } .bus-tile b, .bus-tile .sub { display: block; } .bus-tile .go { top: 50%; transform: translateY(-50%); font-size: 22px; }
-    #busSeg { margin-bottom: 12px; } #busSheet #busQ { box-shadow: none !important; }
+    #busSeg { margin-bottom: 12px; } #busSheet .sheet-body { flex: 1 1 auto; } #busSheet #busQ { box-shadow: none !important; }
     .bus-q { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; margin-bottom: 14px; border-radius: 23px; background: var(--fill); box-shadow: var(--well); color: var(--muted); } .bus-q svg { width: 19px; height: 19px; flex: none; } .bus-q input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text); font-size: 17px; outline: none; }
     .bus-t { margin: 18px 4px 8px; font-size: 15px; font-weight: 600; color: var(--muted); } .bus-t:first-child { margin-top: 0; } .card.bus-s { padding: 0; margin-bottom: 10px; overflow: hidden; } .bus-h { display: flex; align-items: center; } .bus-n { flex: 1; min-width: 0; padding: 13px 0 13px 16px; background: none; color: inherit; text-align: left; } .bus-n b { display: block; font-size: 17px; font-weight: 600; line-height: 1.250; overflow-wrap: anywhere; } .bus-n span { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
     .bus-f { flex: none; width: 54px; height: 54px; padding: 0; background: none; display: grid; place-items: center; } .bus-f svg { width: 23px; height: 23px; fill: none; stroke: var(--muted); stroke-width: 1.800; stroke-linejoin: round; transition: transform .3s cubic-bezier(.3,1.6,.5,1); } .bus-f.on svg { fill: #ffcc00; stroke: #ffcc00; transform: scale(1.080); }
@@ -5417,6 +5417,9 @@ var qrcode = function() {
   <div class="sheet" id="admSheet"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-adm"/></svg></span></h2></div></div><div class="sheet-body" id="admBody"></div></div></div>
   <div class="sheet" id="fbSheet"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-speak"/></svg></span></h2></div></div><div class="sheet-body" id="fbList"></div></div></div>
   <div class="sheet" id="ntfOne"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bell"/></svg></span></h2></div></div><div class="sheet-body" id="ntfList"></div><div class="sheet-foot"><div class="grabber"></div></div></div></div>
+  <!-- 14.8: окна создавать только здесь: жесты закрытия вешаются один раз при запуске на все .sheet -->
+  <div class="sheet full" id="busSheet"><div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bus"/></svg></span><span class="h-t" data-i18n="bus_t"></span></h2><button class="close-btn" data-action="close-sheet">✕</button></div></div>
+        <div class="sheet-body"><div class="seg" id="busSeg"><div class="seg-thumb"></div><button data-action="bus-city" data-v="t" data-i18n="bus_tbs"></button><button data-action="bus-city" data-v="b" data-i18n="bus_bat"></button><button data-action="bus-city" data-v="k" data-i18n="bus_kut"></button></div><label class="bus-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="busQ" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label><div id="busL"></div></div></div></div>
   <div class="sheet" id="sigSheet">
     <div class="sheet-panel">
       <div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bell"/></svg></span><span class="h-t" id="sigTitle"></span></h2><button class="close-btn" data-action="close-sheet">✕</button></div></div>
@@ -11352,10 +11355,10 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '14.7', APP_DATE = '30.12.2026';
+    const APP_VER = '14.8', APP_DATE = '31.12.2026';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
-      ['bell', 'Автобусы: кнопка «Остановки рядом» больше не зависает', 'ავტობუსები: ღილაკი „ახლომდებარე გაჩერებები“ აღარ იჭედება', 'Buses: the Stops nearby button no longer gets stuck', 'Busse: „Haltestellen in der Nähe“ bleibt nicht mehr hängen'],
+      ['bell', 'Автобусы: окно закрывается смахиванием вниз, кнопка «Остановки рядом» не застревает', 'ავტობუსები: ფანჯარა ქვემოთ გადასმით იხურება, ღილაკი „ახლომდებარე გაჩერებები“ აღარ იჭედება', 'Buses: swipe down closes the window, Stops nearby no longer gets stuck', 'Busse: Fenster schließt per Wischen nach unten, „Haltestellen in der Nähe“ bleibt nicht mehr hängen'],
       ['star', 'Автобусы Батуми и Кутаиси: город выбирается сверху в окне «Автобусы»', 'ბათუმისა და ქუთაისის ავტობუსები: ქალაქი აირჩიე ფანჯრის ზედა ნაწილში', 'Buses in Batumi and Kutaisi: choose the city at the top of the Buses window', 'Busse in Batumi und Kutaissi: Stadt oben im Fenster „Busse“ wählen'],
       ['chat', 'Рация в играх онлайн: держи кнопку и говори, друг послушает один раз, и запись исчезнет', 'რაცია ონლაინ თამაშებში: დააჭირე და ილაპარაკე, მეგობარი ერთხელ მოისმენს და ჩანაწერი გაქრება', 'Walkie-talkie in online games: hold and talk, your friend hears it once and it is gone', 'Funkgerät in Online-Spielen: halten und sprechen, dein Freund hört es einmal, dann ist es weg'],
       ['bell', 'Зови друга в игру без комнаты: ему придёт уведомление', 'მოიწვიე მეგობარი სათამაშოდ ოთახის გარეშე: მას შეტყობინება მიუვა', 'Invite a friend to play without a room: they get a notification', 'Lade Freunde ohne Raum zum Spielen ein: Sie bekommen eine Mitteilung'],
@@ -11391,7 +11394,7 @@ var qrcode = function() {
     ];
     /* ===== Правки 2026-12-20 (после теста) ===== */
     // Окна: смахивание вниз с полного экрана → обычный размер; Контент и списки всегда во весь экран
-    const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
+    const KEEP_FULL = new Set(['mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet', 'busSheet']);
     KEEP_FULL.forEach(id => { const s = $(id); if (s) s.classList.add('full'); });
     const iconCatch = el => { if (!el) return; el.classList.remove('catch', 'play'); void el.offsetWidth; el.classList.add('catch'); setTimeout(() => el.classList.remove('catch'), 640); };
     window.sheetClosed = s => {
@@ -12106,7 +12109,7 @@ var qrcode = function() {
     }; }
 
     // 3–4. Тянуть окно вверх можно только там, где внизу есть что показать
-    const CAN_GROW = new Set(['billiardSheet', 'jokerSheet', 'mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet']);
+    const CAN_GROW = new Set(['billiardSheet', 'jokerSheet', 'mvSheet', 'historySheet', 'friendsSheet', 'receiptSheet', 'busSheet']);
     document.querySelectorAll('.sheet').forEach(sh => {
       if (CAN_GROW.has(sh.id)) return;
       new MutationObserver(() => { if (sh.classList.contains('full')) sh.classList.remove('full'); }).observe(sh, { attributes: true, attributeFilter: ['class'] });
@@ -16483,10 +16486,7 @@ var qrcode = function() {
       const name = s => (state.lang === 'ka' ? s[2] : state.lang === 'ru' ? s[7] || ru(s[2]) : s[3] || read(s[2])).replace(/"/g, ''), dest = x => state.lang === 'ka' ? x.h : state.lang === 'ru' ? ru(x.u || x.h) : read(x.e || x.h);
 
       const IC = k => `<svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${k}"/></svg>`, STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg>';
-      const sheet = document.createElement('div'); sheet.className = 'sheet full'; sheet.id = 'busSheet';
-      sheet.innerHTML = `<div class="sheet-panel"><div class="sheet-head"><div class="grabber"></div><div class="between"><h2 class="h-with-ic"><span class="h-ic">${IC('bus')}</span><span class="h-t" data-i18n="bus_t"></span></h2><button class="close-btn" data-action="close-sheet">✕</button></div></div>
-        <div class="sheet-body"><div class="seg" id="busSeg"><div class="seg-thumb"></div>${Object.keys(CT).map(c => `<button data-action="bus-city" data-v="${c}" data-i18n="bus_${CT[c][0]}"></button>`).join('')}</div><label class="bus-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="busQ" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label><div id="busL"></div></div></div>`;
-      $('duelSheet').after(sheet); KEEP_FULL.add('busSheet');
+      const sheet = $('busSheet');
       const get = async p => { const c = new AbortController(), tm = setTimeout(() => c.abort(), 15000); try { const r = await (await fetch(ROOM_API + '/bus/' + p, { signal: c.signal })).json(); if (!r.ok) throw 0; return r; } finally { clearTimeout(tm); } };
       const take = l => { B.l = l.filter(s => Array.isArray(s) && s.length >= 7 && typeof s[0] === 'string'); B.by = new Map(B.l.map(s => [s[0], s])); };
       ['', '_b', '_k'].forEach(x => { try { localStorage.removeItem(DB + x); } catch (e) {} });
