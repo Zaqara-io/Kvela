@@ -703,7 +703,7 @@ if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewPr
     .jea-btns { display: flex; gap: 8px; }
     .jea-btns button { flex: 1; height: 42px; border-radius: 12px; border: 0; background: var(--fill-strong, var(--fill)); color: var(--text); font-size: 16px; font-weight: 600; }
     .jea-btns button.danger { background: var(--danger); color: #fff; }
-    .tile-q.head-q { position: static; width: 30px; height: 30px; font-size: 15px; flex: none; margin-right: 8px; align-self: center; padding: 0; line-height: 1; display: inline-flex; align-items: center; justify-content: center; border: 0; transform: none; }
+    .tile-q.head-q { position: relative; top: 0; right: 0; width: 30px; height: 30px; font-size: 15px; flex: none; margin-right: 8px; align-self: center; padding: 0; line-height: 1; display: inline-flex; align-items: center; justify-content: center; border: 0; transform: none; }
     #tipPop { z-index: 10000; }
     /* Игры: вместо ✕ только «?», закрытие смахиванием за полоску */
     :is(#billiardSheet, #impSheet, #crocSheet, #jokerSheet, #duelSheet) .sheet-head .close-btn[data-action="close-sheet"] { display: none; }
@@ -10388,9 +10388,10 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '13.4', APP_DATE = '30.12.2026';
+    const APP_VER = '13.5', APP_DATE = '30.12.2026';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
+      ['spark', 'Кнопки в окнах игр снова нажимаются', 'თამაშების ფანჯრებში ღილაკები ისევ მუშაობს', 'Buttons in game windows respond again', 'Die Knöpfe in den Spielfenstern reagieren wieder'],
       ['knight', 'Новая игра: шахматы с ботом, с другом и онлайн', 'ახალი თამაში: ჭადრაკი ბოტთან, მეგობართან და ონლაინ', 'New game: chess with a bot, a friend or online', 'Neues Spiel: Schach gegen Bot, Freund oder online'],
       ['person', 'Свой аккаунт: имя и пароль, и твои данные на любом устройстве', 'შენი ანგარიში: სახელი და პაროლი, და მონაცემები ნებისმიერ მოწყობილობაზე', 'Your own account: a name and a password, your data on any device', 'Dein eigenes Konto: Name und Passwort, deine Daten auf jedem Gerät'],
       ['chat', 'Кнопка с облачком: оставь отзыв', 'ღრუბლის ღილაკი: დატოვე შეფასება', 'The bubble button: leave feedback', 'Der Sprechblasen-Knopf: gib Feedback'],
