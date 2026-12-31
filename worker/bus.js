@@ -60,7 +60,7 @@ export class Bus {
   // r: 0 по расписанию, 1 точное время, 2 примерно, сервис посчитал по месту автобуса
   async atGt(s) {
     const c = s[0], C = CITY[c], v = await this.city(c), S = s.slice(2); if (!v.l.some(x => x[0] === s)) return { ok: true, now: Date.now(), l: [] };
-    if (C.still) return { ok: true, now: Date.now(), l: ((v.via || {})[s] || []).filter(k => (v.r || {})[k]).map(k => { const w = v.r[k]; return { n: w[0], t: 0, r: 3, c: w[1], h: w[2], e: w[3], u: w[4], w: k.split(':').pop() }; }).sort((a, b) => a.n.localeCompare(b.n, 'ka', { numeric: true })) };
+    if (C.still) return { ok: true, now: Date.now(), l: ((v.via || {})[s] || []).filter(k => (v.r || {})[k]).map(k => { const w = v.r[k]; return { n: /\s/.test(w[0]) ? '•' : w[0], t: 0, r: 3, c: w[1], h: w[2], e: w[3], u: w[4], w: k.split(':').pop() }; }).sort((a, b) => a.n.localeCompare(b.n, 'ka', { numeric: true })) };
     const d = await gt(`${C.id}/stops/${encodeURIComponent(C.p + S)}/arrivals`, { locale: 'ka', limit: 20 }), seen = new Set(), l = [], now = Date.now(), min = x => Math.round((Date.parse(x.expectedAt) - now) / 6e4);
     // стоящий в парке автобус сервис тоже считает едущим, и минуты у него не убывают: такие не показываем
     const hm = new Date(now + 4 * 36e5), late = hm.getUTCHours() * 60 + hm.getUTCMinutes(), night = late >= 1365 || late < 390, pack = {};
