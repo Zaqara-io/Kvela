@@ -49,7 +49,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors, env);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v34 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v35 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -327,7 +327,7 @@ async function roomRoute(req, env, url, cors, json, origin) {
   const parts = url.pathname.split('/').filter(Boolean); // room, new | room, 1234, ws
   if (parts[1] === 'new' && req.method === 'POST') {
     for (let i = 0; i < 12; i++) {
-      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const code = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
       const r = await stub.fetch('https://room/create?code=' + code, { method: 'POST' });
       if (r.status === 200) return json(await r.json());
@@ -335,7 +335,7 @@ async function roomRoute(req, env, url, cors, json, origin) {
     return json({ e: 'busy' }, 503);
   }
   const code = parts[1];
-  if (!/^(\d{4}|g[a-f0-9]{32})$/.test(code || '')) return json({ e: 'bad' }, 400); // четыре цифры или комната приглашения, её код нигде не виден
+  if (!/^(\d{6}|\d{4}|g[a-f0-9]{32})$/.test(code || '')) return json({ e: 'bad' }, 400); // шесть цифр (четыре у комнат, созданных до v35) или комната приглашения, её код нигде не виден
   const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
   if (parts[2] === 'ws') {
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected websocket', { status: 426, headers: cors });
