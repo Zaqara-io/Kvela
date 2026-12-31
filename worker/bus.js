@@ -1,3 +1,4 @@
+// v33: сервис минут лежит, тогда показываем маршруты через остановку без времени (down: 1).
 // v32: автобусы Тбилиси, Батуми, Кутаиси и Боржоми.
 // Тбилиси: Transitous (transitous.org), открытый некоммерческий сервис; остановки раз в сутки, табло не чаще раза в 20 секунд.
 // Батуми и Кутаиси: Georgia Transit (geotransit.com.ge), их сервер отвечает открыто, без ключа; остановки раз в неделю, табло не чаще раза в 30 секунд. Закроют или ограничат: не обходить.
@@ -22,7 +23,7 @@ export async function busRoute(env, url, json) {
 }
 
 export class Bus {
-  constructor(st) { this.st = st; this.at = new Map(); this.run = {}; this.last = { t: [], g: [] }; this.c = {}; this.stay = new Map(); this.ways = new Map(); }
+  constructor(st) { this.st = st; this.at = new Map(); this.run = {}; this.last = { t: [], g: [] }; this.c = {}; this.stay = new Map(); this.via = {}; this.ways = new Map(); }
   async handle(url) { try { return url.pathname === '/bus/stops' ? await this.stops(url.searchParams.get('c') || 't') : url.pathname === '/bus/way' ? await this.way(url.searchParams.get('s') || '', url.searchParams.get('w') || '') : await this.board(url.searchParams.get('s') || ''); } catch (e) { return J({ ok: false, e: 'net' }); } }
   // c: t Тбилиси, b Батуми, k Кутаиси, o Боржоми
   async city(c) {
@@ -55,7 +56,20 @@ export class Bus {
     this.last[k] = this.last[k].filter(t => now - t < 60000); if (this.last[k].length >= (g ? 60 : 120)) return J(h ? await h.p : { ok: false, e: 'slow' }); this.last[k].push(now); // общий потолок, чтобы не нагружать чужой сервис
     if (this.at.size > 400) for (const [k, v] of this.at) if (now - v.t > 60000) this.at.delete(k);
     const p = g ? this.atGt(s) : get('stoptimes', { stopId: PRE + s, radius: 1, exactRadius: true, n: 24, language: 'ka' }).then(d => ({ ok: true, now: Date.now(), l: (d.stopTimes || []).filter(x => !x.cancelled && !x.tripCancelled && x.place).map(x => ({ n: nice(x.routeShortName).slice(0, 8), h: nice(x.headsign), t: Date.parse(x.place.departure || x.place.arrival || ''), r: x.realTime ? 1 : 0, c: hex(x.routeColor), w: String(x.tripId || '') })).filter(x => x.t > 0) }));
-    this.at.set(s, { t: now, p }); p.catch(() => this.at.delete(s)); return J(await p);
+    // сервис не ответил: какие маршруты идут через остановку, без минут; ответ живёт столько же, сколько обычный, чтобы не стучаться чаще
+    const q = p.catch(async () => ({ ok: true, down: 1, now: Date.now(), l: g ? await this.pass(s).catch(() => []) : [] })); this.at.set(s, { t: now, p: q }); if (g) this.learn(s[0]).catch(() => {}); return J(await q);
+  }
+  // через какие маршруты идёт остановка: собираем по спискам остановок маршрутов, не больше 20 запросов в минуту, храним месяц
+  learn(c) { const h = (this.lt = this.lt || {})[c]; if (CITY[c].still) return Promise.resolve(); if (h && h.t > Date.now() - 6e4) return h.p; const p = this.learn1(c); this.lt[c] = { t: Date.now(), p }; return p; }
+  async learn1(c) {
+    const C = CITY[c], r = (await this.city(c)).r || {}, v = this.via[c] = this.via[c] || await this.st.get('v' + c) || { t: Date.now(), d: {} }; if (Date.now() - v.t > 30 * DAY) { v.t = Date.now(); v.old = v.d; v.d = {}; }
+    const q = Object.entries(r).flatMap(([k, x]) => (x[5] || []).map(d => [k, d])).filter(([, d]) => !v.d[d]).slice(0, 20); if (!q.length) return; let n = 0;
+    const one = async () => { for (let x; (x = q.shift());) try { const l = await gt(`${C.id}/routes/${encodeURIComponent(x[0])}/directions/${encodeURIComponent(x[1])}/stops`, { locale: 'ka' }); v.d[x[1]] = [x[0], l.map(s => String(s.id).split(':').pop())]; n++; } catch (e) {} };
+    await Promise.all([one(), one(), one(), one()]); if (n) await this.st.put('v' + c, v);
+  }
+  async pass(s) {
+    const c = s[0], id = s.slice(2); await this.learn(c).catch(() => {}); const v = this.via[c] || { d: {} }, r = (await this.city(c)).r || {}, has = d => new Set(Object.values(d || {}).filter(x => x[1].includes(id)).map(x => x[0])), k = new Set([...has(v.d), ...has(v.old)]);
+    return [...k].filter(x => r[x]).map(x => { const w = r[x]; return { n: w[0], t: 0, r: 3, c: w[1], h: w[2], e: w[3], u: w[4], w: x.split(':').pop() }; }).sort((a, b) => a.n.localeCompare(b.n, 'ka', { numeric: true }));
   }
   // r: 0 по расписанию, 1 точное время, 2 примерно, сервис посчитал по месту автобуса
   async atGt(s) {
