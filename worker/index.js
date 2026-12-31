@@ -49,7 +49,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors, env);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v35 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v36 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -445,6 +445,15 @@ export class Room {
       return;
     }
     if (m.t === 'vdel') { const v = (s.vo || []).find(x => x.id === m.id && x.to === me.name); if (v) { s.vo = s.vo.filter(x => x !== v); await this.ctx.storage.delete('vo:' + v.id); await this.save(); } return; } // послушал: стираем навсегда
+    if (m.t === 'name') { // человек поменял имя в профиле: в комнате он остаётся тем же самым
+      const o = me.name, name = cut(m.name, 24); if (!name || name === o) return;
+      if (s.members.includes(name)) { this.send(ws, { t: 'name', name: o }); return; } // занято
+      const sw = x => x === o ? name : x; s.members = s.members.map(sw); s.seen = (s.seen || []).map(sw); if (s.host === o) s.host = name;
+      s.items.forEach(it => { it.by = sw(it.by); it.c = (it.c || []).map(sw); }); (s.vo || []).forEach(v => { v.from = sw(v.from); v.to = sw(v.to); }); if (s.opts && s.opts.payer === o) s.opts.payer = name;
+      for (const k of ['photos', 'subs']) if (s[k] && s[k][o]) { s[k][name] = s[k][o]; delete s[k][o]; }
+      this.ctx.getWebSockets().forEach(w => { const a = w.deserializeAttachment() || {}; if (a.name === o) { w.serializeAttachment({ ...a, name }); this.send(w, { t: 'name', name }); } });
+      await this.save(); this.broadcast(); return;
+    }
     // счёт ведёт только создатель комнаты, остальные смотрят
     if (!me.isHost && !['photo', 'sub'].includes(m.t)) return;
     if (m.t === 'add') {

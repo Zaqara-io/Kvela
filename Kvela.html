@@ -3653,6 +3653,18 @@ var qrcode = function() {
     @media (prefers-reduced-motion: reduce) { .rv-e.has:not(.play) { animation: none; } }
     /* 14.5: друзья в игре */
     .pal { display: grid; gap: 4px; margin-top: 12px; } .pal-w { display: flex; align-items: center; } .pal-r { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 7px 0; background: none; color: inherit; text-align: left; } .pal-r b { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; } .pal-r span:last-child { flex: none; padding: 7px 15px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; } .pal-r.busy { opacity: .5; pointer-events: none; }
+    /* 15.9: рация и комната в игре */
+    #rvHud { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 130; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px; border-radius: 24px; background: #ff453a; color: #fff; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 0 0 .5px rgba(255,255,255,.35); opacity: 0; transform: translate(-50%, -14px) scale(.9); transition: opacity .2s, transform .32s cubic-bezier(.3,1.3,.5,1), background .2s; pointer-events: none; -webkit-user-select: none; user-select: none; }
+    .pl-in #rvHud { position: absolute; top: 10px; z-index: 9; }
+    #rvHud.on { opacity: 1; transform: translate(-50%, 0); } #rvHud.off { background: #636366; } #rvHud.ok { background: var(--ok); padding: 0 14px; } #rvHud svg { width: 20px; height: 20px; display: block; }
+    #rvHud.tip { background: rgba(44,46,56,.94); height: auto; min-height: 44px; padding: 10px 18px; font-size: 15px; font-weight: 600; line-height: 1.3; width: max-content; max-width: min(340px, calc(100% - 40px)); text-align: center; }
+    #rvHud button { display: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.24); color: #fff; place-items: center; } #rvHud.lock { padding: 0 7px; pointer-events: auto; } #rvHud.lock button { display: grid; } #rvHud .go { background: #fff; color: #ff453a; }
+    #rvHud .w { display: flex; align-items: center; gap: 3px; height: 22px; } #rvHud .w i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(.25); animation: rvWave .9s ease-in-out infinite alternate; } #rvHud .w i:nth-child(2) { animation-delay: -.5s; } #rvHud .w i:nth-child(3) { animation-delay: -.2s; } #rvHud .w i:nth-child(4) { animation-delay: -.7s; } #rvHud .w i:nth-child(5) { animation-delay: -.35s; } #rvHud.off .w i { animation: none; } @keyframes rvWave { to { transform: scaleY(1); } }
+    .rg-f { display: flex; gap: 8px; margin-top: 12px; } .rg-f input { flex: 1; min-width: 0; margin: 0; font-variant-numeric: tabular-nums; } .rg-f button { flex: none; padding: 0 20px; border-radius: 14px; background: var(--fill-strong); color: var(--text); font-weight: 600; } .rg-n { margin-top: 12px; }
+    .rg-in { display: flex; align-items: center; gap: 8px; margin-top: 14px; } .rg-in > div { flex: 1; min-width: 0; display: grid; } .rg-in b { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; } .rg-in span { font-size: 14px; color: var(--muted); }
+    .rg-b { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--fill-strong); color: var(--text); } .rg-b svg { width: 20px; height: 20px; } .rg-b.x { color: var(--muted); }
+    .rg-w { display: grid; justify-items: center; gap: 12px; margin: 12px 0 10px; } .rg-w b { font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; } .rg-w > div { display: flex; gap: 12px; }
+    .pal { grid-template-columns: minmax(0, 1fr); } .pal-w, .pal-r { min-width: 0; } .pal-r b { font-size: 16px; line-height: 1.25; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
     .pal-x { flex: none; width: 36px; height: 44px; padding: 0; margin-right: -8px; background: none; color: var(--muted); display: grid; place-items: center; } .pal-x svg { width: 17px; height: 17px; } .pal-ph { display: grid; place-items: center; margin-bottom: 10px; } .pal-wait { text-align: center; margin: 4px 0 16px; }
     /* 14.5: автобусы */
     .bus-tile { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; } .bus-tile .ic { margin: 0; } .bus-tile b, .bus-tile .sub { display: block; } .bus-tile .go { top: 50%; transform: translateY(-50%); font-size: 22px; }
@@ -9427,6 +9439,7 @@ var qrcode = function() {
         let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
         if (m.t === 'hello') { rIsHost = !!m.isHost; }
         else if (m.t === 'state') { rs = m.s; if (rs.closed) { roomEnd(t('room_closed')); return; } renderRoom(); roomMirror(); }
+        else if (m.t === 'name') { if (room && m.name) { room.name = String(m.name); room.me = meName.replace(/\s+/g, ' ').trim().slice(0, 24).trim(); roomSave(); renderRoom(); } }
         else if (m.t === 'err') { roomEnd(t('room_nf')); }
       };
       ws.onclose = ev => {
@@ -9507,7 +9520,7 @@ var qrcode = function() {
         $('rmDish').value = ''; $('rmPrice').value = ''; haptic('light');
       },
       'room-share': async () => {
-        const link = location.origin + location.pathname + '?room=' + room.code;
+        const link = roomLink();
         const text = t('room_share_text', { x: room.code });
         try { if (navigator.share) { await navigator.share({ title: 'Kvela', text, url: link }); return; } } catch (e) { return; }
         try { await navigator.clipboard.writeText(text + ' ' + link); toast(t('room_copied')); } catch (e) {}
@@ -9536,7 +9549,8 @@ var qrcode = function() {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && room && (!rws || rws.readyState > 1)) roomConnect(); });
     (() => {
       const m = location.search.match(/[?&]room=(\d{6}|\d{4})(?!\d)/);
-      if (m && !room) { $('roomCode').value = m[1]; setTimeout(() => actions['open-room'](), 600); }
+      const g = (location.search.match(/[?&]g=(pool|dur|chs|chk|sea|ttt)\b/) || [])[1]; if (m && g) window.__rgLink = { code: m[1], g };
+      else if (m && !room) { $('roomCode').value = m[1]; setTimeout(() => actions['open-room'](), 600); }
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
       renderRoom(); if (room) roomConnect();
     })();
@@ -9664,8 +9678,8 @@ var qrcode = function() {
       const st = el.scrollTop; if (DL.id === 'ttt') renderTtt(el); else if (DL.id === 'dur') renderDur(el); else if (DL.id === 'chs') renderChs(el); else if (DL.id === 'chk') renderChk(el); else renderSea(el); el.scrollTop = DL.keepScroll ? st : 0; DL.keepScroll = true;
     }
     function renderDuelSetup(el) {
-      const S = duelSet()[DL.id]; const canNet = canPal(); if (S.mode === 'online' && !canNet) S.mode = 'bot'; const solo = DL.id === 'sea' || DL.id === 'dur'; if (solo && S.mode === 'friend') S.mode = 'bot'; if (DL.id === 'dur') { S.rule = S.rule || 'pod'; S.n = S.n || 2; if (DL.net && DL.net.g === 'dur' && DL.net.wait) { durLobby(el); return; } }
-      if (DL.net && DL.net.g === DL.id && DL.net.wait) { el.softHTML = `<div class="card center" style="padding:26px 16px;"><div class="net-dots"><i></i><i></i><i></i></div><div style="font-weight:700; font-size:18px; margin-top:12px;">${t('net_wait')}</div><div class="muted" style="margin-top:4px;">${gr ? esc(t('pal_sent', { x: gr.to })) : t('net_wait_sub')}</div></div><button class="btn-plain btn-block" data-action="net-cancel">${t('net_cancel')}</button>`; return; }
+      const S = duelSet()[DL.id]; const canNet = true; if (S.mode === 'online' && !canNet) S.mode = 'bot'; const solo = DL.id === 'sea' || DL.id === 'dur'; if (solo && S.mode === 'friend') S.mode = 'bot'; if (DL.id === 'dur') { S.rule = S.rule || 'pod'; S.n = S.n || 2; if (DL.net && DL.net.g === 'dur' && DL.net.wait) { durLobby(el); return; } }
+      if (DL.net && DL.net.g === DL.id && DL.net.wait) { el.softHTML = `<div class="card center" style="padding:26px 16px;"><div class="net-dots"><i></i><i></i><i></i></div><div style="font-weight:700; font-size:18px; margin-top:12px;">${t('net_wait')}</div>${rgWait()}</div><button class="btn-plain btn-block" data-action="net-cancel">${t('net_cancel')}</button>`; return; }
       el.softHTML = `<div class="card">
           ${DL.id === 'dur' ? `<div class="field-label">${t('dr_rule')}</div><div class="seg" id="dRule"><div class="seg-thumb"></div><button data-action="d-set" data-k="rule" data-v="pod">${t('dr_pod')}</button><button data-action="d-set" data-k="rule" data-v="per">${t('dr_per')}</button><button data-action="d-set" data-k="rule" data-v="mix">${t('dr_mix')}</button></div>
           <div class="field-label" style="margin-top:14px;">${t('dr_n')}</div><div class="seg" id="dNum"><div class="seg-thumb"></div>${[2, 3, 4, 5, 6].map(n => `<button data-action="d-set" data-k="n" data-v="${n}">${n}</button>`).join('')}</div>` : ''}
@@ -9679,7 +9693,7 @@ var qrcode = function() {
           <div class="between" style="margin-top:14px;"><span style="font-weight:500;">${t('d_hints')}</span><label class="switch"><input type="checkbox" id="dHints" ${S.hints ? 'checked' : ''} /><span></span></label></div>
         </div>
         ${DL.score[0] + DL.score[1] ? `<div class="center muted" style="margin-bottom:10px;">${t('d_score')}: <b>${DL.score[0]} : ${DL.score[1]}</b></div>` : ''}
-        ${S.mode === 'online' && (gr || !netOk()) ? '' : `<button class="btn-primary btn-block btn-lg" data-action="d-start">${S.mode === 'online' ? '<svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-globe"/></svg> ' + t('net_invite') : t('g_start')}</button>`}`;
+        ${S.mode === 'online' ? rgMain('d-start') : `<button class="btn-primary btn-block btn-lg" data-action="d-start">${t('g_start')}</button>`}`;
       if (DL.id === 'dur') { setSeg('dRule', S.rule); setSeg('dNum', S.n); } setSeg('dMode', S.mode); if ($('dLevel')) setSeg('dLevel', S.level);
       $('dHints').onchange = e => { S.hints = e.target.checked; persist(); haptic('select'); };
       el.querySelectorAll('.d-name').forEach(inp => { inp.oninput = e => { S[e.target.dataset.k] = e.target.value.slice(0, 30); persist(); }; });
@@ -10254,7 +10268,7 @@ var qrcode = function() {
     function durLobby(el) {
       const n = durNet(), host = !n.host, names = host ? [netMe(), ...n.list.map(x => x.n)] : n.names || [], all = host ? Math.max(duelSet().dur.n || 2, names.length) : Math.max(n.max || 2, names.length);
       el.softHTML = `<div class="card center" style="padding:22px 16px;"><div class="net-dots"><i></i><i></i><i></i></div><div style="font-weight:700; font-size:18px; margin-top:12px;">${t(host ? 'net_wait' : 'dr_wait')}</div>
-        <div class="dr-lob">${Array.from({ length: all }, (_, i) => `<div>${names[i] ? avatar(names[i], 44) : '<svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bot"/></svg>'}<span class="ellipsis">${esc(names[i] || t('d_bot_name'))}</span></div>`).join('')}</div></div>
+        <div class="dr-lob">${Array.from({ length: all }, (_, i) => `<div>${names[i] ? avatar(names[i], 44) : '<svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-bot"/></svg>'}<span class="ellipsis">${esc(names[i] || t('d_bot_name'))}</span></div>`).join('')}</div>${host && room && !gr ? rgWait() : ''}</div>
         ${host && gr && all > 2 ? `<div class="card">${palList('dur', names)}</div>` : ''}${host ? `<button class="btn-primary btn-block btn-lg" data-action="d-start" ${n.list.length ? '' : 'disabled'}>${t('g_start')}</button>` : ''}<button class="btn-plain btn-block" data-action="net-cancel">${t('net_cancel')}</button>`;
     }
     const durCard = (c, cls, at) => `<div class="dc ${c / 9 < 1 || c / 9 >= 3 ? '' : 'r'} ${cls || ''}" id="dc-${c}" data-c="${c}" ${at || ''}><b>${'6 7 8 9 10 J Q K A'.split(' ')[c % 9]}</b><svg class="s1" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-${c / 9 | 0}"/></svg><svg class="s2" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-${c / 9 | 0}"/></svg></div>`;
@@ -10525,6 +10539,53 @@ var qrcode = function() {
     /* ---- Бильярд: игра ---- */
     // Свой экран поверх всего. На телефоне, который держат стоймя, всё содержимое повёрнуто на 90°, поэтому стол лежит горизонтально и при включённом замке поворота
     // Всё считает тот, кто бьёт: соперник получает удар и готовый итог, показывает удар той же физикой и встаёт на итог
+    /* ===== 15.9: звуки. Файлов нет, каждый звук считается из формул один раз; молчат вместе с переключателем звука iPhone ===== */
+    const SND = (() => {
+      const SR = 32000, B = {}; let C = null, out = null, roll = null, use = 0, tm = 0;
+      const mk = (len, f) => { const n = len * SR | 0, a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = f(i / SR, i); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); if (m) for (let i = 0; i < n; i++) a[i] *= .9 / m; for (let i = 0, z = Math.min(160, n); i < z; i++) a[n - 1 - i] *= i / z; return a; };
+      const rnd = () => Math.random() * 2 - 1, ring = (t, l) => { let s = 0; for (const [f, a, d] of l) if (t < d * 9) s += a * Math.sin(6.2832 * f * t) * Math.exp(-t / d); return s; };
+      const soft = k => { let y = 0; return () => (y += (rnd() - y) * k); }; // шум без верхов
+      const notes = (l, d) => t => { let s = 0; for (const [at, f, a] of l) { const x = t - at; if (x > 0) s += a * Math.min(1, x / .006) * (Math.sin(6.2832 * f * x) + .28 * Math.sin(12.566 * f * x) + .1 * Math.sin(18.85 * f * x)) * Math.exp(-x / d); } return s; };
+      const BALL = [[1900, .5, .012], [3350, .9, .009], [5200, .6, .006], [7400, .3, .004]];
+      const MK = {
+        ball: () => mk(.08, t => ring(t, BALL) + rnd() * .5 * Math.exp(-t / .0012)),
+        cue: () => mk(.12, t => ring(t, [[620, .7, .02], [1250, .9, .014], [2600, .45, .007]]) + rnd() * .6 * Math.exp(-t / .002)),
+        rail: () => { const n = soft(.12); return mk(.2, t => ring(t, [[110, .8, .05], [240, .8, .04], [430, .55, .026]]) + n() * 2.2 * Math.exp(-t / .018)); },
+        pot: () => { const n = soft(.1), k = [[.07, .5], [.125, .36], [.2, .24], [.26, .14]]; return mk(.55, t => { let s = ring(t, [[210, .9, .05], [390, .7, .035], [820, .3, .015]]) + n() * 2 * Math.exp(-t / .03); for (const [at, a] of k) if (t > at) s += a * ring(t - at, [[780, .8, .016], [1650, .6, .009], [2900, .3, .005]]); return s + (t > .22 ? n() * .9 * Math.sin(Math.PI * Math.min(1, (t - .22) / .33)) : 0); }); },
+        roll: () => { const n = soft(.16), a = mk(1.2, n), z = .2 * SR | 0, m = a.length - z; for (let i = 0; i < z; i++) { const k = i / z; a[i] = a[i] * Math.sqrt(k) + a[m + i] * Math.sqrt(1 - k); } return a.slice(0, m); }, // конец плавно переходит в начало
+        rack: () => { const l = Array.from({ length: 13 }, (_, i) => [.04 + i * .034 + Math.random() * .02, .3 + Math.random() * .4, .85 + Math.random() * .3]); l.push([.62, 1, .8]); return mk(1, t => { let s = 0; for (const [at, a, k] of l) if (t > at && t < at + .08) s += a * ring((t - at) * k, BALL); return s + (t > .62 ? ring(t - .62, [[260, .8, .04], [470, .5, .025]]) : 0); }); },
+        win: () => mk(1.5, notes([[0, 523.25, .7], [.1, 659.25, .7], [.2, 783.99, .75], [.32, 1046.5, .9]], .34)),
+        lose: () => mk(1.2, notes([[0, 440, .7], [.16, 349.23, .7], [.34, 293.66, .8]], .28)),
+        foul: () => mk(.42, notes([[0, 370, .8], [.12, 277.18, .9]], .09)),
+        tick: () => mk(.04, t => ring(t, [[1500, .8, .006], [2600, .4, .004]])),
+        rec: () => mk(.2, notes([[0, 880, .8], [.07, 1318.5, .9]], .035)),
+        off: () => mk(.24, notes([[0, 660, .8], [.08, 440, .9]], .04)),
+        sent: () => { const n = soft(.35); return mk(.42, t => n() * 1.1 * Math.sin(Math.PI * Math.min(1, t / .2)) + (t > .1 ? notes([[.1, 1174.7, .7], [.18, 1760, .8]], .06)(t) : 0)); },
+        got: () => { const n = soft(.5), f = notes([[.07, 1318.5, .8], [.16, 1046.5, .7], [.25, 1568, .9]], .06); return mk(.6, t => (t < .06 ? n() * .7 : 0) + f(t)); }
+      };
+      const A = {}, raw = k => A[k] || (A[k] = MK[k]()), buf = k => { if (!B[k]) { const a = raw(k), b = C.createBuffer(1, a.length, SR); b.getChannelData(0).set(a); B[k] = b; } return B[k]; };
+      const wake = () => { if (C && use && C.state !== 'running' && C.state !== 'closed') return C.resume().catch(() => {}); };
+      function open() {
+        clearTimeout(tm); if (!C) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; try { C = new A(); } catch (e) { return false; } out = C.createDynamicsCompressor(); out.threshold.value = -12; out.ratio.value = 5; out.release.value = .12; out.connect(C.destination); } return true;
+      }
+      const start = (k, v, o) => { const s = C.createBufferSource(), g = C.createGain(); s.buffer = buf(k); s.playbackRate.value = o.r || 1; g.gain.value = v; s.connect(g); let e = g; if (o.p && C.createStereoPanner) { e = C.createStereoPanner(); e.pan.value = o.p; g.connect(e); } e.connect(out); s.start(C.currentTime + (o.at || 0)); };
+      const rest = () => { clearTimeout(tm); tm = setTimeout(() => { if (C && !use && C.state === 'running') C.suspend().catch(() => {}); }, 2500); }; // тихо: не держим звук телефона включённым
+      // iPhone разрешает звук только после прикосновения и отнимает его при звонке: возвращаем при первом же касании
+      ['pointerup', 'touchend', 'keydown'].forEach(n => document.addEventListener(n, wake, { capture: true, passive: true }));
+      document.addEventListener('visibilitychange', () => { if (!C) return; if (document.hidden) C.suspend().catch(() => {}); else wake(); });
+      return {
+        ctx: () => C, heard: {},
+        on(k) { use |= k; if (open()) wake(); },
+        off(k) { use &= ~k; if (k === 1) this.roll(0); if (!use) rest(); },
+        warm(l) { let i = 0; const f = () => { while (A[l[i]]) i++; if (i >= l.length) return; raw(l[i++]); setTimeout(f, 40); }; f(); },
+        hit(k, v, o) { if (C && C.state === 'running' && v > .004) { start(k, v, o || {}); this.heard[k] = (this.heard[k] || 0) + 1; } }, // звук стола: опоздал, значит не нужен
+        cue(k, v) { if (document.hidden || !open()) return; const f = () => { if (C.state === 'running') { start(k, v || .5, {}); this.heard[k] = (this.heard[k] || 0) + 1; } if (!use) rest(); }; if (C.state === 'running') f(); else C.resume().then(f).catch(() => {}); },
+        roll(v) { // v: насколько быстро всё катится
+          if (!C || (!roll && !v)) return; if (!roll) { const s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = buf('roll'); s.loop = true; f.type = 'lowpass'; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); s.start(); roll = { s, f, g }; }
+          const t = C.currentTime; roll.g.gain.setTargetAtTime(Math.min(.3, v * .075), t, .05); roll.f.frequency.setTargetAtTime(500 + Math.min(1600, v * 420), t, .06); if (!v) { const r = roll; roll = null; r.s.stop(t + .4); }
+        }
+      };
+    })();
     const PE = poolEngine();
     const PL = window.kvPool = { on: () => !!P, tab: 0 };
     let P = null, plNet = null, plInv = null, plW = null, plN = 0;
@@ -10544,8 +10605,8 @@ var qrcode = function() {
     }
     const plSaved = () => { try { const o = JSON.parse(localStorage.getItem(PLK) || 'null'); return o && o.S && Array.isArray(o.S.B) && o.S.B.length === 16 && !o.S.over ? o : null; } catch (e) { return null; } };
     function plSetup() {
-      const el = $('bdGame'); if (!el || !PL.tab) return; const S = plSet(), net = canPal(), I = k => `<svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${k}"/></svg>`; if (S.mode === 'online' && !net) S.mode = 'bot';
-      if (plNet && plNet.wait) { el.softHTML = `<div class="card center" style="padding:26px 16px;"><div class="net-dots"><i></i><i></i><i></i></div><div style="font-weight:700; font-size:18px; margin-top:12px;">${t('net_wait')}</div><div class="muted" style="margin-top:4px;">${gr ? esc(t('pal_sent', { x: gr.to })) : t('net_wait_sub')}</div></div><button class="btn-plain btn-block" data-action="pl-cancel">${t('net_cancel')}</button>`; return; }
+      const el = $('bdGame'); if (!el || !PL.tab) return; const S = plSet(), net = true, I = k => `<svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${k}"/></svg>`; if (S.mode === 'online' && !net) S.mode = 'bot';
+      if (plNet && plNet.wait) { el.softHTML = `<div class="card center" style="padding:26px 16px;"><div class="net-dots"><i></i><i></i><i></i></div><div style="font-weight:700; font-size:18px; margin-top:12px;">${t('net_wait')}</div>${rgWait()}</div><button class="btn-plain btn-block" data-action="pl-cancel">${t('net_cancel')}</button>`; return; }
       const b = (k, v, h) => `<button data-action="pl-set" data-k="${k}" data-v="${v}">${h}</button>`, sv = plSaved();
       el.softHTML = `<div class="card">
           <div class="field-label">${t('d_mode')}</div>
@@ -10554,10 +10615,13 @@ var qrcode = function() {
           ${S.mode === 'online' ? netOnline('pool') : S.mode === 'friend' ? `<div class="field-label" style="margin-top:14px;">${t('g_players')}</div>
           <input class="d-name" data-k="p1" value="${esc(S.p1)}" placeholder="${esc(meName.trim() || t('d_p1'))}" autocomplete="off" enterkeyhint="done" /><input class="d-name" data-k="p2" style="margin-top:8px;" value="${esc(S.p2)}" placeholder="${esc(t('d_p2'))}" autocomplete="off" enterkeyhint="done" />` : ''}
           <div class="between" style="margin-top:14px;"><span style="font-weight:500;">${t('pl_aim')}</span><label class="switch"><input type="checkbox" id="plAim" ${S.aim ? 'checked' : ''} /><span></span></label></div>
+          <div class="between" style="margin-top:14px;"><span style="font-weight:500;">${t('pl_snd')}</span><label class="switch"><input type="checkbox" id="plSndOn" ${S.snd === false ? '' : 'checked'} /><span></span></label></div>
         </div>
-        ${S.mode === 'online' && (gr || !netOk()) ? '' : `<button class="btn-primary btn-block btn-lg" data-action="pl-start">${S.mode === 'online' ? I('globe') + ' ' + t('net_invite') : t('g_start')}</button>`}
+        ${S.mode === 'online' ? rgMain('pl-start') : `<button class="btn-primary btn-block btn-lg" data-action="pl-start">${t('g_start')}</button>`}
         ${sv ? `<button class="btn-plain btn-block" style="margin-top:8px;" data-action="pl-resume">${t('pl_resume')}</button>` : ''}`;
       setSeg('plMode', S.mode); if (S.mode === 'bot') setSeg('plLevel', S.level);
+      if (!plWarm) { plWarm = 1; setTimeout(() => SND.warm(['rack', 'ball', 'cue', 'rail', 'pot', 'roll', 'tick', 'foul', 'win', 'lose']), 900); } // звуки готовим заранее, пока выбирают соперника
+      $('plSndOn').onchange = e => { S.snd = e.target.checked; persist(); haptic('select'); if (S.snd) SND.cue('ball', .5); };
       $('plAim').onchange = e => { S.aim = e.target.checked; persist(); haptic('select'); };
       el.querySelectorAll('.d-name').forEach(i => { i.oninput = e => { S[e.target.dataset.k] = e.target.value.slice(0, 30); persist(); }; });
     }
@@ -10617,9 +10681,21 @@ var qrcode = function() {
       document.body.append(st); document.body.classList.add('pl-on');
       const q = s => st.querySelector(s);
       P = { aim: true, ...o, el: st, L0, tl: PSEC, tk: 0, box: q('.pl-in'), c0: q('.pl-c0'), c1: q('.pl-c1'), q, an: 0, pw: 0, sx: 0, sy: 0, ph: 'aim', O: o.S.B.map(plAny), bc: o.S.B.map(() => ({ c: document.createElement('canvas').getContext('2d'), d: 1 })), fall: [], tray: o.S.B.filter(b => b.n && !b.on).map(b => b.n), raf: 0, last: 0, acc: 0, msg: '', drag: null, k: o.k || 0, cueA: 1, tg: null };
-      plAimAt(); plSize(); plUi(); plHands(st); requestAnimationFrame(() => st.classList.add('in')); plKick(); P.clk = setInterval(plTick, 200); plNext();
+      plAimAt(); plSize(); plUi(); plHands(st); requestAnimationFrame(() => st.classList.add('in')); plKick(); P.clk = setInterval(plTick, 200); if (!plHush()) { SND.on(1); if (!o.old) setTimeout(() => plSnd('rack', .45), 260); } plNext();
     }
-    function plShut() { if (!P) return; const e = P.el; clearInterval(P.clk); clearInterval(P.ask); P = null; document.body.classList.remove('pl-on'); e.classList.remove('in'); e.style.pointerEvents = 'none'; setTimeout(() => e.remove(), 260); }
+    let plWarm = 0;
+    /* звук стола: каждое касание слышно с той силой, с какой шары столкнулись */
+    const plHush = () => !P || P.quiet || plSet().snd === false, plSnd = (k, v) => { if (!plHush()) SND.cue(k, v); };
+    function plHear(ev, B, live) {
+      if (plHush()) return; let n = 0, c = 0; const pan = i => Math.max(-.5, Math.min(.5, (B[i].x / PE.L - .5) * .9));
+      for (const e of ev) {
+        if (e[0] === 'b' && e[3] > .025 && n < 8) { n++; SND.hit('ball', Math.min(1, .07 + .5 * e[3] ** .85), { at: e.t, r: .94 + Math.random() * .12, p: pan(e[1]) }); }
+        else if (e[0] === 'c' && e[2] > .06 && c < 4) { c++; SND.hit('rail', Math.min(.8, .05 + .22 * e[2]), { at: e.t, r: .92 + Math.random() * .16, p: pan(e[1]) }); }
+        else if (e[0] === 'p') SND.hit('pot', .75, { at: e.t, r: .95 + Math.random() * .1, p: pan(e[1]) });
+      }
+      let v = 0; if (live) for (const b of B) if (b.on) v += Math.hypot(b.u, b.v); SND.roll(v < .02 ? 0 : v);
+    }
+    function plShut() { if (!P) return; SND.off(1); const e = P.el; clearInterval(P.clk); clearInterval(P.ask); P = null; document.body.classList.remove('pl-on'); e.classList.remove('in'); e.style.pointerEvents = 'none'; setTimeout(() => e.remove(), 260); }
     // повернуть кий к ближайшему подходящему шару, чтобы не начинать с пустого места
     function plAimAt() { const S = P.S, c = S.B[0], s = S.brk ? null : PE.shots(S)[0]; if (s) { P.an = s.an + .06; return; } const ok = S.brk ? n => n : PE.target(S); let b = null, d = 9; S.B.forEach(x => { if (x.on && ok(x.n)) { const h = Math.hypot(x.x - c.x, x.y - c.y); if (h < d) { d = h; b = x; } } }); P.an = b ? Math.atan2(b.y - c.y, b.x - c.x) : 0; }
 
@@ -10707,7 +10783,7 @@ var qrcode = function() {
     // время на удар. Дома часы стоят, пока приложение свёрнуто или открыт вопрос; онлайн идут всегда
     function plTick() {
       if (!P) return; const now = Date.now(), dt = (now - (P.tk || now)) / 1000, S = P.S; P.tk = now; if (P.ph !== 'aim' || S.over || P.bots[S.turn]) return; const net = P.mode === 'online';
-      if (!net && (document.hidden || dt > 2 || P.q('.pl-over').classList.contains('on'))) return; P.tl -= dt; const p = Math.max(0, P.tl) / PSEC, f = P.q('.pl-p.p' + S.turn + ' .pl-f'); f.style.setProperty('--t', p.toFixed(3)); f.style.setProperty('--tc', P.tl <= 5 ? '#ff453a' : P.tl <= PHOT ? '#ff9f0a' : 'var(--accent)'); plWord();
+      if (!net && (document.hidden || dt > 2 || P.q('.pl-over').classList.contains('on'))) return; { const a = Math.ceil(P.tl); P.tl -= dt; if (P.tl > 0 && P.tl <= 5 && Math.ceil(P.tl) < a && plMine()) plSnd('tick', .3); } const p = Math.max(0, P.tl) / PSEC, f = P.q('.pl-p.p' + S.turn + ' .pl-f'); f.style.setProperty('--t', p.toFixed(3)); f.style.setProperty('--tc', P.tl <= 5 ? '#ff453a' : P.tl <= PHOT ? '#ff9f0a' : 'var(--accent)'); plWord();
       if (P.tl <= (net && S.turn !== P.me ? -15 : 0)) plLate(); // соперник пропал совсем: через 15 секунд ход забирает ждущий
     }
     const plClock = () => { P.tl = PSEC; P.tk = Date.now(); P.el.querySelectorAll('.pl-f').forEach(f => { f.style.setProperty('--t', 1); f.style.setProperty('--tc', 'var(--accent)'); }); };
@@ -10725,11 +10801,11 @@ var qrcode = function() {
       if (!P) return; P.raf = 0; const dt = Math.min(.05, Math.max(0, (ts - (P.last || ts)) / 1000)); P.last = ts; let go = false; const B = P.S.B;
       if (P.ph === 'strike') { // кий отходит и бьёт
         const s = P.st; s.t += dt; go = true; P.pull = s.t < s.a ? s.p0 + (s.p - s.p0) * (1 - (1 - s.t / s.a) ** 2) : s.p * (1 - ((s.t - s.a) / s.b) ** 2);
-        if (s.t >= s.a + s.b) { P.pull = 0; P.ph = 'run'; P.acc = 0; P.cueA = 1; P.pw = 0; PE.hit(B[0], P.hit.an, P.hit.v, P.hit.sx, P.hit.sy); haptic('light'); plUi(); }
+        if (s.t >= s.a + s.b) { P.pull = 0; P.ph = 'run'; P.acc = 0; P.cueA = 1; P.pw = 0; PE.hit(B[0], P.hit.an, P.hit.v, P.hit.sx, P.hit.sy); if (!plHush()) SND.hit('cue', Math.min(1, .16 + P.hit.v * .12)); haptic('light'); plUi(); }
       } else if (P.ph === 'run') {
-        go = true; P.cueA = Math.max(0, P.cueA - dt * 5); P.acc += dt; let n = Math.floor(P.acc / PE.DT + 1e-6), mv = true; P.acc -= n * PE.DT; const ev = [];
-        while (n > 0 && mv) { const m = Math.min(n, 4); for (let i = 0; i < m && mv; i++) mv = PE.step(B, ev); n -= m; B.forEach((b, i) => { if (b.on && (b.p || b.q || b.r)) { plSpin(P.O[i], b.p, b.q, b.r, m * PE.DT); P.bc[i].d = 1; } }); }
-        for (const e of ev) if (e[0] === 'p') { const b = B[e[1]], k = PH[e[2]] || PH[(b.x > PE.L / 2 ? 2 : 0) + (b.y > PE.W / 2 ? 3 : 0)]; P.fall.push({ n: e[1], x: b.x, y: b.y, k, t: 0 }); haptic('medium'); if (b.n) { P.tray.push(b.n); plTray(1); } }
+        go = true; P.cueA = Math.max(0, P.cueA - dt * 5); P.acc += dt; let n = Math.floor(P.acc / PE.DT + 1e-6), mv = true; P.acc -= n * PE.DT; const ev = []; let dn = 0, q0 = 0;
+        while (n > 0 && mv) { const m = Math.min(n, 4); for (let i = 0; i < m && mv; i++) mv = PE.step(B, ev); n -= m; dn += m; while (q0 < ev.length) ev[q0++].t = dn * PE.DT; B.forEach((b, i) => { if (b.on && (b.p || b.q || b.r)) { plSpin(P.O[i], b.p, b.q, b.r, m * PE.DT); P.bc[i].d = 1; } }); }
+        plHear(ev, B, mv); for (const e of ev) if (e[0] === 'p') { const b = B[e[1]], k = PH[e[2]] || PH[(b.x > PE.L / 2 ? 2 : 0) + (b.y > PE.W / 2 ? 3 : 0)]; P.fall.push({ n: e[1], x: b.x, y: b.y, k, t: 0 }); haptic('medium'); if (b.n) { P.tray.push(b.n); plTray(1); } }
         if (!mv && !P.fall.length) { plSettle(); }
       } else if (P.tg) { // соперник или бот крутит кий: идём за ним плавно
         const g = P.tg, f = 1 - Math.exp(-dt * 11); let d = g.an - P.an; d = Math.atan2(Math.sin(d), Math.cos(d)); P.an += d * f; P.pw += (g.pw - P.pw) * f; P.sx += (g.sx - P.sx) * f; P.sy += (g.sy - P.sy) * f; if (g.x !== undefined) { B[0].x += (g.x - B[0].x) * f; B[0].y += (g.y - B[0].y) * f; }
@@ -10785,7 +10861,8 @@ var qrcode = function() {
       const N = P.res, was = P.S, B = was.B, F = N.B.map(b => ({ ...b })), foul = N.why; P.res = null; const a = B.map((b, i) => b.on && F[i].on ? [b.x, b.y] : [F[i].x, F[i].y]); P.S = { ...N, B: F.map((b, i) => ({ ...b, x: a[i][0], y: a[i][1], u: 0, v: 0, p: 0, q: 0, r: 0 })) }; P.fix = { t: 0, a, b: F };
       const off = F.filter(b => b.n && !b.on).map(b => b.n); P.tray = P.tray.filter(n => off.includes(n)).concat(off.filter(n => !P.tray.includes(n))); plTray(1);
       P.ph = 'aim'; P.pw = 0; P.sx = P.sy = 0; P.cueA = 1; P.msg = foul ? t('pl_f_' + foul) : ''; P.hint = false; if (foul) { const S = P.S; setTimeout(() => { if (!P || P.S !== S) return; P.msg = ''; P.hint = true; plUi(); setTimeout(() => { if (P && P.S === S) { P.hint = false; plUi(); } }, 2600); }, 2400); } plClock();
-      const by = was.turn; if (N.over) { P.score[N.over.w]++; plLog(N.over.w); haptic(P.bots[N.over.w] || (P.me !== null && P.me !== N.over.w) ? 'medium' : 'success'); plStore(null); }
+      if (foul && !N.over) plSnd('foul', .32);
+      const by = was.turn; if (N.over) { plSnd(P.bots[N.over.w] || (P.me !== null && P.me !== N.over.w) ? 'lose' : 'win', .5); P.score[N.over.w]++; plLog(N.over.w); haptic(P.bots[N.over.w] || (P.me !== null && P.me !== N.over.w) ? 'medium' : 'success'); plStore(null); }
       else if (P.bots[by] && N.pot.filter(n => n).length && Math.random() < .22) setTimeout(() => plSay(by, ['😎', '🔥'][Math.random() * 2 | 0]), 500);
       else if (!P.bots[by] && P.bots[1 - by] && N.pot.filter(n => n).length > 1 && !foul) setTimeout(() => plSay(1 - by, '👏'), 600);
       if (!N.over) { const b0 = P.S.B[0], f0 = { x: b0.x, y: b0.y }; b0.x = F[0].x; b0.y = F[0].y; plAimAt(); b0.x = f0.x; b0.y = f0.y; }
@@ -10869,7 +10946,7 @@ var qrcode = function() {
     }
     function plAsk() { const e = P.q('.pl-over'); e.innerHTML = `<div class="pl-card"><b>${t('jk_end_q')}</b>${P.mode === 'online' ? '' : `<span>${t('pl_kept')}</span>`}<div class="pl-two"><button data-pl="no">${t('jk_no')}</button><button class="bad" data-pl="end">${t('jk_yes')}</button></div></div>`; e.classList.add('on'); haptic('warning'); }
     function plEnd() { if (P.mode === 'online') { plSend({ a: 'bye' }); plNet = null; } plShut(); plSetup(); haptic('light'); }
-    function plAgain(S) { P.first = S.turn; P.S = S; P.tray = []; P.ph = 'aim'; P.pw = P.sx = P.sy = 0; P.msg = ''; P.tg = P.fix = P.res = null; P.fall = []; plClock(); P.O = S.B.map(plAny); P.bc.forEach(b => { b.d = 1; }); plTray(); plAimAt(); plUi(); plOverUi(); plStore(S); plKick(); plNext(); haptic('medium'); }
+    function plAgain(S) { P.first = S.turn; P.S = S; P.tray = []; P.ph = 'aim'; P.pw = P.sx = P.sy = 0; P.msg = ''; P.tg = P.fix = P.res = null; P.fall = []; plClock(); P.O = S.B.map(plAny); P.bc.forEach(b => { b.d = 1; }); plTray(); plAimAt(); plUi(); plOverUi(); plStore(S); plKick(); plSnd('rack', .45); plNext(); haptic('medium'); }
     // смайл или слова над игроком
     function plSay(i, x) { if (!P) return; const e = P.q('.pl-p.p' + i + ' .pl-say'); e.textContent = x; e.classList.toggle('big', EMO.includes(x)); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), EMO.includes(x) ? 2400 : 5200); }
     window.addEventListener('resize', () => { if (P) { plSize(); setTimeout(plSize, 350); } });
@@ -10902,7 +10979,7 @@ var qrcode = function() {
       }
       if (d.a === 'cancel' && plInv && plInv === d.id) { plInv = null; return true; }
       const n = plNet; if (!n || d.id !== n.id) return false;
-      if (d.a === 'acc') { if (n.wait && d.to === netMe()) { n.wait = false; n.opp = from; n.names = [netMe(), from]; haptic('success'); plSetup(); plDeal(); } return true; }
+      if (d.a === 'acc') { if (!n.wait && n.side === 0 && d.to === netMe() && from !== n.opp) plSend({ a: 'full', to: from }); if (n.wait && d.to === netMe()) { n.wait = false; n.opp = from; n.names = [netMe(), from]; haptic('success'); plSetup(); plDeal(); } return true; }
       if (from !== n.opp) return true; const on = P && P.mode === 'online', nums = m => Array.isArray(m) && m.length === 6 && m.every(x => typeof x === 'number' && isFinite(x)), hisCall = () => { if (Number.isInteger(d.c) && d.c >= 0 && d.c < 6 && d.c !== P.S.call && plEight(P.S)) { P.S.call = d.c; plUi(); } };
       if (d.a === 'go' && n.side === 1) { const S = plOpenPack(d.s); n.aim = d.l !== 0; if (S) plStart(S, Number(d.k) || 1); }
       else if (d.a === 'bye') plGone(t('net_left', { x: from }));
@@ -10929,7 +11006,7 @@ var qrcode = function() {
         if (S.mode === 'online') { plNet = { id: Math.random().toString(36).slice(2, 10), side: 0, wait: true, aim: S.aim }; plSend({ a: 'inv', g: 'pool' }); plSetup(); haptic('medium'); return; }
         bumpUsage('pool'); const bot = S.mode === 'bot', s = PE.fresh(0); plOpen({ S: s, mode: S.mode, level: S.level, names: [one, bot ? t('d_bot_name') : S.p2.trim() || t('d_p2')], bots: [false, bot], me: bot ? 0 : null, score: [0, 0], aim: S.aim }); plStore(s); haptic('medium');
       },
-      'pl-resume': () => { const o = plSaved(); if (!o) { plSetup(); return; } plOpen({ S: o.S, mode: o.mode === 'friend' ? 'friend' : 'bot', level: o.level, names: (o.names || []).map(String), bots: o.mode === 'friend' ? [false, false] : [false, true], me: o.mode === 'friend' ? null : 0, score: o.score || [0, 0], aim: o.aim !== false }); haptic('medium'); },
+      'pl-resume': () => { const o = plSaved(); if (!o) { plSetup(); return; } plOpen({ old: 1, S: o.S, mode: o.mode === 'friend' ? 'friend' : 'bot', level: o.level, names: (o.names || []).map(String), bots: o.mode === 'friend' ? [false, false] : [false, true], me: o.mode === 'friend' ? null : 0, score: o.score || [0, 0], aim: o.aim !== false }); haptic('medium'); },
       'pl-cancel': () => { plSend({ a: 'cancel' }); plNet = null; plSetup(); haptic('light'); }
     });
 
@@ -11144,7 +11221,7 @@ var qrcode = function() {
       if (d.a === 'cancel') { if (netInv && netInv.id === d.id) netInv = null; return; }
       const n = DL.net; if (!n || d.id !== n.id) return;
       if (d.a === 'acc') {
-        if (!n.wait || d.to !== netMe()) return;
+        if (d.to !== netMe()) return; if (!n.wait) { if (from !== n.opp) netSend({ a: 'full', to: from }); return; }
         n.wait = false; n.opp = from; n.names = [netMe(), from]; netNewGame(); haptic('success'); return;
       }
       if (from !== n.opp) return;
@@ -11195,11 +11272,13 @@ var qrcode = function() {
     { const _reN = roomEnd; roomEnd = function () { const r = _reN.apply(this, arguments); if (gr) return r; netInv = durInv = plInv = null; if (DL.net) netDrop(); if (plNet) plGone(); return r; }; }
     { const _eaN = actions['end-all']; actions['end-all'] = el => { const had = DL.net; _eaN(el); if (had && !DL.game) { netSend({ a: 'bye' }); DL.net = null; } }; }
     /* ===== 14.5: игра с другом без кода комнаты. Комната создаётся сама и нигде не видна (gr), общий счёт в обычной комнате она не трогает ===== */
-    const palOk = () => !!(window.kvAcc && kvAcc.link() && kvAcc.name()), palNm = () => kvAcc.name().replace(/\s+/g, ' ').trim().slice(0, 24).trim();
+    const palOk = () => !!(window.kvAcc && kvAcc.link() && kvAcc.name()), palPart = n => /^[^@\s]+@[^@\s]+$/.test(n) ? n.split('@')[0] : n, // почту вместо имени не показываем
+      rgMe = () => (meName.trim() || (window.kvAcc && kvAcc.link() ? palPart(kvAcc.name()) : '')).replace(/\s+/g, ' ').trim().slice(0, 24).trim(), palNm = () => rgMe(), // имя из профиля, а не то, с которым регистрировался
+      palFree = (n, l) => { const u = new Set(l.filter(Boolean).map(x => x.toLowerCase())); let v = n, k = 2; while (u.has(v.toLowerCase())) v = n.slice(0, 21).trim() + ' ' + k++; return v; };
     let pals = [], palInv = [], palAt = 0, palBusy = false, palHi = 0, palWho = ''; const PALK = 'kvela_pals', palMet = {}, palSeen = new Set();
-    try { const v = JSON.parse(localStorage.getItem(PALK) || '[]'); if (Array.isArray(v)) pals = v; } catch (e) {}
-    const palCall = async (op, o) => { if (!palOk()) return { ok: false, e: 'acc' }; const n = kvAcc.name(), l = kvAcc.link(); return kvAcc.call('pal', { op, id: await kvAcc.id(n), n, p: await kvAcc.proof(l.s, 'acc'), ...o }); };
-    const netAsk = (msg, o) => gr ? o.fn() : toast(msg, o); // из приглашения играем сразу, из комнаты сначала спрашиваем
+    try { const v = JSON.parse(localStorage.getItem(PALK) || '[]'); if (Array.isArray(v)) pals = v.map(x => ({ ...x, n: palPart(String(x.n || '')) })); } catch (e) {}
+    const palCall = async (op, o) => { if (!palOk()) return { ok: false, e: 'acc' }; const n = kvAcc.name(), l = kvAcc.link(); return kvAcc.call('pal', { op, id: await kvAcc.id(n), n, p: await kvAcc.proof(l.s, 'acc'), nk: palNm(), ...o }); };
+    const netAsk = (msg, o) => { if (gr || rgAuto) { rgAuto = 0; o.fn(); } else toast(msg, o); }; // из приглашения играем сразу, из комнаты сначала спрашиваем
     const gameOn = () => !!(P || (DL.net && !DL.net.wait) || (DL.game && !DL.game.over && $('duelSheet').classList.contains('open')));
     const netCur = () => plNet && !plNet.wait ? plNet.id : DL.net && !DL.net.wait ? DL.net.id : '';
 
@@ -11228,7 +11307,8 @@ var qrcode = function() {
     // true: сообщение приглашений, играм его не показываем
     function palMsg(from, d) {
       if (d.a === 'who') { if (d.id && (d.id === (plNet && plNet.id) || d.id === (DL.net && DL.net.id))) palMeet(d.n); return true; }
-      if (!gr) return false;
+      if (d.a === 'inv' && d.id && (d.id === (plNet && plNet.id) || d.id === (DL.net && DL.net.id))) return true; // уже приняли
+      if (!gr) { if (d.a === 'hi') { rgCall(from); return true; } if (d.a === 'full') { if (d.to === netMe()) { if (plNet && plNet.id === d.id) plGone(t('dr_full')); else if (DL.net && DL.net.id === d.id) netDrop(t('dr_full')); } return true; } return d.a === 'inv' && !!d.to && d.to !== netMe(); }
       if (d.a === 'hi') { if (gr.key) netHi(from); return true; }
       if (d.a === 'full') { if (d.to === netMe() && gr.join) { grClose(); palWaitOff(); toast(t('dr_full')); } return true; }
       if (d.a === 'nope') { palNope(t('pal_nope', { x: from })); return true; }
@@ -11236,13 +11316,13 @@ var qrcode = function() {
     }
     function palNope(msg) { toast(msg); haptic('light'); if (plNet && plNet.wait) actions['pl-cancel'](); else if (DL.net && DL.net.wait && !(DL.net.list && (DL.net.list.length || (duelSet().dur.n || 2) > 2))) actions['net-cancel'](); }
     // сыграли вместе: оба запоминают друг друга
-    function palMeet(n) { n = typeof n === 'string' ? n.trim().slice(0, 40) : ''; if (!n || !palOk() || n.toLowerCase() === kvAcc.name().toLowerCase() || palMet[n]) return; palMet[n] = 1; palCall('met', { w: n }).then(r => { if (r.ok) palMe(); else delete palMet[n]; }); }
+    function palMeet(n) { n = typeof n === 'string' ? n.trim().slice(0, 40) : ''; if (!n || !palOk() || n.toLowerCase() === kvAcc.name().toLowerCase() || palMet[n]) return; palMet[n] = 1; palCall('met', { w: n }).then(r => { if (r.ok) { palMe(); setTimeout(palMe, 4000); } else delete palMet[n]; }); }
 
     /* --- список друзей и приглашения --- */
     async function palMe() {
       if (!palOk()) return; palAt = Date.now(); const o = { d: '' };
       try { if (window.akPush && akPush.status() === 'granted') { o.sub = (await akPush.sub()).toJSON(); o.d = akPush.id(); o.lang = state.lang; } } catch (e) {}
-      const r = await palCall('me', o); if (!r.ok) return; pals = Array.isArray(r.l) ? r.l : []; localStorage.setItem(PALK, JSON.stringify(pals)); palInv = r.inv || [];
+      const r = await palCall('me', o); if (!r.ok) return; pals = (Array.isArray(r.l) ? r.l : []).map(x => ({ ...x, n: palPart(String(x.n || '')) })); localStorage.setItem(PALK, JSON.stringify(pals)); palInv = (r.inv || []).map(x => ({ ...x, n: palPart(String(x.n || '')) }));
       const v = palInv.filter(x => !palSeen.has(x.c + x.t)).pop(); if (v) { palSeen.add(v.c + v.t); if (!gr) palShow(v); } palDraw();
     }
     window.palOff = async () => { if (!palOk() || !window.akPush) return; pals = []; localStorage.removeItem(PALK); await Promise.race([palCall('undev', { d: akPush.id() }), new Promise(r => setTimeout(r, 1500))]); };
@@ -11252,10 +11332,8 @@ var qrcode = function() {
     function palList(g, skip) {
       const st = window.akPush ? akPush.status() : '', l = pals.filter(p => !(skip || []).includes(p.n.slice(0, 24).trim()));
       if (!palOk()) return '';
-      return `<div class="pal">${l.map(p => `<div class="pal-w"><button class="pal-r" data-action="pal-go" data-g="${g}" data-i="${esc(p.i)}">${avatar(p.n, 40)}<b class="ellipsis">${esc(p.n)}</b><span>${t('pal_call')}</span></button><button class="pal-x" data-action="pal-x" data-i="${esc(p.i)}" aria-label="${esc(t('pal_rm'))}">${plIC('<path d="M7 7l10 10M17 7L7 17"/>', 2.4)}</button></div>`).join('') || (skip || (room && !gr) ? '' : `<div class="muted">${t('pal_none')}</div><button class="btn-plain btn-block" data-action="open-room">${t('pal_room')}</button>`)}${!skip && st === 'default' ? `<button class="btn-plain btn-block" data-action="pal-bell">${t('pal_bell')}</button>` : !skip && st === 'need-home' && l.length ? `<div class="faint">${t('pal_home')}</div>` : ''}</div>`;
+      return `<div class="pal">${l.map(p => `<div class="pal-w"><button class="pal-r" data-action="pal-go" data-g="${g}" data-i="${esc(p.i)}">${avatar(p.n, 40)}<b class="ellipsis">${esc(p.n)}</b><span>${t('pal_call')}</span></button><button class="pal-x" data-action="pal-x" data-i="${esc(p.i)}" aria-label="${esc(t('pal_rm'))}">${plIC('<path d="M7 7l10 10M17 7L7 17"/>', 2.4)}</button></div>`).join('') || ''}${!skip && l.length && st === 'default' ? `<button class="btn-plain btn-block" data-action="pal-bell">${t('pal_bell')}</button>` : !skip && st === 'need-home' && l.length ? `<div class="faint">${t('pal_home')}</div>` : ''}</div>`;
     }
-    const netOnline = (g, key) => (netOk() && !gr ? `<div class="muted" style="margin-top:12px;">${t(key || 'net_hint', { n: rs && rs.code ? rs.code : '' })}</div>` : '') + palList(g);
-    const canPal = () => netOk() || palOk();
 
     async function palGo(i, g) {
       const p = pals.find(x => x.i === i); if (!p || palBusy) return; palBusy = true; const more = gr && gr.key && DL.net && DL.net.g === 'dur' && DL.net.wait, r = await palCall('inv', { w: i, g, ...(more ? { code: gr.code } : {}) }); palBusy = false; palDraw();
@@ -11275,10 +11353,10 @@ var qrcode = function() {
     const palWaitOff = () => { if (document.querySelector('#popCard .pal-wait')) popClose(); };
     async function palYes(c) {
       palSeen.add(c); if (gr && gr.code === c) return; const w = n => popCard(`<div class="pal-wait"><div class="net-dots"><i></i><i></i><i></i></div></div><div class="qr-t">${t('pal_conn')}</div><div class="sy-d">${esc(n || '')}</div><button class="btn-plain btn-block" data-action="pal-stop">${t('net_cancel')}</button>`, 'sy');
-      w(); const r = await palCall('yes', { code: c }); if (!r.ok || !r.v) { palWaitOff(); toast(t(r.e === 'acc' ? 'pal_acc' : r.e === 'net' ? 'room_err' : 'pal_gone')); return; }
+      w(); const r = await palCall('yes', { code: c }); if (r.v) r.v.n = palPart(String(r.v.n || '')); if (!r.ok || !r.v) { palWaitOff(); toast(t(r.e === 'acc' ? 'pal_acc' : r.e === 'net' ? 'room_err' : 'pal_gone')); return; }
       if (!document.querySelector('#popCard.show .pal-wait')) return; // передумал, пока соединялись
       if (plNet) { plSend({ a: 'bye' }); plNet = null; } if (P) plShut(); if (DL.net) { netSend({ a: 'bye' }); DL.net = null; DL.game = null; }
-      const s = $('popCard').querySelector('.sy-d'); if (s) s.textContent = t('pal_wait', { x: r.v.n, g: palGame(r.v.g) }); grOpen({ code: r.v.c, name: palNm(), join: 1, to: r.v.n });
+      const s = $('popCard').querySelector('.sy-d'); if (s) s.textContent = t('pal_wait', { x: r.v.n, g: palGame(r.v.g) }); grOpen({ code: r.v.c, name: palFree(palNm(), r.us || [r.v.n]), join: 1, to: r.v.n });
     }
     Object.assign(actions, {
       'pal-go': el => { el.classList.add('busy'); haptic('medium'); palGo(el.dataset.i, el.dataset.g); },
@@ -11303,22 +11381,23 @@ var qrcode = function() {
       from(window.__kvStart); setTimeout(() => { if (palOk()) palMe(); }, 4500);
     }
 
+    { const L = {"ru": {"pl_snd": "Звуки", "rg_give": "Скажи другу этот код", "rv_hold": "Говори чуть дольше", "rv_tip": "Чтобы говорить с другом, зажми экран двумя пальцами"}, "ka": {"pl_snd": "ხმები", "rg_give": "უთხარი მეგობარს ეს კოდი", "rv_hold": "ცოტა მეტხანს ილაპარაკე", "rv_tip": "მეგობართან სალაპარაკოდ დააჭირე ეკრანს ორი თითით"}, "en": {"pl_snd": "Sounds", "rg_give": "Tell your friend this code", "rv_hold": "Talk a little longer", "rv_tip": "To talk to your friend, hold the screen with two fingers"}, "de": {"pl_snd": "Töne", "rg_give": "Sag deinem Freund diesen Code", "rv_hold": "Sprich etwas länger", "rv_tip": "Zum Sprechen den Bildschirm mit zwei Fingern halten"}}; Object.keys(L).forEach(k => { if (I18N[k]) Object.assign(I18N[k], L[k]); }); }
     /* ===== 14.5: рация. Держишь кнопку и говоришь, отпустил: ушло. Друг слушает один раз, потом звук стирается у всех ===== */
-    let rvL = [], rvP = null, rvR = null; const rvHeard = new Set();
+    let rvL = [], rvP = null, rvR = null, rvOnAir = false, rvBeep = 0; const rvHeard = new Set();
     const RV_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', RV_EAR = '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', RV_RING = '<svg class="rv-r" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/></svg>';
     const rvMic = c => `<button class="${c} rv-m" data-rv="mic" aria-label="${esc(t('rv_say'))}">${RV_RING}${plIC(RV_MIC)}</button>`, rvEar = c => `<button class="${c} rv-e" data-action="rv-play" aria-label="${esc(t('rv_hear'))}">${RV_RING}<span class="a">${plIC(RV_EAR)}</span><span class="b">${plIC('<path d="M7 7l10 10M17 7L7 17"/>', 2.6)}</span></button>`;
     const rvOpp = () => P && P.mode === 'online' && plNet && plNet.opp ? [plNet.opp] : DL.net && !DL.net.wait ? DL.net.g === 'dur' ? ((DL.game && DL.game.seats) || []).filter((x, i) => !x.b && i !== DL.net.side).map(x => x.n) : DL.net.opp ? [DL.net.opp] : [] : [];
     const rvUrl = q => ROOM_API + '/room/' + (gr || room).code + '/voice?' + q, rvNext = () => { const o = rvOpp(); return rvL.find(v => o.includes(v.from)); };
     function rvDraw() {
       const on = rvOpp().length > 0, v = on && rvNext(), h = $('rvH'); h.classList.toggle('on', !!(on && DL.net)); h.querySelector('b').textContent = rvP ? rvP.v.from : v ? v.from : '';
-      document.querySelectorAll('.rv-e').forEach(b => { b.classList.toggle('has', !!v || !!rvP); b.classList.toggle('play', !!rvP); }); if (!on) { if (rvP) rvStop(); if (rvR) rvCancel(); }
+      document.querySelectorAll('.rv-e').forEach(b => { b.classList.toggle('has', !!v || !!rvP); b.classList.toggle('play', !!rvP); }); if (!on) { if (rvP) rvStop(); if (rvR) rvCancel(); } if (on !== rvOnAir) { rvOnAir = on; if (on) { SND.on(2); rvTip(); } else SND.off(2); }
     }
     const rvDel = id => gSend({ t: 'vdel', id });
     async function rvGot(m) {
       const id = String(m.id || ''); if (!/^[a-f0-9-]{36}$/.test(id)) return; if (rvHeard.has(id)) return rvDel(id); if (rvL.some(v => v.id === id)) return;
       const v = { id, from: String(m.from || '').slice(0, 24), s: Math.max(1, Math.min(31, Number(m.s) || 1)) }; rvL.push(v);
       try { const r = await fetch(rvUrl('id=' + id)), x = r.ok ? await r.text() : ''; const q = x.match(/^data:(audio\/[a-z0-9]+);base64,([A-Za-z0-9+/]+=*)$/); if (!q) throw 0; const b = atob(q[2]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); v.b = new Blob([u], { type: q[1] }); } catch (e) { rvL = rvL.filter(x => x !== v); return; }
-      const w = rvL.filter(x => x.b); rvL = [...w, ...rvL.filter(x => !x.b)]; if (rvOpp().includes(v.from)) haptic('medium'); rvDraw();
+      const w = rvL.filter(x => x.b); rvL = [...w, ...rvL.filter(x => !x.b)]; if (rvOpp().includes(v.from)) { haptic('medium'); if (Date.now() - rvBeep > 900 && !rvR && !rvP) { rvBeep = Date.now(); SND.cue('got', .5); } } rvDraw();
     }
     function rvStop() { const p = rvP; if (!p) return; rvP = null; try { p.a.pause(); } catch (e) {} URL.revokeObjectURL(p.u); p.a.removeAttribute('src'); rvDraw(); }
     actions['rv-play'] = () => {
@@ -11330,19 +11409,21 @@ var qrcode = function() {
     const rvMime = () => { const M = window.MediaRecorder; return !M ? '' : ['audio/mp4;codecs=mp4a.40.2', ...(window.chrome ? [] : ['audio/mp4']), 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(x => M.isTypeSupported(x)) || ''; };
     const rvMark = (b, k) => { b.classList.remove('arm', 'rec', 'off', 'sent'); if (k) b.classList.add(k); };
     const rvFree = r => { if (r.st) r.st.getTracks().forEach(x => x.stop()); };
-    function rvCancel() { const r = rvR; if (!r) return; rvR = null; r.no = true; clearTimeout(r.tm); rvMark(r.b); try { if (r.rec && r.rec.state !== 'inactive') r.rec.stop(); } catch (e) {} rvFree(r); }
+    const rvOff = (r, v) => { r.b.classList.toggle('off', v); const h = $('rvHud'); if (h && !h.classList.contains('tip')) h.classList.toggle('off', v); };
+    function rvCancel() { const r = rvR; if (!r) return; rvR = null; r.no = true; rvHud(); if (r.rec) SND.cue('off', .4); clearTimeout(r.tm); rvMark(r.b); try { if (r.rec && r.rec.state !== 'inactive') r.rec.stop(); } catch (e) {} rvFree(r); }
     async function rvDown(e, b) {
-      if (rvR || !rvOpp().length) return; if (rvP) rvStop(); const r = rvR = { b, id: e.pointerId, x: e.clientX, y: e.clientY, c: [] }; try { b.setPointerCapture(e.pointerId); } catch (_) {} b.style.setProperty('--s', '30s'); rvMark(b, 'arm');
+      if (rvR && rvR.lock) { rvUp(rvR); return; } if (rvR || !rvOpp().length) return; if (rvP) rvStop(); const r = rvR = { b, id: e.pointerId, x: e.clientX, y: e.clientY, c: [], t0: performance.now() }; try { b.setPointerCapture(e.pointerId); } catch (_) {} b.style.setProperty('--s', '30s'); rvMark(b, 'arm');
       const mime = rvMime(); if (!mime || !navigator.mediaDevices) { rvCancel(); toast(t('rv_no')); return; }
       try { r.st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (x) { if (rvR === r) rvCancel(); toast(t('rv_deny')); return; }
-      if (rvR !== r || r.up) { rvFree(r); if (rvR === r) { rvR = null; rvMark(b); } toast(t('rv_hold')); return; } // отпустил раньше, чем включился микрофон
+      if (rvR !== r || (r.up && !r.lock)) { rvFree(r); if (rvR === r) { rvR = null; rvMark(b); toast(t('rv_hold')); } return; } // отпустил раньше, чем включился микрофон
       const rec = r.rec = new MediaRecorder(r.st, { mimeType: mime, audioBitsPerSecond: 32000 }); rec.ondataavailable = x => { if (x.data && x.data.size) r.c.push(x.data); }; rec.onstop = () => { rvFree(r); if (!r.no) rvSend(r, new Blob(r.c, { type: mime })); };
-      rec.onerror = () => { if (rvR === r) rvCancel(); }; rec.start(); r.t = performance.now(); rvMark(b, 'rec'); haptic('medium'); r.tm = setTimeout(() => rvUp(r), 30000);
+      rec.onerror = () => { if (rvR === r) rvCancel(); }; rec.start(); r.t = performance.now(); rvMark(b, 'rec'); rvHud(r); SND.cue('rec', .35); haptic('medium'); r.tm = setTimeout(() => rvUp(r), 30000);
     }
     const rvFar = (r, e) => Math.hypot(e.clientX - r.x, e.clientY - r.y) > 90;
     function rvUp(r, e) {
-      if (rvR !== r) return; r.up = true; if (!r.rec) return; if (e && (e.type === 'pointercancel' || rvFar(r, e))) { rvCancel(); haptic('light'); return; }
-      r.s = (performance.now() - r.t) / 1000; if (r.s < .5) { rvCancel(); toast(t('rv_hold')); return; } clearTimeout(r.tm); rvR = null; rvMark(r.b, 'arm'); r.to = rvOpp(); r.url = rvUrl(''); setTimeout(() => { try { r.rec.stop(); } catch (x) {} }, 120); // последний слог не обрезаем
+      if (rvR !== r) return; if (e && e.type === 'pointerup' && !r.two && performance.now() - r.t0 < 350 && !rvFar(r, e)) { r.lock = true; r.id = null; if (r.rec) rvHud(r); return; } // коснулся и отпустил: запись идёт сама, ещё одно касание отправит
+      if (r.lock && !r.rec) { rvCancel(); return; } r.up = true; if (!r.rec) return; if (e && (e.type === 'pointercancel' || rvFar(r, e))) { rvCancel(); haptic('light'); return; }
+      r.s = (performance.now() - r.t) / 1000; if (r.s < .5) { rvCancel(); toast(t('rv_hold')); return; } clearTimeout(r.tm); rvR = null; rvMark(r.b, 'arm'); rvHud(); r.to = rvOpp(); r.url = rvUrl(''); setTimeout(() => { try { r.rec.stop(); } catch (x) {} }, 120); // последний слог не обрезаем
     }
     // iPhone и новый Chrome пишут звук, который играет везде; остальное переводим в простой WAV
     async function rvWire(b) {
@@ -11351,16 +11432,118 @@ var qrcode = function() {
       const u = new Uint8Array(await x.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return 'data:' + m + ';base64,' + btoa(s);
     }
     async function rvSend(r, blob) {
-      try { const q = new URLSearchParams({ from: netMe(), s: Math.ceil(r.s) }); r.to.forEach(n => q.append('to', n)); const a = await fetch(r.url + q, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: await rvWire(blob) }); if (!a.ok) throw a.status; rvMark(r.b, 'sent'); haptic('success'); setTimeout(() => { if (r.b.classList.contains('sent')) rvMark(r.b); }, 1100); } catch (e) { rvMark(r.b); toast(t(e === 429 ? 'rv_full' : 'rv_fail')); haptic('error'); }
+      try { const q = new URLSearchParams({ from: netMe(), s: Math.ceil(r.s) }); r.to.forEach(n => q.append('to', n)); const a = await fetch(r.url + q, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: await rvWire(blob) }); if (!a.ok) throw a.status; rvMark(r.b, 'sent'); if (!rvR) rvHud(null, 1); SND.cue('sent', .45); haptic('success'); setTimeout(() => { if (r.b.classList.contains('sent')) rvMark(r.b); }, 1100); } catch (e) { rvMark(r.b); toast(t(e === 429 ? 'rv_full' : 'rv_fail')); haptic('error'); }
     }
     const rvOf = e => e.target.closest && e.target.closest('[data-rv="mic"]');
     document.addEventListener('touchstart', e => { if (rvOf(e) && e.cancelable) e.preventDefault(); }, { passive: false, capture: true }); // без лупы и выделения
     document.addEventListener('pointerdown', e => { const b = rvOf(e); if (!b || e.button) return; e.stopPropagation(); e.preventDefault(); rvDown(e, b); }, true);
-    document.addEventListener('pointermove', e => { const r = rvR; if (r && r.id === e.pointerId) r.b.classList.toggle('off', rvFar(r, e)); }, true);
+    document.addEventListener('pointermove', e => { const r = rvR; if (r && r.id === e.pointerId) rvOff(r, rvFar(r, e)); }, true);
     ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, e => { const r = rvR; if (r && r.id === e.pointerId) { e.stopPropagation(); rvUp(r, e); } }, true));
     document.addEventListener('contextmenu', e => { if (rvOf(e)) e.preventDefault(); }, true);
     document.addEventListener('visibilitychange', () => { if (document.hidden && rvR) rvCancel(); });
     { const h = document.createElement('span'); h.className = 'rv-h'; h.id = 'rvH'; h.innerHTML = '<b class="ellipsis"></b>' + rvEar('icon-btn') + rvMic('icon-btn'); $('duelSheet').querySelector('.sheet-head .close-btn').before(h); }
+
+    /* ===== 15.9: рация удобнее. Два пальца на экране = говорю, отпустил = ушло. Коснулся микрофона = руки свободны, запись идёт сама ===== */
+    const rvBox = () => P ? P.box : document.body, rvBtn = () => P ? P.q('.rv-m') : $('rvH').querySelector('.rv-m');
+    let rvT = 0;
+    function rvHud(r, end) {
+      let h = $('rvHud'); clearInterval(rvT); if (h && h.parentNode !== rvBox()) { h.remove(); h = null; }
+      if (!r) { if (!h) return; if (end) { h.className = 'ok on'; h.innerHTML = plIC('<path d="M5 12.500l4.500 4.500L19 7.500"/>', 2.8); } else h.classList.remove('on'); setTimeout(() => { if (h.isConnected && !rvR) h.classList.remove('on'); }, end ? 900 : 0); setTimeout(() => { if (h.isConnected && !h.classList.contains('on')) h.remove(); }, end ? 1300 : 350); return; }
+      if (!h) { h = document.createElement('div'); h.id = 'rvHud'; rvBox().append(h); void h.offsetWidth; }
+      h.innerHTML = `<button class="x" aria-label="${esc(t('net_cancel'))}">${plIC('<path d="M7 7l10 10M17 7L7 17"/>', 2.6)}</button><span class="w"><i></i><i></i><i></i><i></i><i></i></span><b>0:00</b><button class="go" aria-label="${esc(t('pl_send'))}">${plIC('<path d="M12 19V5.500M6 11l6-6 6 6"/>', 2.6)}</button>`;
+      h.className = 'on' + (r.lock ? ' lock' : ''); const [x, go] = h.querySelectorAll('button'), s = h.querySelector('b'), tick = () => { const v = r.t ? (performance.now() - r.t) / 1000 | 0 : 0; s.textContent = '0:' + String(v).padStart(2, '0'); };
+      x.onclick = e => { e.stopPropagation(); if (rvR === r) { rvCancel(); haptic('light'); } }; go.onclick = e => { e.stopPropagation(); rvUp(r); }; tick(); rvT = setInterval(tick, 250);
+    }
+    // один раз показываем, как говорить
+    function rvTip() {
+      if (localStorage.getItem('kv_rvtip') || !matchMedia('(pointer: coarse)').matches) return;
+      setTimeout(() => { if (!rvOpp().length || rvR || $('rvHud')) return; localStorage.setItem('kv_rvtip', '1'); const h = document.createElement('div'); h.id = 'rvHud'; h.className = 'tip'; h.textContent = t('rv_tip'); rvBox().append(h); void h.offsetWidth; h.classList.add('on'); setTimeout(() => { if (h.isConnected && h.classList.contains('tip')) { h.classList.remove('on'); setTimeout(() => { if (!h.classList.contains('on')) h.remove(); }, 350); } }, 5200); }, 1600);
+    }
+    {
+      let tw = null, t1 = 0, eat = 0, snap = null; const pts = new Map();
+      const mid = l => { let x = 0, y = 0; for (const q of l) { x += q.clientX; y += q.clientY; } return { clientX: x / l.length, clientY: y / l.length }; };
+      const here = e => rvOpp().length && (P || $('duelSheet').classList.contains('open')) && !document.querySelector('#popCard.show, #askBox.show') && !(e.target.closest && e.target.closest('input, textarea, #rvHud, [data-rv]'));
+      const drop = () => { if (tw) clearTimeout(tw.tm); tw = null; };
+      const arm = () => {
+        if (!tw || !rvOpp().length) return drop(); tw.on = true;
+        // первый палец мог уже взяться за кий: отпускаем всё, как было
+        for (const [id, el] of pts) if (el.isConnected) el.dispatchEvent(new PointerEvent('pointercancel', { pointerId: id, bubbles: true, pointerType: 'touch' }));
+        if (P && snap && snap.S === P.S && P.ph === 'aim' && plMine()) { P.an = snap.an; if (P.S.hand) { P.S.B[0].x = snap.x; P.S.B[0].y = snap.y; } plAimSend(1); plKick(); }
+        const was = rvR; rvDown({ pointerId: 'two', ...tw.c }, rvBtn()); if (rvR && rvR !== was) rvR.two = true;
+      };
+      document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; if (!pts.size) snap = P ? { S: P.S, an: P.an, x: P.S.B[0].x, y: P.S.B[0].y } : null; pts.set(e.pointerId, e.target); }, true);
+      ['pointermove', 'pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, e => { if (n !== 'pointermove' && e.isTrusted) pts.delete(e.pointerId); if (tw && tw.on && e.isTrusted && e.pointerType === 'touch') e.stopImmediatePropagation(); }, true));
+      window.addEventListener('touchstart', e => {
+        const n = e.touches.length; if (n === 1) { t1 = e.timeStamp; drop(); return; }
+        if (tw && tw.on) { if (e.cancelable) e.preventDefault(); return; } if (n !== 2) return drop();
+        if (e.timeStamp - t1 > 300 || !here(e)) return; if (e.cancelable) e.preventDefault(); const c = mid(e.touches); tw = { c, l: c, p: [...e.touches].map(q => [q.identifier, q.clientX, q.clientY]), tm: setTimeout(arm, 180) };
+      }, { passive: false, capture: true });
+      window.addEventListener('touchmove', e => {
+        if (!tw) return; if (!tw.on) { if ([...e.touches].some(q => { const o = tw.p.find(z => z[0] === q.identifier); return !o || Math.hypot(q.clientX - o[1], q.clientY - o[2]) > 16; })) drop(); return; }
+        if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); if (e.touches.length < 2) return; tw.l = mid(e.touches); const r = rvR; if (r && r.two) rvOff(r, rvFar(r, tw.l));
+      }, { passive: false, capture: true });
+      ['touchend', 'touchcancel'].forEach(n => window.addEventListener(n, e => {
+        if (!tw) return; if (!tw.on) return drop(); if (e.cancelable) e.preventDefault(); const r = rvR; if (r && r.two && !tw.end) rvUp(r, { type: n === 'touchend' ? 'pointerup' : 'pointercancel', ...tw.l }); tw.end = 1; if (!e.touches.length) { eat = Date.now(); drop(); }
+      }, { passive: false, capture: true }));
+      window.addEventListener('click', e => { if (eat && Date.now() - eat < 400 && e.isTrusted) { e.preventDefault(); e.stopImmediatePropagation(); } eat = 0; }, true);
+    }
+
+    /* ===== 15.9: комната прямо в окне игры. Создал: на экране код, друг ввёл его в той же игре, и партия началась сама ===== */
+    let rgAuto = 0, rgTm = 0, rgSeen = null;
+    const rgOthers = () => room && rs && !gr ? (rs.online || []).filter(n => n !== room.name) : [];
+    const rgBtn = (a, d, l, c) => `<button class="rg-b ${c || ''}" data-action="${a}" aria-label="${esc(l)}">${plIC(d)}</button>`;
+    const rgActs = () => rgBtn('room-share', '<path d="M12 15V4M8 7.500 12 3.500l4 4"/><path d="M7.500 11H6a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1.500"/>', t('room_share')) + rgBtn('room-qr', '<rect x="3.500" y="3.500" width="6.500" height="6.500" rx="1.500"/><rect x="14" y="3.500" width="6.500" height="6.500" rx="1.500"/><rect x="3.500" y="14" width="6.500" height="6.500" rx="1.500"/><path d="M14 14h2.500v2.500H14zM18 18h2.500v2.500H18zM18 14h2.500M14 18v2.500"/>', t('qr_btn'));
+    const rgNum = () => String(room.code).replace(/^(\d{3})(\d{3})$/, '$1 $2');
+    // пока ждём соперника: крупный код и как им поделиться
+    const rgWait = () => room && !gr ? `<div class="rg-w"><b>${rgNum()}</b><div>${rgActs()}</div></div><div class="muted">${rgOthers().length ? t('net_wait_sub') : t('rg_give')}</div>` : `<div class="muted" style="margin-top:4px;">${gr ? esc(t('pal_sent', { x: gr.to })) : t('net_wait_sub')}</div>`;
+    const rgIn = () => { const o = rgOthers(); return `<div class="rg-in"><div><b>${rgNum()}</b><span class="ellipsis">${rconn !== 'on' ? t('pal_conn') : o.length ? esc(o.join(', ')) : t('rg_give')}</span></div>${rgActs()}${rgBtn('rg-out', '<path d="M7 7l10 10M17 7L7 17"/>', t(room.key ? 'room_close' : 'room_leave'), 'x')}</div>`; };
+    const rgForm = () => `${rgMe() ? '' : `<input class="rg-n" id="rgName" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="${esc(t('room_name_ph'))}">`}<div class="rg-f"><input id="rgCode" inputmode="numeric" maxlength="7" autocomplete="off" enterkeyhint="go" placeholder="${esc(t('room_code_ph'))}"><button data-action="rg-join">${t('room_join')}</button></div>`;
+    const netOnline = (g, key) => gr ? palList(g) : room ? rgIn() + (key && netOk() ? `<div class="muted" style="margin-top:10px;">${t(key, { n: rgNum() })}</div>` : '') + palList(g) : palList(g) + rgForm();
+    // главная кнопка снизу: без комнаты создаёт её, в комнате зовёт
+    const rgMain = a => { const I = '<svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-globe"/></svg> '; return gr ? '' : `<button class="btn-primary btn-block btn-lg" data-action="${room ? a : 'rg-new'}" ${room && !netOk() ? 'disabled' : ''}>${I}${t(!room ? 'room_create' : rgOthers().length ? 'net_invite' : 'g_start')}</button>`; };
+    const rgGame = () => plNet ? 'pool' : DL.net ? DL.net.g : $('billiardSheet').classList.contains('open') && PL.tab ? 'pool' : $('duelSheet').classList.contains('open') && !DL.game ? DL.id : '';
+    const rgStart = g => { if (g === 'pool') actions['pl-start'](); else if (g === 'dur') durStart(); else netInvite(); };
+    function rgWho() { // имя берём из профиля, спрашиваем только если его нет
+      const i = $('rgName'), v = i ? i.value.replace(/\s+/g, ' ').trim().slice(0, 24).trim() : ''; if (v && !meName.trim()) { try { localStorage.setItem(ME_KEY, v); } catch (e) {} meName = v; $('meName').value = v; renderMe(); }
+      const n = rgMe(); if (!n) { toast(t('room_need_name')); if (i) i.focus(); } return n;
+    }
+    async function rgJoin(code, el) {
+      const n = rgWho(); if (!n || (el && el.disabled)) return; if (el) el.disabled = true; const i = $('rgCode');
+      try {
+        const r = await fetch(ROOM_API + '/room/' + code); if (r.status === 404) { toast(t('room_nf')); haptic('error'); if (i) { i.value = ''; i.focus(); } } else if (!r.ok) throw 0;
+        else { const d = await r.json(); if (i) i.blur(); if (room) roomEnd(); room = { code, name: palFree(n, [...(d.online || []), d.host]), me: n }; roomSave(); rgSeen = null; rgWish(); roomConnect(); haptic('success'); }
+      } catch (e) { toast(t('room_err')); } if (el) el.disabled = false;
+    }
+    // вошёл по коду: просимся в игру, пока создатель не ответит (он мог свернуть приложение, чтобы отправить код)
+    function rgWish() { rgAuto = Date.now(); clearInterval(rgTm); const f = () => { if (!rgAuto || !room || gr || plNet || DL.net || Date.now() - rgAuto > 6e5) { rgAuto = 0; clearInterval(rgTm); return; } if (rconn === 'on') roomSend({ t: 'g', d: { a: 'hi' } }); }; rgTm = setInterval(f, 2500); setTimeout(f, 700); }
+    function rgCall(to) { // в комнате появился человек, а мы ждём соперника
+      if (gr) return; const n = DL.net; if (plNet && plNet.wait && plNet.side === 0) plSend({ a: 'inv', g: 'pool', to });
+      else if (n && n.wait && n.g === 'dur' && !n.host) { if (!n.list.some(x => x.n === to)) netSend({ a: 'inv', g: 'dur3', n: duelSet().dur.n || 2, to }); } else if (n && n.wait && n.side === 0 && n.g !== 'dur') netSend({ a: 'inv', g: n.g, to });
+    }
+    // имя поменяли в профиле: в комнате оно тоже новое, но не посреди партии
+    let rgAsk = '';
+    function rgRename() { const n = meName.replace(/\s+/g, ' ').trim().slice(0, 24).trim(); if (!room || gr || !n || room.me === n || rconn !== 'on' || plNet || DL.net || rgAsk === n) return; if (room.name === n) { room.me = n; roomSave(); return; } rgAsk = n; roomSend({ t: 'name', name: n }); }
+    { const _r = renderRoom; renderRoom = function () { const r = _r.apply(this, arguments); if (!gr) { const o = rgOthers(); if (room && rs) { if (rgSeen) o.filter(n => !rgSeen.includes(n)).forEach(rgCall); rgSeen = o; } else rgSeen = null; rgRename(); } palDraw(); return r; }; }
+    { let m = 0; const f = () => { clearTimeout(m); m = setTimeout(() => { rgAsk = ''; rgRename(); if (palOk()) palMe(); }, 1500); }; $('meName').addEventListener('input', f); const k = kvH.kvela_me; kvH.kvela_me = function () { const r = k.apply(this, arguments); f(); return r; }; }
+    const rgEmpty = () => { if (room && room.g && !gr && !rgOthers().length) { roomSend({ t: 'close' }); roomEnd(''); palDraw(); } }; // передумал, никто не пришёл: комната не нужна
+    ['pl-cancel', 'net-cancel'].forEach(k => { const f = actions[k]; actions[k] = function () { f.apply(this, arguments); rgEmpty(); }; });
+    ['pl-start', 'd-start'].forEach(k => { const f = actions[k]; actions[k] = function () { rgAuto = 0; return f.apply(this, arguments); }; });
+    Object.assign(actions, {
+      'rg-new': async el => {
+        const g = rgGame(), n = rgWho(); if (!n || !g || el.disabled) return; el.disabled = true;
+        try {
+          const d = await (await fetch(ROOM_API + '/room/new', { method: 'POST' })).json(); if (!d.code) throw 0; if (!room) { room = { code: d.code, key: d.key, name: n, me: n, g: 1, imported: [] }; roomSave(); rIsHost = true; rgSeen = []; roomConnect(); }
+          if (rgGame() === g) rgStart(g); haptic('success'); } catch (e) { toast(t('room_err')); } el.disabled = false;
+      },
+      'rg-join': el => { const c = ($('rgCode').value || '').replace(/\D/g, ''); if (!/^(\d{6}|\d{4})$/.test(c)) { $('rgCode').focus(); return; } rgJoin(c, el); },
+      'rg-out': () => { rgAuto = 0; if (room && room.key) roomSend({ t: 'close' }); roomEnd(''); palDraw(); haptic('light'); }
+    });
+    document.addEventListener('input', e => { if (e.target.id !== 'rgCode') return; const c = e.target.value.replace(/\D/g, '').slice(0, 6), b = document.querySelector('[data-action="rg-join"]'); if (e.target.value !== c) e.target.value = c; if (c.length === 6) rgJoin(c, b); });
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'rgCode' || e.target.id === 'rgName')) { e.preventDefault(); if (e.target.id === 'rgCode') actions['rg-join'](document.querySelector('[data-action="rg-join"]')); else e.target.blur(); } });
+    // ссылка или QR из игры: открываем ту же игру и сразу заходим
+    if (window.__rgLink) { let n = 0; const l = window.__rgLink; (function w() { if (($('kvSplash') || !window.kvAcc || document.documentElement.classList.contains('wl-lock')) && ++n < 80) return setTimeout(w, 150);
+      if (l.g === 'pool') { plSet().mode = 'online'; renderBilliard(); openSheet('billiardSheet'); plTab(true); } else { duelSet()[l.g].mode = 'online'; duelOpen(l.g); }
+      if (room && room.code === l.code) rgWish(); else if (rgMe()) rgJoin(l.code); else setTimeout(() => { if ($('rgCode')) $('rgCode').value = l.code; if ($('rgName')) $('rgName').focus(); }, 500); })(); }
 
     /* Гость комнаты: только вкладка счёта и игры для компании */
     function roomGuestUi() {
@@ -11374,9 +11557,13 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '15.8', APP_DATE = '31.12.2026';
+    const APP_VER = '15.9', APP_DATE = '31.12.2026';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
+      ['pool', 'Бильярд ожил: слышно удары, борта, лузы и как катятся шары', 'ბილიარდი გაცოცხლდა: ისმის დარტყმები, ბორტები, ლუზები და ბურთების გორვა', 'Pool comes alive: hear shots, cushions, pockets and rolling balls', 'Billard lebt: Stöße, Banden, Taschen und rollende Kugeln sind zu hören'],
+      ['chat', 'Рация: зажми экран двумя пальцами и говори, отпустил, и ушло', 'რაცია: დააჭირე ეკრანს ორი თითით და ილაპარაკე, აუშვი და გაიგზავნა', 'Walkie-talkie: hold the screen with two fingers and talk, let go to send', 'Funkgerät: Bildschirm mit zwei Fingern halten und sprechen, loslassen sendet'],
+      ['person', 'Комната прямо в игре: создай или введи код, и партия начнётся сама', 'ოთახი პირდაპირ თამაშში: შექმენი ან შეიყვანე კოდი და პარტია თავად დაიწყება', 'Rooms inside the game: create one or type a code and the match starts', 'Raum direkt im Spiel: erstellen oder Code eingeben, und die Partie beginnt'],
+      ['person', 'В игре у друга теперь то имя, которое стоит у него в профиле', 'თამაშში მეგობარს ახლა ის სახელი აქვს, რაც პროფილში უწერია', 'Friends now play under the name in their profile', 'Freunde spielen jetzt unter dem Namen aus ihrem Profil'],
       ['spark', 'Спорт открывается плавнее: свежие матчи не мешают анимации', 'სპორტი უფრო რბილად იხსნება: ახალი მატჩები ანიმაციას ხელს არ უშლის', 'Sport opens more smoothly: fresh matches no longer disturb the animation', 'Sport öffnet ruhiger: neue Spiele stören die Bewegung nicht mehr'],
       ['spark', 'Акции закрываются, а Спорт открывается без рывка', 'აქციები იხურება და სპორტი იხსნება შეფერხების გარეშე', 'Deals close and Sport opens without a stutter', 'Angebote schließen und Sport öffnet ohne Ruckeln'],
       ['spark', 'Плавность подстраивается под экран: от 30 до 120 герц', 'სირბილე ეკრანს ერგება: 30-დან 120 ჰერცამდე', 'Motion adapts to your screen: from 30 to 120 Hz', 'Bewegungen passen sich dem Bildschirm an: 30 bis 120 Hz'],
@@ -12100,7 +12287,7 @@ var qrcode = function() {
     })();
 
     // 1. QR-код комнаты
-    function roomLink() { return location.origin + location.pathname + '?room=' + room.code; }
+    function roomLink() { const g = rgGame(); return location.origin + location.pathname + '?room=' + room.code + (g ? '&g=' + g : ''); }
     { const _rr = renderRoom; renderRoom = function () {
       _rr();
       const hd = document.querySelector('#roomSheet .rm-head'); if (!hd || hd.querySelector('.rm-qr')) return;
@@ -15771,7 +15958,7 @@ var qrcode = function() {
           !croc.running && page('croc', nm('croc') || 'Croc', () => { renderCroc(); openSheet('crocSheet'); }),
           ...(!DL.game && !DL.net ? ['ttt', 'dur', 'chs', 'chk', 'sea'].filter(v => document.querySelector(`.game-tile[data-v="${v}"]`)).map(v => page(v, nm(v), () => duelOpen(v))) : []),
           ...(!DL.game && !DL.net ? [['chs', chsNew], ['chk', chkNew]].map(([v, f]) => ({ k: v + '-board', n: nm(v) + ', ' + L(23), pre: async () => { DL.game = null; await closeAll(); duelOpen(v); await wait(600); }, run: () => { f(); renderDuel(); } })) : []),
-          !P9() && { k: 'pool', n: t('g_pool') + ', ' + L(23), ms: 1200, off: async () => { plShut(); await wait(350); }, pre: async () => { DL.game = null; await closeAll(); plShut(); await wait(300); }, run: () => plOpen({ S: PE.fresh(0), mode: 'friend', level: '', names: ['A', 'B'], bots: [false, false], me: null, score: [0, 0], aim: true }) },
+          !P9() && { k: 'pool', n: t('g_pool') + ', ' + L(23), ms: 1200, off: async () => { plShut(); await wait(350); }, pre: async () => { DL.game = null; await closeAll(); plShut(); await wait(300); }, run: () => plOpen({ S: PE.fresh(0), mode: 'friend', level: '', names: ['A', 'B'], bots: [false, false], me: null, score: [0, 0], aim: true, quiet: 1 }) },
           // 14.5: автобусы, рация
           page('bus', t('bus_t'), () => { openSheet('busSheet'); if (!kvBus.B.l) kvBus.take(Array.from({ length: 2400 }, (_, i) => ['1:' + i, String(i), 'მარჯანიშვილის ქუჩა ' + i, '', 41.7 + i % 50 * .001, 44.8 + i / 50 * .001, 0])); kvBus.draw(); }),
           { k: 'bus-city', n: t('bus_t') + ', ' + t('bus_bat'), ms: 900, pre: async () => { if (topId() !== 'busSheet') { await closeAll(); openSheet('busSheet'); kvBus.draw(); await wait(900); } }, run: () => { actions['bus-cities'](); setTimeout(menuOff, 450); } },
@@ -15779,7 +15966,7 @@ var qrcode = function() {
           { k: 'bus-map', n: t('bus_t') + ', OpenStreetMap', ms: 1000, pre: async () => { if (topId() !== 'busSheet') { await closeAll(); openSheet('busSheet'); kvBus.draw(); await wait(900); } }, run: () => { const [a, b, z] = kvBus.M.at(); kvBus.M.fly(a + .0012, b + .0012, z); setTimeout(() => kvBus.M.fly(a, b, z), 460); } },
           { k: 'bus-way', n: t('bus_t') + ', 1 → 2', ms: 1100, pre: async () => { if (topId() !== 'busSheet') { await closeAll(); openSheet('busSheet'); kvBus.draw(); await wait(900); } }, run: () => { const B = kvBus.B, M = kvBus.M, [a, b] = M.at(), v0 = { ...M.v }, l = Array.from({ length: 60 }, (_, i) => ['q' + i, 'რუსთაველის გამზირი ' + i, '', '', a + Math.sin(i / 9) * .006, b + i * .0004]), xy = Array.from({ length: 900 }, (_, i) => M.pt(a + Math.sin(i / 135) * .006, b + i * .4 / 15000)); B.way = { sid: 'q9', x: { n: '1', c: '', h: '' }, from: 130, sel: '', v0, d: { l, xy, s: l.map(q => [...M.pt(q[4], q[5]), q]) } }; kvBus.draw(); M.see(xy); setTimeout(() => kvBus.wayShut(), 620); } },
           { k: 'bus-find', n: t('bus_t') + ', ' + L(12), ms: 900, pre: async () => { if (topId() !== 'busSheet') { await closeAll(); openSheet('busSheet'); kvBus.draw(); await wait(900); } }, run: () => { ['м', 'ма', 'мар', '9'].forEach((q, i) => setTimeout(() => { kvBus.B.q = q; kvBus.draw(); }, i * 180)); setTimeout(() => { kvBus.B.q = ''; kvBus.draw(); }, 800); } },
-          !DL.game && !DL.net && { k: 'radio', n: t('rv_say'), ms: 1300, pre: async () => { DL.game = null; await closeAll(); duelOpen('chs'); await wait(600); }, run: () => { const h = $('rvH'), m = h.querySelector('.rv-m'), e = h.querySelector('.rv-e'); h.classList.add('on'); m.classList.add('rec'); e.classList.add('has'); setTimeout(() => { m.classList.remove('rec'); e.classList.add('play'); }, 600); setTimeout(() => { e.classList.remove('has', 'play'); h.classList.remove('on'); }, 1200); } },
+          !DL.game && !DL.net && { k: 'radio', n: t('rv_say'), ms: 1300, pre: async () => { DL.game = null; await closeAll(); duelOpen('chs'); await wait(600); }, run: () => { const h = $('rvH'), m = h.querySelector('.rv-m'), e = h.querySelector('.rv-e'); h.classList.add('on'); m.classList.add('rec'); rvHud({ t: performance.now() }); setTimeout(rvHud, 700); e.classList.add('has'); setTimeout(() => { m.classList.remove('rec'); e.classList.add('play'); }, 600); setTimeout(() => { e.classList.remove('has', 'play'); h.classList.remove('on'); }, 1200); } },
           !jkIsLive() && page('joker', nm('joker') || 'Joker', () => { renderJoker(); openSheet('jokerSheet'); }),
           imp.phase === 'setup' && page('impostor', nm('impostor') || 'Impostor', () => { renderImp(); openSheet('impSheet'); })
         ].filter(Boolean);
