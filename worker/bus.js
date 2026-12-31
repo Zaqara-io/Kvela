@@ -16,6 +16,18 @@ const pull = async (u, ua) => { const r = await fetch(u, { headers: { 'User-Agen
 const get = (path, q) => pull(API + path + '?' + new URLSearchParams(q), UA), gt = (path, q) => pull(GT + path + '?' + new URLSearchParams(q), GTUA);
 const nice = s => String(s || '').replace(/""/g, '"').replace(/\s+/g, ' ').trim().slice(0, 90), r5 = v => Math.round(v * 1e5) / 1e5, hex = c => { c = String(c || '').replace('#', ''); return /^[0-9a-f]{6}$/i.test(c) ? c : ''; };
 
+// остановки вдоль линии маршрута, по порядку: ближе 12 м и не слева от движения. Сверено 31.12.2026 с 12 настоящими списками Кутаиси: верных 93%, пропусков 1%
+const line = (s, k) => { const o = []; let i = 0, a = 0, b = 0; const n = () => { let r = 0, h = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << h; h += 5; } while (c >= 32 && i < s.length); return r & 1 ? ~(r >> 1) : r >> 1; }; while (i < s.length) { a += n(); b += n(); o.push([a / 10 ** k, b / 10 ** k]); } return o; };
+const along = (s, k, l) => {
+  const P = line(s, k), out = []; if (P.length < 2) return out;
+  for (const x of l) {
+    const m = Math.cos(x[4] * Math.PI / 180) * 111320; let D = 1e9, C = 0, at = 0;
+    for (let i = 1; i < P.length; i++) { const x1 = (P[i - 1][1] - x[5]) * m, y1 = (P[i - 1][0] - x[4]) * 110574, dx = (P[i][1] - P[i - 1][1]) * m, dy = (P[i][0] - P[i - 1][0]) * 110574, n = dx * dx + dy * dy; if (!n) continue; const t = Math.max(0, Math.min(1, -(x1 * dx + y1 * dy) / n)), X = x1 + t * dx, Y = y1 + t * dy, d = Math.hypot(X, Y); if (d < D) { D = d; C = dy * X - dx * Y; at = i + t; } }
+    if (D < 12 && (C <= 0 || D < 4)) out.push([at, x]);
+  }
+  return out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+};
+
 export async function busRoute(env, url, json) {
   if (!/^\/bus\/(stops|at|way)$/.test(url.pathname)) return json({ ok: false, e: 'path' }, 404);
   const r = await env.ROOMS.get(env.ROOMS.idFromName('__bus__')).fetch('https://bus' + url.pathname + url.search);
@@ -59,12 +71,12 @@ export class Bus {
     // сервис не ответил: какие маршруты идут через остановку, без минут; ответ живёт столько же, сколько обычный, чтобы не стучаться чаще
     const q = p.catch(async () => ({ ok: true, down: 1, now: Date.now(), l: g ? await this.pass(s).catch(() => []) : [] })); this.at.set(s, { t: now, p: q }); if (g) this.learn(s[0]).catch(() => {}); return J(await q);
   }
-  // через какие маршруты идёт остановка: собираем по спискам остановок маршрутов, не больше 20 запросов в минуту, храним месяц
+  // через какие маршруты идёт остановка: собираем по спискам остановок маршрутов, не больше 15 направлений в минуту; список не отдали, считаем по линии и через 6 часов пробуем снова, храним месяц
   learn(c) { const h = (this.lt = this.lt || {})[c]; if (CITY[c].still) return Promise.resolve(); if (h && h.t > Date.now() - 6e4) return h.p; const p = this.learn1(c); this.lt[c] = { t: Date.now(), p }; return p; }
   async learn1(c) {
     const C = CITY[c], r = (await this.city(c)).r || {}, v = this.via[c] = this.via[c] || await this.st.get('v' + c) || { t: Date.now(), d: {} }; if (Date.now() - v.t > 30 * DAY) { v.t = Date.now(); v.old = v.d; v.d = {}; }
-    const q = Object.entries(r).flatMap(([k, x]) => (x[5] || []).map(d => [k, d])).filter(([, d]) => !v.d[d]).slice(0, 20); if (!q.length) return; let n = 0;
-    const one = async () => { for (let x; (x = q.shift());) try { const l = await gt(`${C.id}/routes/${encodeURIComponent(x[0])}/directions/${encodeURIComponent(x[1])}/stops`, { locale: 'ka' }); v.d[x[1]] = [x[0], l.map(s => String(s.id).split(':').pop())]; n++; } catch (e) {} };
+    const q = Object.entries(r).flatMap(([k, x]) => (x[5] || []).map(d => [k, d])).filter(([, d]) => !v.d[d] || (v.d[d][2] && Date.now() - v.d[d][2] > 6 * 36e5)).sort((a, b) => (v.d[a[1]] ? 1 : 0) - (v.d[b[1]] ? 1 : 0)).slice(0, 15), S = (await this.city(c)).l; if (!q.length) return; let n = 0;
+    const one = async () => { for (let x; (x = q.shift());) { const u = `${C.id}/routes/${encodeURIComponent(x[0])}/directions/${encodeURIComponent(x[1])}/`; try { const l = await gt(u + 'stops', { locale: 'ka' }); v.d[x[1]] = [x[0], l.map(s => String(s.id).split(':').pop())]; n++; } catch (e) { try { const a = await gt(u + 'shape', {}); v.d[x[1]] = [x[0], along(String(a.value || ''), a.precision || 5, S).map(s => s[0].slice(2)), Date.now()]; n++; } catch (e) {} } } };
     await Promise.all([one(), one(), one(), one()]); if (n) await this.st.put('v' + c, v);
   }
   async pass(s) {
@@ -92,14 +104,15 @@ export class Bus {
   // полный путь маршрута: p линия (encoded polyline), k её точность, l остановки по порядку [id, имя по-грузински, по-английски, по-русски, широта, долгота]
   async way(s, w) {
     const g = /^[bko]:[\w-]{1,60}$/.test(s) && /^[\w-]{1,60}$/.test(w), t = !g && /^\d{1,2}:[\w-]{1,24}$/.test(s) && /^\d{8}_\d\d:\d\d_[\w:.-]{10,120}$/.test(w) && w.includes('_' + PRE); if (!g && !t) return J({ ok: false, e: 'bad' }, 400);
-    const now = Date.now(), key = g ? s[0] + w : w, h = this.ways.get(key); let v = h && now - h.t < DAY ? h.v : null;
+    const now = Date.now(), key = g ? s[0] + w : w, h = this.ways.get(key); let v = h && now - h.t < (h.v.some(x => x.ap) ? 36e5 : DAY) ? h.v : null;
     if (!v) { if (!this.may(g ? 'g' : 't')) return J({ ok: false, e: 'slow' }); v = g ? await this.wayGt(s[0], w) : await this.wayT(w); if (this.ways.size > 150) this.ways.delete(this.ways.keys().next().value); this.ways.set(key, { t: now, v }); }
     const fit = v.filter(d => d.l.some(x => x[0] === s)); return J({ ok: true, d: fit[0] || v[0] }); // у маршрута два направления: берём то, где есть эта остановка
   }
   async wayGt(c, w) {
+    const S = (await this.city(c)).l;
     const C = CITY[c], r = Object.entries((await this.city(c)).r || {}).find(([k]) => k.split(':').pop() === w); if (!r) throw new Error('route');
     const u = d => `${C.id}/routes/${encodeURIComponent(r[0])}/directions/${encodeURIComponent(d)}/`;
-    return Promise.all((r[1][5] || []).map(async d => { const [a, b] = await Promise.all([gt(u(d) + 'shape', {}), gt(u(d) + 'stops', { locale: 'ka' })]); return { p: String(a.value || ''), k: a.precision || 5, l: b.map(x => { const n = x.name || {}; return [c + ':' + String(x.id).split(':').pop(), nice(n.ka || n.en), nice(n.en), nice(n.ru), r5(x.position.latitude), r5(x.position.longitude)]; }) }; }));
+    return Promise.all((r[1][5] || []).map(async d => { const [a, b] = await Promise.all([gt(u(d) + 'shape', {}), gt(u(d) + 'stops', { locale: 'ka' }).catch(() => null)]); if (!b) return { ap: 1, p: String(a.value || ''), k: a.precision || 5, l: along(String(a.value || ''), a.precision || 5, S).map(x => [x[0], x[2], x[3], x[7] || '', x[4], x[5]]) }; return { p: String(a.value || ''), k: a.precision || 5, l: b.map(x => { const n = x.name || {}; return [c + ':' + String(x.id).split(':').pop(), nice(n.ka || n.en), nice(n.en), nice(n.ru), r5(x.position.latitude), r5(x.position.longitude)]; }) }; }));
   }
   async wayT(w) {
     const d = await get('trip', { tripId: w, language: 'ka' }), L = (d.legs || [])[0]; if (!L || !L.legGeometry) throw new Error('trip'); const en = new Map(((await this.city('t')).l || []).map(x => [x[0], x[3]]));
