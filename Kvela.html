@@ -6668,6 +6668,8 @@ var qrcode = function() {
     // внизу две вкладки: ₾ и Хаб; внутри Хаба два раздела, помним последний
     let hubTab = 'apps';
     // Плитки не перерисовываются под открытым окном и пока оно едет: копим и обновляем один раз, когда всё остановилось
+    // 15.8: тяжёлые ответы (матчи, бои) разбираем, когда окно доехало; каждый в своём кадре
+    let uiGoing = 0; const uiStill = async () => { for (let w; (w = uiGoing - performance.now()) > 0;) await new Promise(r => setTimeout(r, w + 10)); };
     const uiLate = new Map(); let uiMoving = false, uiT = 0;
     const uiBusy = () => sheetStack.length > 0 || uiMoving || currentTab === 'order';
     const uiWhenCalm = (k, fn) => { if (!uiBusy()) return false; uiLate.set(k, fn); return true; };
@@ -6721,7 +6723,7 @@ var qrcode = function() {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       const sb = s.querySelector('.sheet-body'); if (sb) sb.scrollTop = 0;
       if (!sheetStack.length) backOrigin(); sheetReset(s); if (id === 'billiardSheet') growSet(s, isDk());
-      s.classList.remove('out'); s.classList.add('open', 'opening'); sheetStack.push(id); updateBack(); haptic('light');
+      uiGoing = performance.now() + 620; s.classList.remove('out'); s.classList.add('open', 'opening'); sheetStack.push(id); updateBack(); haptic('light');
       clearTimeout(s._opT); clearTimeout(s._outT);
       requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove('opening')));
       s._opT = setTimeout(() => s.classList.remove('opening'), 120);
@@ -6729,7 +6731,7 @@ var qrcode = function() {
     function closeSheet(id) {
       const s = $(id); if (!s.classList.contains('open')) return;
       if (document.activeElement && s.contains(document.activeElement)) document.activeElement.blur();
-      s.classList.remove('open', 'opening'); s.classList.add('out'); clearTimeout(s._outT); s._outT = setTimeout(() => s.classList.remove('out'), 580);
+      uiGoing = performance.now() + 560; s.classList.remove('open', 'opening'); s.classList.add('out'); clearTimeout(s._outT); s._outT = setTimeout(() => s.classList.remove('out'), 580);
       s.querySelector('.sheet-panel').style.transform = '';
       if (window.sheetClosed) window.sheetClosed(s);
       const i = sheetStack.lastIndexOf(id); if (i >= 0) sheetStack.splice(i, 1);
@@ -11372,9 +11374,10 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '15.7', APP_DATE = '31.12.2026';
+    const APP_VER = '15.8', APP_DATE = '31.12.2026';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
+      ['spark', 'Спорт открывается плавнее: свежие матчи не мешают анимации', 'სპორტი უფრო რბილად იხსნება: ახალი მატჩები ანიმაციას ხელს არ უშლის', 'Sport opens more smoothly: fresh matches no longer disturb the animation', 'Sport öffnet ruhiger: neue Spiele stören die Bewegung nicht mehr'],
       ['spark', 'Акции закрываются, а Спорт открывается без рывка', 'აქციები იხურება და სპორტი იხსნება შეფერხების გარეშე', 'Deals close and Sport opens without a stutter', 'Angebote schließen und Sport öffnet ohne Ruckeln'],
       ['spark', 'Плавность подстраивается под экран: от 30 до 120 герц', 'სირბილე ეკრანს ერგება: 30-დან 120 ჰერცამდე', 'Motion adapts to your screen: from 30 to 120 Hz', 'Bewegungen passen sich dem Bildschirm an: 30 bis 120 Hz'],
       ['screen', 'Проверка плавности считает кадры твоего экрана', 'სირბილის შემოწმება შენი ეკრანის კადრებს ითვლის', 'The smoothness check counts your screen’s own frames', 'Die Prüfung zählt die Bilder deines Bildschirms'],
@@ -12919,7 +12922,7 @@ var qrcode = function() {
 
       let direct = {}; // какие адреса ESPN отвечают телефону напрямую
       const get = async u => {
-        const h = new URL(u).hostname, one = async x => { const c = new AbortController(), k = setTimeout(() => c.abort(), 15000); try { const r = await fetch(x, { signal: c.signal, credentials: 'omit' }); if (!r.ok) { const e = new Error('http ' + r.status); e.st = r.status; throw e; } return await r.json(); } finally { clearTimeout(k); } };
+        const h = new URL(u).hostname, one = async x => { const c = new AbortController(), k = setTimeout(() => c.abort(), 15000); try { const r = await fetch(x, { signal: c.signal, credentials: 'omit' }); if (!r.ok) { const e = new Error('http ' + r.status); e.st = r.status; throw e; } const b = await r.text(); await uiStill(); return JSON.parse(b); } finally { clearTimeout(k); } };
         if (direct[h] !== false) { try { const j = await one(u); direct[h] = true; return j; } catch (e) { if (direct[h] || e.st === 404) throw e; } }
         const j = await one(PROXY + encodeURIComponent(u)); direct[h] = false; return j;
       };
