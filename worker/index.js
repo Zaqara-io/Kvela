@@ -2,7 +2,6 @@ import { Tech } from './tech.js';
 import { syncRoute, syncHandle } from './sync.js';
 import { accRoute, accHandle } from './acc.js';
 import { busRoute, Bus } from './bus.js';
-import ME from './me.js';
 
 const ORIGINS = ['https://zaqara-io.github.io'];
 const HOSTS = ['api.aggregator.ge', 'www.tikwm.com', 'tiktok.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokv.com',
@@ -19,9 +18,8 @@ export default {
     const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url), q = url.searchParams;
-    if (url.pathname === '/me') return new Response(ME, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff' } });
     if (url.pathname.startsWith('/pay/')) return payRoute(req, env, url, json, origin);
-    if (url.pathname.startsWith('/sync/')) return syncRoute(req, env, url, json, ORIGINS.includes(origin) || (url.pathname === '/sync/pair' && origin === url.origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
+    if (url.pathname.startsWith('/sync/')) return syncRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
     if (url.pathname.startsWith('/acc/')) return accRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
     if (url.pathname.startsWith('/bus/')) return ORIGINS.includes(origin) || (env && env.DEV_ANY_ORIGIN === '1') ? busRoute(env, url, json) : json({ ok: false, e: 'origin' }, 403);
     if (url.pathname.startsWith('/room')) return roomRoute(req, env, url, cors, json, origin);
@@ -51,7 +49,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors, env);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v31 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v32 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });

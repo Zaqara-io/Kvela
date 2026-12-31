@@ -1,12 +1,14 @@
-// v30: автобусы Тбилиси, Батуми и Кутаиси.
+// v32: автобусы Тбилиси, Батуми, Кутаиси и Боржоми.
 // Тбилиси: Transitous (transitous.org), открытый некоммерческий сервис; остановки раз в сутки, табло не чаще раза в 20 секунд.
 // Батуми и Кутаиси: Georgia Transit (geotransit.com.ge), их сервер отвечает открыто, без ключа; остановки раз в неделю, табло не чаще раза в 30 секунд. Закроют или ограничат: не обходить.
+// Боржоми оттуда же, но времени там нет: показываем, какие маршруты идут через остановку, и их путь (r: 3).
 const API = 'https://api.transitous.org/api/v6/', UA = 'Kvela/15.0 (+https://github.com/zaqara-io/kvela)', PRE = 'ge-tbilisi-transport-company_', DAY = 864e5;
 const GT = 'https://app.geotransit.com.ge/v1/cities/', GTUA = 'bus-board/1.0';
 // круги [широта, долгота, радиус в метрах]: сервис отдаёт не больше 100 остановок за раз, этими кругами покрыт весь город
 const CITY = {
   b: { id: 'batumi', p: 'batumi:theta:stop:', min: 300, q: [[41.58311, 41.58243, 4545], [41.63531, 41.67603, 2226], [41.64957, 41.62777, 1311], [41.6309, 41.61343, 1164], [41.61224, 41.64926, 2654], [41.71814, 41.7336, 9000], [41.64096, 41.64103, 991], [41.63041, 41.62531, 969], [41.57668, 41.66063, 5647], [41.61825, 41.59018, 2496], [41.64657, 41.6415, 1100], [41.56431, 41.5689, 6702], [41.63191, 41.60362, 1625], [41.61851, 41.70723, 4626]] },
-  k: { id: 'kutaisi', p: 'kutaisi:azry:stop:', min: 220, q: [[42.26478, 42.63624, 3347], [42.28109, 42.73676, 2634], [42.22354, 42.67027, 3246], [42.26716, 42.69372, 1290], [42.24694, 42.70915, 2139], [42.30955, 42.67108, 4517], [42.21356, 42.71017, 4180], [42.25651, 42.67175, 1635], [42.27142, 42.70497, 1179]] }
+  k: { id: 'kutaisi', p: 'kutaisi:azry:stop:', min: 220, q: [[42.26478, 42.63624, 3347], [42.28109, 42.73676, 2634], [42.22354, 42.67027, 3246], [42.26716, 42.69372, 1290], [42.24694, 42.70915, 2139], [42.30955, 42.67108, 4517], [42.21356, 42.71017, 4180], [42.25651, 42.67175, 1635], [42.27142, 42.70497, 1179]] },
+  o: { id: 'borjomi', p: 'borjomi:static:stop:', min: 30, still: true, q: [[41.8404, 43.382, 15000]] }
 };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
 const pull = async (u, ua) => { const r = await fetch(u, { headers: { 'User-Agent': ua, Accept: 'application/json' }, signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error('http' + r.status); return r.json(); };
@@ -22,7 +24,7 @@ export async function busRoute(env, url, json) {
 export class Bus {
   constructor(st) { this.st = st; this.at = new Map(); this.run = {}; this.last = { t: [], g: [] }; this.c = {}; this.stay = new Map(); this.ways = new Map(); }
   async handle(url) { try { return url.pathname === '/bus/stops' ? await this.stops(url.searchParams.get('c') || 't') : url.pathname === '/bus/way' ? await this.way(url.searchParams.get('s') || '', url.searchParams.get('w') || '') : await this.board(url.searchParams.get('s') || ''); } catch (e) { return J({ ok: false, e: 'net' }); } }
-  // c: t Тбилиси, b Батуми, k Кутаиси
+  // c: t Тбилиси, b Батуми, k Кутаиси, o Боржоми
   async city(c) {
     const key = c === 't' ? 'l' : 'm' + c, old = c === 't' ? DAY : 7 * DAY;
     if (!this.c[c]) this.c[c] = await this.st.get(key);
@@ -42,13 +44,13 @@ export class Bus {
   }
   // то же и восьмым имя по-русски; маршруты r: {номер в базе: [номер автобуса, цвет, путь по-грузински, по-английски, по-русски, [направления]]}
   async loadGt(c) {
-    const C = CITY[c], by = new Map(), q = C.q.slice(), r = {};
-    const one = async () => { for (let x; (x = q.shift());) for (const s of await gt(C.id + '/stops/nearby', { lat: x[0], lon: x[1], radiusMeters: x[2], limit: 100, locale: 'ka' })) if (String(s.id).startsWith(C.p) && s.position) { const n = s.name || {}; by.set(s.id, [c + ':' + s.id.slice(C.p.length), nice(s.code).slice(0, 12), nice(n.ka || n.en), nice(n.en), r5(s.position.latitude), r5(s.position.longitude), 0, nice(n.ru)]); } };
+    const C = CITY[c], by = new Map(), q = C.q.slice(), r = {}, via = {};
+    const one = async () => { for (let x; (x = q.shift());) for (const s of await gt(C.id + '/stops/nearby', { lat: x[0], lon: x[1], radiusMeters: x[2], limit: 100, locale: 'ka' })) if (String(s.id).startsWith(C.p) && s.position) { const n = s.name || {}; if (C.still) via[c + ':' + s.id.slice(C.p.length)] = (s.routeIds || []).slice(0, 20).map(String); by.set(s.id, [c + ':' + s.id.slice(C.p.length), C.still ? '' : nice(s.code).slice(0, 12), nice(n.ka || n.en), nice(n.en), r5(s.position.latitude), r5(s.position.longitude), 0, nice(n.ru)]); } };
     const ways = async () => { for (const x of await gt(C.id + '/routes', { locale: 'ka' })) { const n = x.longName || {}; r[x.id] = [nice(x.shortName).slice(0, 8), hex(x.color), nice(n.ka), nice(n.en), nice(n.ru), (x.directions || []).slice(0, 4).map(d => String(d.id))]; } };
-    await Promise.all([one(), one(), ways()]); if (by.size < C.min) throw new Error('few'); return { t: Date.now(), l: [...by.values()], r };
+    await Promise.all([one(), one(), ways()]); if (by.size < C.min) throw new Error('few'); return { t: Date.now(), l: [...by.values()], r, ...(C.still ? { via } : {}) };
   }
   async board(s) {
-    const g = /^[bk]:[\w-]{1,60}$/.test(s); if (!g && !/^\d{1,2}:[\w-]{1,24}$/.test(s)) return J({ ok: false, e: 'bad' }, 400);
+    const g = /^[bko]:[\w-]{1,60}$/.test(s); if (!g && !/^\d{1,2}:[\w-]{1,24}$/.test(s)) return J({ ok: false, e: 'bad' }, 400);
     const now = Date.now(), h = this.at.get(s), k = g ? 'g' : 't'; if (h && now - h.t < (g ? 30000 : 20000)) return J(await h.p);
     this.last[k] = this.last[k].filter(t => now - t < 60000); if (this.last[k].length >= (g ? 60 : 120)) return J(h ? await h.p : { ok: false, e: 'slow' }); this.last[k].push(now); // общий потолок, чтобы не нагружать чужой сервис
     if (this.at.size > 400) for (const [k, v] of this.at) if (now - v.t > 60000) this.at.delete(k);
@@ -58,6 +60,7 @@ export class Bus {
   // r: 0 по расписанию, 1 точное время, 2 примерно, сервис посчитал по месту автобуса
   async atGt(s) {
     const c = s[0], C = CITY[c], v = await this.city(c), S = s.slice(2); if (!v.l.some(x => x[0] === s)) return { ok: true, now: Date.now(), l: [] };
+    if (C.still) return { ok: true, now: Date.now(), l: ((v.via || {})[s] || []).filter(k => (v.r || {})[k]).map(k => { const w = v.r[k]; return { n: w[0], t: 0, r: 3, c: w[1], h: w[2], e: w[3], u: w[4], w: k.split(':').pop() }; }).sort((a, b) => a.n.localeCompare(b.n, 'ka', { numeric: true })) };
     const d = await gt(`${C.id}/stops/${encodeURIComponent(C.p + S)}/arrivals`, { locale: 'ka', limit: 20 }), seen = new Set(), l = [], now = Date.now(), min = x => Math.round((Date.parse(x.expectedAt) - now) / 6e4);
     // стоящий в парке автобус сервис тоже считает едущим, и минуты у него не убывают: такие не показываем
     const hm = new Date(now + 4 * 36e5), late = hm.getUTCHours() * 60 + hm.getUTCMinutes(), night = late >= 1365 || late < 390, pack = {};
@@ -74,7 +77,7 @@ export class Bus {
   may(k) { const now = Date.now(); this.last[k] = this.last[k].filter(t => now - t < 60000); if (this.last[k].length >= (k === 'g' ? 60 : 120)) return false; this.last[k].push(now); return true; }
   // полный путь маршрута: p линия (encoded polyline), k её точность, l остановки по порядку [id, имя по-грузински, по-английски, по-русски, широта, долгота]
   async way(s, w) {
-    const g = /^[bk]:[\w-]{1,60}$/.test(s) && /^[\w-]{1,60}$/.test(w), t = !g && /^\d{1,2}:[\w-]{1,24}$/.test(s) && /^\d{8}_\d\d:\d\d_[\w:.-]{10,120}$/.test(w) && w.includes('_' + PRE); if (!g && !t) return J({ ok: false, e: 'bad' }, 400);
+    const g = /^[bko]:[\w-]{1,60}$/.test(s) && /^[\w-]{1,60}$/.test(w), t = !g && /^\d{1,2}:[\w-]{1,24}$/.test(s) && /^\d{8}_\d\d:\d\d_[\w:.-]{10,120}$/.test(w) && w.includes('_' + PRE); if (!g && !t) return J({ ok: false, e: 'bad' }, 400);
     const now = Date.now(), key = g ? s[0] + w : w, h = this.ways.get(key); let v = h && now - h.t < DAY ? h.v : null;
     if (!v) { if (!this.may(g ? 'g' : 't')) return J({ ok: false, e: 'slow' }); v = g ? await this.wayGt(s[0], w) : await this.wayT(w); if (this.ways.size > 150) this.ways.delete(this.ways.keys().next().value); this.ways.set(key, { t: now, v }); }
     const fit = v.filter(d => d.l.some(x => x[0] === s)); return J({ ok: true, d: fit[0] || v[0] }); // у маршрута два направления: берём то, где есть эта остановка
