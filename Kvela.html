@@ -11365,7 +11365,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '15.1', APP_DATE = '31.12.2026';
+    const APP_VER = '15.2', APP_DATE = '31.12.2026';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
       ['spark', 'Автобусы: кнопка «Где я» покажет твою точку на карте', 'ავტობუსები: ღილაკი „სად ვარ“ გაჩვენებს რუკაზე', 'Buses: «Where am I» shows you on the map', 'Busse: «Wo bin ich» zeigt dich auf der Karte'],
@@ -16641,23 +16641,24 @@ var qrcode = function() {
          ключ есть только в этом телефоне. Здесь забираем её, когда человек вернулся */
       const HOME = navigator.standalone === true, WK = 'kvbus_wait', API = window.__ROOM_API || 'https://kvela.g-zakariadze.workers.dev', b6 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const wt = () => { try { const w = JSON.parse(localStorage.getItem(WK) || 'null'); if (w && Date.now() - w.t < 590e3) return w; localStorage.removeItem(WK); } catch (e) {} return null; };
-      let left = false, tk = 0;
+      let tk = 0;
       const askSafari = () => {
-        const id = Array.from(crypto.getRandomValues(new Uint8Array(20)), x => x.toString(16).padStart(2, '0')).join(''), k = b6(crypto.getRandomValues(new Uint8Array(16))), old = wt(), u = new URL('me.html', location.href).href.split('#')[0] + '#' + state.lang + '.' + id + '.' + k;
-        try { localStorage.setItem(WK, JSON.stringify({ id, k, t: Date.now(), c: B.c })); } catch (e) { return; }
-        const plain = old && !left; left = false; B.wait = true; draw(); if (plain) window.open(u, '_blank'); else location.href = 'x-safari-' + u; // первый раз Safari не открылся: второй раз обычным окном
-        setTimeout(() => { if (!document.hidden && !left) take2(); }, 1500);
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(20)), x => x.toString(16).padStart(2, '0')).join(''), k = b6(crypto.getRandomValues(new Uint8Array(16))), old = wt(), h = '#' + state.lang + '.' + id + '.' + k;
+        let m = 'w'; try { m = old ? (old.m === 'w' ? 's' : 'w') : localStorage.getItem('kvbus_saf') ? 's' : 'w'; } catch (e) {} // w: окошко поверх Kvela (адрес сервера, вне нашего scope), s: сам Safari. Не вышло одним, второе нажатие идёт другим
+        try { localStorage.setItem(WK, JSON.stringify({ id, k, t: Date.now(), m })); } catch (e) { return; }
+        B.wait = true; if (m === 'w') window.open(API + '/me' + h, '_blank'); else location.href = 'x-safari-' + new URL('me.html', location.href).href.split('#')[0] + h; draw();
+        setTimeout(() => { if (!document.hidden) take2(); }, 1500);
       };
       const take2 = async () => {
         if (!wt()) { if (B.wait) { B.wait = false; draw(); } return; } const me = ++tk; B.wait = true; draw();
-        for (let i = 0; i < 25 && me === tk && !document.hidden; i++) {
+        for (let i = 0; i < 90 && me === tk && !document.hidden; i++) {
           const w = wt(); if (!w) break;
           try {
             const r = await (await fetch(API + '/sync/pair', { method: 'POST', body: JSON.stringify({ id: w.id }) })).json();
             if (r.d) {
               const o = Uint8Array.from(atob(r.d), c => c.charCodeAt(0)), key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(w.k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
               const p = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.subarray(0, 12) }, key, o.subarray(12)))); localStorage.removeItem(WK); if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) break;
-              B.pos = [p[0], p[1]]; B.man = false; B.no = true; B.wait = false; localStorage.setItem('kvbus_me', JSON.stringify([p[0], p[1], Date.now()])); haptic('success');
+              B.pos = [p[0], p[1]]; B.man = false; B.no = true; B.wait = false; localStorage.setItem('kvbus_me', JSON.stringify([p[0], p[1], Date.now()])); if (p[3] === 's') localStorage.setItem('kvbus_saf', '1'); else localStorage.removeItem('kvbus_saf'); haptic('success');
               if (B.q) B.q = $('busQ').value = ''; B.way = null; B.pick = B.open = ''; const n = Object.keys(CT).find(c => dist([0, 0, 0, 0, CT[c][1], CT[c][2]]) < 25000); if (n && n !== B.c) city(n); draw(); M.fly(p[0], p[1], 16); return;
             }
           } catch (e) {}
@@ -16665,8 +16666,8 @@ var qrcode = function() {
         }
         if (me === tk && B.wait) { B.wait = false; draw(); }
       };
-      const back2 = () => { if (document.hidden) { left = true; return; } if (wt() && (sheet.classList.contains('open') || Date.now() - wt().t < 3e5)) { if (!sheet.classList.contains('open') && !sheetStack.length) actions['bus-go'](); else take2(); } };
-      document.addEventListener('visibilitychange', back2); window.addEventListener('pageshow', e => { if (e.persisted) back2(); }); if (HOME && wt()) { left = true; setTimeout(back2, 900); } // iPhone мог закрыть приложение, пока человек был в Safari
+      const back2 = () => { if (document.hidden) return; if (wt() && (sheet.classList.contains('open') || Date.now() - wt().t < 3e5)) { if (!sheet.classList.contains('open') && !sheetStack.length) actions['bus-go'](); else take2(); } };
+      document.addEventListener('visibilitychange', back2); window.addEventListener('pageshow', e => { if (e.persisted) back2(); }); if (HOME && wt()) setTimeout(back2, 900); // iPhone мог закрыть приложение, пока человек был в Safari
       $('busQ').addEventListener('input', e => { B.q = e.target.value; if (B.q.trim() && B.way) { M.back(B.way.v0); B.way = null; } draw(); });
       sheet.querySelector('.bus-x').addEventListener('pointerdown', e => e.preventDefault()); // клавиатура остаётся
       Object.assign(actions, {
