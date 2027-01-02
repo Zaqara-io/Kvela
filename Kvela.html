@@ -4349,7 +4349,7 @@ var qrcode = function() {
     .due-s { display: flex; align-items: center; gap: 10px; padding: 0 4px; margin: 20px 0 10px; } .due-s svg { width: 30px; height: 30px; flex: none; } .due-s b { flex: 1; min-width: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; } .rem-l .due-s em { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .due-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .due-g button { display: grid; justify-items: center; gap: 6px; min-width: 0; padding: 12px 4px 10px; border-radius: 18px; background: var(--fill); color: var(--muted); font-size: 13px; font-weight: 600; box-shadow: none; transition: box-shadow .2s, color .2s; } .due-g span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .due-g svg { width: 36px; height: 36px; } .due-g .on { color: var(--text); box-shadow: inset 0 0 0 2px var(--accent); }
     .rem-b { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 50px; padding: 0 10px; border-radius: var(--r-sm); background: var(--fill); color: var(--text); font-size: 15px; font-weight: 700; box-shadow: none; white-space: nowrap; } .rem-b > svg { width: 14px; height: 14px; opacity: .55; flex: none; } .due-3 { grid-template-columns: 1.25fr 1fr .95fr; } .due-3 input { width: 100%; min-width: 0; height: 50px; font-size: 17px; font-weight: 600; box-sizing: border-box; }
-    #remForm .car-3 { grid-template-columns: 1.15fr 1.15fr .85fr; } #remForm .car-3.b { grid-template-columns: 1fr 1fr 1.05fr; } .car-3 input { width: 100%; min-width: 0; height: 50px; box-sizing: border-box; font-size: 16px; font-weight: 600; padding: 0 10px; } .car-3 input::placeholder { font-size: 15px; font-weight: 500; } .car-3 .rem-s { font-size: 15px; } .rem-cb { min-width: 0; } .car-3 .rem-b { justify-content: space-between; } #remCol { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; } #remCol span { overflow: hidden; text-overflow: ellipsis; } #remCol .no { color: var(--muted); font-weight: 500; }
+    #remForm .car-3 { grid-template-columns: 1.15fr 1.15fr .85fr; } #remForm .car-3.b { grid-template-columns: 1fr 1.25fr 1.1fr; } .car-3 .rem-b .cur-r { gap: 6px; min-width: 0; } .car-3 input { width: 100%; min-width: 0; height: 50px; box-sizing: border-box; font-size: 16px; font-weight: 600; padding: 0 10px; } .car-3 input::placeholder { font-size: 15px; font-weight: 500; } .car-3 .rem-s { font-size: 15px; } .rem-cb { min-width: 0; } .car-3 .rem-b { justify-content: space-between; } #remCol { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; } #remCol span { overflow: hidden; text-overflow: ellipsis; } #remCol .no { color: var(--muted); font-weight: 500; }
     .rem-s.duo { display: block; height: 62px; padding: 10px 12px; } .rem-s.duo span { display: block; } .rem-s.duo .k { font-size: 13px; } .rem-s.duo .v { font-size: 15px; margin-top: 2px; }
     .fld { display: block; height: 66px; border-radius: var(--r-sm); background: var(--fill); padding: 9px 12px 0; box-sizing: border-box; } .fld span { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #oilForm .fld input { height: 32px; min-height: 0; padding: 0; background: none; border: 0; box-shadow: none !important; outline: 0; border-radius: 0; font-size: 18px; } .fld:focus-within { box-shadow: 0 0 0 2px var(--accent); } .rem-s .v.opt { color: var(--muted); font-weight: 500; }
     .rem-w { font-size: 13px; color: #ff9f0a; padding: 0 4px; line-height: 1.35; } .rem-w.vin { color: var(--muted); margin-top: -4px; }
@@ -4367,6 +4367,14 @@ var qrcode = function() {
     .hidden.hidden { display: none; }
     html.ls .car-top .car-pic { max-width: 300px; margin: 0 auto; }
     @media (max-width: 350px) { .due-3 .rem-s, .due-3 .rem-b { padding: 0 7px; gap: 3px; } .due-3 { grid-template-columns: 1.1fr 1fr 1fr; } .due-g button { font-size: 12px; letter-spacing: -.02em; } .car-3 input { font-size: 14px; padding: 0 7px; } .due-h b { font-size: 27px; } }
+    /* 16.8 */
+    .d-x { display: none; position: absolute; right: 6px; top: 50%; translate: 0 -50%; width: 34px; height: 34px; padding: 0; place-items: center; border-radius: 50%; background: transparent; color: var(--muted); box-shadow: none; } .d-x svg { width: 16px; height: 16px; padding: 4px; border-radius: 50%; background: var(--fill-strong); box-sizing: content-box; } .rem-s.has .d-x { display: grid; } .rem-s.duo.has .v { padding-right: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #remForm .fld { height: 62px; } #remForm .fld input { width: 100%; height: 30px; min-height: 0; padding: 0; background: none; border: 0; box-shadow: none !important; outline: 0; border-radius: 0; font-size: 17px; font-weight: 600; } .due-l .rem-w { margin-top: 6px; } .rem-l .grow small.due-r { color: var(--text); font-weight: 600; }
+    .ci-g { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; } .ci-g .cinf:nth-child(-n+2) { border-top: 0; } .ci-g + .cinf { border-top: .5px solid var(--hairline); } .cinf .no { color: var(--muted); font-weight: 500; opacity: .7; }
+    .car-top .car-pic { max-width: 330px; margin: 0 auto; } .car-top + .car-i { margin-top: 14px; }
+    #carOne.ed #carOneL > :not(.car-top), #carOne.ed .car-top > :not(.car-pic) { display: none; } #carOne.ed #remForm { margin-top: 12px; } #carOne.ed .car-top .car-pic { max-width: 230px; } #carEd[aria-pressed="true"] { background: var(--accent); color: #fff; }
+    .car-cr { display: block; margin: 16px 8px 4px; font-size: 11px; line-height: 1.35; color: var(--muted); text-align: center; text-decoration: none; overflow-wrap: anywhere; opacity: .8; } .car-cr.hidden { display: none; }
+    @media (max-width: 350px) { #remForm .car-3.b { grid-template-columns: 1.3fr .95fr 1fr; } #remForm .car-3.b input { font-size: 14px; padding: 0 6px; } }
     .cat-btn { flex: none; max-width: 48%; padding: 9px 9px 9px 14px; font-size: 15px; } .cat-btn + input { min-width: 0; }
     .ak-menu { max-height: 74vh; overflow-y: auto; overscroll-behavior: contain; }
     html .ak-menu.glass { background: linear-gradient(160deg, var(--gl1), rgba(255,255,255,0) 45%, var(--gl2)), color-mix(in srgb, var(--card-solid) 46%, transparent); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); box-shadow: 0 16px 40px -14px rgba(0,0,0,.45), inset 0 0 0 .5px var(--hairline), inset 0 .5px 0 var(--highlight); } html[data-theme="light"] .ak-menu.glass { background: linear-gradient(160deg, var(--gl1), rgba(255,255,255,0) 45%, var(--gl2)), rgba(255,255,255,.6); box-shadow: 0 16px 40px -16px rgba(0,0,0,.25), inset 0 0 0 .5px rgba(0,0,0,.07); }
@@ -11751,7 +11759,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '16.7', APP_DATE = '02.01.2027';
+    const APP_VER = '16.8', APP_DATE = '02.01.2027';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
       ['pool', 'Бильярд звучит как настоящий: щелчок, борт, луза и перекат', 'ბილიარდი ნამდვილივით ჟღერს: დარტყმა, ბორტი, ლუზა და გორვა', 'Pool sounds real: clicks, cushions, pockets and rolling', 'Billard klingt echt: Klicken, Bande, Tasche und Rollen'],
@@ -16058,6 +16066,15 @@ var qrcode = function() {
         edit: ['Изменить', 'შეცვლა', 'Edit', 'Ändern'],
         copied: ['Скопировано', 'დაკოპირდა', 'Copied', 'Kopiert'],
         km: ['км', 'კმ', 'km', 'km'],
+        left: ['Осталось месяцев', 'დარჩენილი თვეები', 'Months left', 'Monate übrig'],
+        debt: ['Осталось выплатить сейчас', 'ახლა დარჩენილი თანხა', 'Left to pay now', 'Noch zu zahlen'],
+        debt_w: ['После каждого платежа сумма уменьшится сама', 'ყოველი გადახდის შემდეგ თანხა თავისით შემცირდება', 'It goes down by itself after each payment', 'Sinkt nach jeder Zahlung von selbst'],
+        rest: ['осталось {x}', 'დარჩა {x}', '{x} left', 'noch {x}'],
+        clr: ['Убрать дату', 'თარიღის წაშლა', 'Clear the date', 'Datum löschen'],
+        vin_n: ['{n} из 17', '{n} / 17', '{n} of 17', '{n} von 17'],
+        vin_more: ['Лишних знаков: {n}', 'ზედმეტი სიმბოლო: {n}', 'Extra characters: {n}', 'Zeichen zu viel: {n}'],
+        none: ['Не указано', 'არ არის მითითებული', 'Not set', 'Nicht angegeben'],
+        pic_by: ['Фото: {x}, обработано', 'ფოტო: {x}, დამუშავებული', 'Photo: {x}, edited', 'Foto: {x}, bearbeitet'],
         o: ['Замена масла', 'ზეთის შეცვლა', 'Oil change', 'Ölwechsel'],
         o_add: ['Записать замену масла', 'ზეთის შეცვლის ჩაწერა', 'Add an oil change', 'Ölwechsel eintragen'],
         o_km: ['Пробег сейчас', 'გარბენი ახლა', 'Mileage now', 'Kilometerstand jetzt'],
@@ -16079,7 +16096,7 @@ var qrcode = function() {
         gn: ['ნაწილ-ნაწილ', 'ნაწილ-ნაწილ', 'Instalments', 'Raten'],
         end: ['Последний платёж', 'ბოლო გადახდა', 'Last payment', 'Letzte Zahlung'],
         opt: ['необязательно', 'არასავალდებულო', 'optional', 'optional'],
-        more: ['ещё {n}', 'კიდევ {n}', '{n} left', 'noch {n}'],
+        more: ['ещё {n} мес.', 'კიდევ {n} თვე', '{n} mo. left', 'noch {n} Mon.'],
         cur: ['Валюта', 'ვალუტა', 'Currency', 'Währung'],
         tot: ['Всего в месяц', 'სულ თვეში', 'Total per month', 'Gesamt pro Monat'],
         B_sedan: ['Седан', 'სედანი', 'Sedan', 'Limousine'],
@@ -16112,7 +16129,7 @@ var qrcode = function() {
       for (const k in L) ['ru', 'ka', 'en', 'de'].forEach((l, i) => { if (I18N[l]) I18N[l]['rem_' + k] = L[k][i]; });
       const T = (k, v) => t('rem_' + k, v), KEY = { b: 'kvela_born', c: 'kvela_auto', p: 'kvela_due' }, WIN = { b: 'bornSheet', c: 'autoSheet', p: 'dueSheet' }, ICON = { b: 'bornSheet', c: 'car', p: 'card' }, SENT = 'kv_rem';
       const ISO = /^\d{4}-\d\d-\d\d$/, pad = n => String(n).padStart(2, '0'), lastDay = (y, m) => new Date(y, m, 0).getDate(), now = () => localISO(), isOpen = id => $(id).classList.contains('open');
-      const good = { b: x => /^\d\d-\d\d$/.test(x.d), c: () => true, p: x => x.d >= 1 && x.d <= 31 && !(x.e && dueNow(x).iso > x.e) }, db = {};
+      const good = { b: x => /^\d\d-\d\d$/.test(x.d), c: () => true, p: x => x.d >= 1 && x.d <= 31 && !over(x) }, db = {};
       const read = k => { let l = []; try { l = JSON.parse(localStorage.getItem(KEY[k]) || '[]'); } catch (e) {} db[k] = (Array.isArray(l) ? l : []).filter(x => x && typeof x === 'object' && x.id && typeof x.n === 'string' && good[k](x)); };
       const write = k => { try { localStorage.setItem(KEY[k], JSON.stringify(db[k])); } catch (e) { toast(t('ws_full')); } draw(); send(); };
       const find = (k, id) => db[k].find(x => x.id === id);
@@ -16131,7 +16148,13 @@ var qrcode = function() {
       function dueNow(x) { const m = now().slice(0, 7), a = dayIn(x, m), iso = a < now() ? dayIn(x, mon(m, 1)) : a; return { iso, n: days(iso) }; }
       const dueList = () => db.p.map(x => ({ x, ...dueNow(x) })).sort((a, b) => a.iso.localeCompare(b.iso) || a.x.n.localeCompare(b.x.n));
       const GR = { s: ['subs', 'gs', '#af52de'], l: ['loan', 'gl', '#0a84ff'], n: ['parts', 'gn', '#ff9500'] }, grp = x => GR[x.g] ? x.g : 's';
-      const moreN = (x, iso) => { if (!x.e) return 0; let n = 0, m = iso.slice(0, 7); while (n < 600 && dayIn(x, m) <= x.e) { n++; m = mon(m, 1); } return n; }; // сколько платежей осталось
+      // остаток долга: b = сумма на день b0, каждый прошедший день платежа вычитает v
+      const payN = (x, from, n) => { let m = from.slice(0, 7); if (dayIn(x, m) <= from) m = mon(m, 1); return dayIn(x, mon(m, n - 1)); }; // n-й платёж после дня from
+      const paid = x => { let n = 0; while (n < 600 && payN(x, x.b0, n + 1) <= now()) n++; return n; };
+      const restOf = x => !(x.b > 0) || !ISO.test(x.b0 || '') ? 0 : x.v ? Math.max(0, Math.round((x.b - x.v * paid(x)) * 100) / 100) : x.b;
+      function endOf(x) { return x.e || (x.b > 0 && x.v > 0 && ISO.test(x.b0 || '') ? payN(x, x.b0, Math.min(600, Math.ceil(x.b / x.v - 1e-9))) : ''); }
+      function over(x) { const e = endOf(x); return !!e && dueNow(x).iso > e; }
+      const moreN = (x, iso) => { const e = endOf(x); if (!e) return 0; let n = 0, m = iso.slice(0, 7); while (n < 600 && dayIn(x, m) <= e) { n++; m = mon(m, 1); } return n; }; // сколько платежей осталось
       // итог в лари по курсу Нацбанка; если курса ещё нет, валюта показывается отдельно
       const dueSum = g => { let v = 0, ap = false; const rest = {}; db.p.forEach(x => { if (!x.v || g && grp(x) !== g) return; const c = x.cur || 'GEL', r = fxNbgRate(c); if (r) { v += x.v * r; if (c !== 'GEL') ap = true; } else rest[c] = (rest[c] || 0) + x.v; }); v = Math.round(v * 100) / 100; if (ap && v > 100) v = Math.round(v); const t = [...(v || !Object.keys(rest).length ? [(ap ? '≈ ' : '') + gel(v)] : []), ...Object.entries(rest).map(([c, n]) => gel(n, c))].join(' + '); return { v, t }; };
       const carNext = one => (one ? [one] : db.c).flatMap(x => ['t', 's'].filter(k => x[k]).map(k => ({ x, k, n: days(x[k]) }))).sort((a, b) => a.n - b.n);
@@ -16310,18 +16333,35 @@ Chery|big|Tiggo 4=suv 432 166;Tiggo 7=suv 450 167;Tiggo 8=suv 470 171`;
   }
   return out;
 };
-      // рисуется один раз в стороне от экрана и хранится на телефоне картинкой
-      const PW0 = 600, PH0 = 336, picU = {}, picJ = {}, picKey = x => 'car2-' + Array.from(JSON.stringify(specOf(x))).reduce((h, c) => (h * 33 ^ c.charCodeAt(0)) >>> 0, 5381).toString(36);
+      const PW0 = 600, PH0 = 336, picU = {}, picJ = {}, hash = a => Array.from(JSON.stringify(a)).reduce((h, c) => (h * 33 ^ c.charCodeAt(0)) >>> 0, 5381).toString(36), picKey = x => { const { mk, md } = split(x); return 'car3-' + hash([mk, modelOf(mk, md), specOf(x), x.y || 0, x.col || '']); };
       let pw = null, pn = 0; const pwait = {};
       const paintCar = s => new Promise((res, rej) => {
         try { if (!pw) { pw = new Worker(URL.createObjectURL(new Blob([`const f = ${carDraw};\nonmessage = e => { const d = e.data, a = f(d.s, d.w, d.h); postMessage({ n: d.n, a }, [a.buffer]); };`], { type: 'text/javascript' }))); pw.onmessage = e => { const f = pwait[e.data.n]; delete pwait[e.data.n]; if (f) f[0](e.data.a); if (!Object.keys(pwait).length) { pw.terminate(); pw = null; } }; pw.onerror = () => { Object.keys(pwait).forEach(k => { pwait[k][1](new Error('car')); delete pwait[k]; }); pw = null; }; } } catch (e) { return rej(e); }
         pwait[++pn] = [res, rej]; pw.postMessage({ n: pn, s, w: PW0, h: PH0 });
       });
+      // фото: список моделей и снимок скачиваются один раз; снимок: сверху машина, под ней карта краски
+      let idxP = null; const carIdx = () => idxP || (idxP = (async () => {
+        let o = null; try { o = await IDB.get('car-idx'); } catch (e) {}
+        if (o && Date.now() - o.t < 108e5) return o.d;
+        try { const q = await fetch('cars/index.json', { cache: 'no-cache' }); if (!q.ok) throw 0; const d = await q.json(); IDB.put('car-idx', { t: Date.now(), d }).catch(() => {}); return d; } catch (e) { idxP = null; if (o) return o.d; throw e; }
+      })());
+      const shotOf = (I, x) => { const { mk, md } = split(x), k = modelOf(mk, md), L = k && I.m[mk + '|' + k]; if (!L || x.bd === 'wagon' && cars()[mk].m[k][0] !== 'wagon') return null;
+        const far = q => x.y < q[0] ? q[0] - x.y : x.y > q[1] ? x.y - q[1] : 0; if (!x.y) return L[L.length - 1]; const b = L.reduce((a, q) => far(q) <= far(a) ? q : a); return far(b) <= 3 ? b : null; };
+      const shoot = async (s, x) => {
+        const q = await fetch(`cars/${s[2]}.webp`); if (!q.ok) throw new Error('car'); const u = URL.createObjectURL(await q.blob()), im = new Image(); im.src = u; await im.decode(); URL.revokeObjectURL(u);
+        const w = im.naturalWidth, h = im.naturalHeight / 2, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h * 2; g.drawImage(im, 0, 0); const A = g.getImageData(0, 0, w, h);
+        if (s[3] && COL[x.col]) { const M = g.getImageData(0, h, w, h).data, d = A.data, f = s[3] / 255, hx = x.col === 'black' ? '#17191d' : COL[x.col], t = [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16) / 255), k = .3 * t[0] + .59 * t[1] + .11 * t[2] > .4 ? .9 : .6;
+          for (let i = 0; i < d.length; i += 4) { const m = M[i] / 255; if (m < .02) continue; const v = (.3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]) / 255 / f, z = v > 1 ? Math.min(1, (v - 1) / (1 / f - 1 + .01)) * k : 0; for (let n = 0; n < 3; n++) { const o = v > 1 ? t[n] + (1 - t[n]) * z : t[n] * v; d[i + n] = d[i + n] * (1 - m) + o * 255 * m; } } }
+        c.height = h; g.putImageData(A, 0, 0); const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = PW0; o.height = PH0; const z = Math.min((PW0 - 44) / w, (PH0 - 46) / h), W = w * z, H = h * z, X = (PW0 - W) / 2, Y = Math.min(PH0 - 20 - H, (PH0 - H) / 2 + 14);
+        y.save(); y.translate(PW0 / 2, Y + H - H * .07); y.scale(W * .5, H * .12); const e = y.createRadialGradient(0, 0, .2, 0, 0, 1); e.addColorStop(0, 'rgba(20,26,36,.42)'); e.addColorStop(.7, 'rgba(20,26,36,.2)'); e.addColorStop(1, 'rgba(20,26,36,0)'); y.fillStyle = e; y.fillRect(-1, -1, 2, 2); y.restore();
+        y.imageSmoothingQuality = 'high'; y.drawImage(c, X, Y, W, H); return new Promise(r => o.toBlob(r, 'image/png')); };
+      const drawn = async x => { const k = 'car2-' + hash(specOf(x)); let b = null; try { b = await IDB.get(k); } catch (e) {} if (b) return b; const a = await paintCar(specOf(x)), c = document.createElement('canvas'); c.width = PW0; c.height = PH0; c.getContext('2d').putImageData(new ImageData(a, PW0, PH0), 0, 0); b = await new Promise(r => c.toBlob(r, 'image/png')); IDB.put(k, b).catch(() => {}); return b; };
       const picGet = (k, x) => picJ[k] || (picJ[k] = (async () => {
-        let b = null; try { b = await IDB.get(k); } catch (e) {}
-        if (!b) { const a = await paintCar(specOf(x)), c = document.createElement('canvas'); c.width = PW0; c.height = PH0; c.getContext('2d').putImageData(new ImageData(a, PW0, PH0), 0, 0); b = await new Promise(r => c.toBlob(r, 'image/png')); IDB.put(k, b).catch(() => {}); }
-        return picU[k] = URL.createObjectURL(b);
+        let b = null, net = 0; try { b = await IDB.get(k); } catch (e) {}
+        if (!b) { try { const s = shotOf(await carIdx(), x); if (s) { b = await shoot(s, x); if (b) IDB.put(k, b).catch(() => {}); } } catch (e) { net = 1; } } // нет сети: рисунок, фото попробует позже
+        if (!b) b = await drawn(x); const u = URL.createObjectURL(b); if (net) setTimeout(() => { delete picJ[k]; delete picU[k]; }, 2e4); else picU[k] = u; return u;
       })().catch(e => { delete picJ[k]; throw e; }));
+      const credit = x => carIdx().then(I => { const s = shotOf(I, x), c = s && I.c[s[2]], e = $('carCr'); if (!e || e.dataset.id !== x.id) return; e.classList.toggle('hidden', !c); if (c) { e.href = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(c[2]); e.textContent = T('pic_by', { x: c[0] + ', ' + c[1] }); } }, () => {});
       const picHtml = x => { const k = picKey(x); return `<span class="car-pic ${picU[k] ? 'ok' : ''}" data-k="${k}" data-id="${esc(x.id)}">${picU[k] ? `<img src="${picU[k]}" alt="">` : ''}</span>`; };
       const pics = () => document.querySelectorAll('.car-pic:not(.ok)').forEach(e => { const x = find('c', e.dataset.id), k = e.dataset.k; if (!x || picKey(x) !== k) return; picGet(k, x).then(u => { document.querySelectorAll(`.car-pic[data-k="${k}"]:not(.ok)`).forEach(q => { q.innerHTML = `<img src="${u}" alt="">`; q.classList.add('ok'); }); }, () => {}); });
 
@@ -16330,10 +16370,10 @@ Chery|big|Tiggo 4=suv 432 166;Tiggo 7=suv 450 167;Tiggo 8=suv 470 171`;
       const makes = () => Object.keys(cars()).sort((a, b) => a.localeCompare(b)), models = mk => Object.keys((cars()[mk] || { m: {} }).m);
       const bodyOf = (mk, md) => { const k = modelOf(mk, md); return k ? cars()[mk].m[k][0] : ''; };
       const carForm = (q, y) => { const { mk, md } = q.id ? split(q) : { mk: '', md: '' };
-        return inp('remVin', 'VIN', q.vin, 'maxlength="17" autocapitalize="characters" spellcheck="false"') + `<div class="rem-w vin hidden" id="vinS"></div><div class="rem-3 car-3">${combo('remMk', T('mk'), makes(), mk)}${combo('remMd', T('md'), models(mk), md)}${sel('remY', T('year'), nums(y + 1, 1960), q.y || '')}</div><div class="rem-3 car-3 b">${inp('remP', T('plate'), q.p, 'maxlength="16" autocapitalize="characters" spellcheck="false"')}<button type="button" class="rem-b" data-action="car-col" aria-label="${esc(T('color'))}"><span id="remCol"></span>${CH}</button>${inp('remTp', T('tp'), q.tp, `maxlength="20" autocapitalize="characters" spellcheck="false" title="${esc(T('tpf'))}"`)}</div><div class="rem-2">${inp('remEng', T('eng'), q.eng, 'maxlength="40"')}${sel('remB', T('body'), Object.keys(REF).map(b => [b, T('B_' + b)]), REF[q.bd] ? q.bd : bodyOf(mk, md))}</div><div class="rem-2">${date2('remT', T('t'), q.t)}${date2('remI', T('s'), q.s)}</div>${note(q)}`; };
-      const date2 = (id, name, v) => `<label class="rem-s duo"><span class="k">${esc(name)}</span><span class="v"></span><input id="${id}" type="date" min="2000-01-01" max="2099-12-31" aria-label="${esc(name)}" value="${esc(v || '')}"></label>`;
+        return inp('remVin', 'VIN', q.vin, 'maxlength="40" autocorrect="off" autocapitalize="characters" spellcheck="false"') + `<div class="rem-w vin hidden" id="vinS"></div><div class="rem-3 car-3">${combo('remMk', T('mk'), makes(), mk)}${combo('remMd', T('md'), models(mk), md)}${sel('remY', T('year'), nums(y + 1, 1960), q.y || '')}</div><div class="rem-3 car-3 b">${inp('remP', T('plate'), q.p, 'maxlength="16" autocapitalize="characters" spellcheck="false"')}<button type="button" class="rem-b" data-action="car-col" aria-label="${esc(T('color'))}"><span id="remCol"></span>${CH}</button>${inp('remTp', T('tp'), q.tp, `maxlength="20" autocapitalize="characters" spellcheck="false" title="${esc(T('tpf'))}"`)}</div><div class="rem-2">${inp('remEng', T('eng'), q.eng, 'maxlength="40"')}${sel('remB', T('body'), Object.keys(REF).map(b => [b, T('B_' + b)]), REF[q.bd] ? q.bd : bodyOf(mk, md))}</div><div class="rem-2">${date2('remT', T('t'), q.t)}${date2('remI', T('s'), q.s)}</div>${note(q)}`; };
+      const date2 = (id, name, v) => `<label class="rem-s duo"><span class="k">${esc(name)}</span><span class="v"></span><input id="${id}" type="date" min="2000-01-01" max="2099-12-31" aria-label="${esc(name)}" value="${esc(v || '')}"><button type="button" class="d-x" data-action="date-x" data-v="${id}" aria-label="${esc(T('clr'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label>`;
       const carRead = (x, put) => {
-        const mk = cval('remMk'), md = cval('remMd'); if (!mk) return val('remMk') === '+' ? $('remMkx') : $('remMk'); const vin = val('remVin').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (vin && vin.length !== 17) { $('vinS').textContent = T('vin_bad'); $('vinS').classList.remove('hidden'); return $('remVin'); }
+        const mk = cval('remMk'), md = cval('remMd'); if (!mk) return val('remMk') === '+' ? $('remMkx') : $('remMk'); const vin = vinOf(val('remVin')); if (vin && vin.length !== 17) { $('vinS').textContent = T('vin_bad'); $('vinS').classList.remove('hidden'); return $('remVin'); }
         put('mk', makeOf(mk) || mk); put('md', md); x.n = carName(x); put('vin', vin); put('y', +val('remY')); put('p', val('remP').toUpperCase()); put('col', ed.col); put('tp', val('remTp').toUpperCase()); put('eng', val('remEng')); const b = val('remB'); put('bd', b && b !== bodyOf(x.mk, md) && b); put('t', ISO.test(val('remT')) && val('remT')); put('s', ISO.test(val('remI')) && val('remI')); put('c', val('remC')); return null; };
       const setCombo = (id, v, list) => { const d = document.createElement('div'); d.innerHTML = combo(id, T(id === 'remMk' ? 'mk' : 'md'), list, v); $(id).closest('.rem-cb').replaceWith(d.firstChild); };
       let autoB = true;
@@ -16343,13 +16383,21 @@ Chery|big|Tiggo 4=suv 432 166;Tiggo 7=suv 450 167;Tiggo 8=suv 470 171`;
         if (i === 'remMk' || i === 'remMkx') setCombo('remMd', '', models(makeOf(cval('remMk'))));
         if (/^remM[kd]x?$/.test(i)) { const b = bodyOf(makeOf(cval('remMk')), cval('remMd')); if (b && (autoB || !val('remB'))) $('remB').value = b; }
       }, true);
-      let vinN = 0; $('remForm').addEventListener('input', async e => {
-        if (e.target.id !== 'remVin') return; const n = ++vinN, v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), s = $('vinS'), say = k => { s.textContent = k ? T(k) : ''; s.classList.toggle('hidden', !k); }; if (v.length !== 17) return say(''); say('vin_w');
-        let r = null; try { const q = await fetch(PROXY.replace('?u=', '?vin=') + v, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined }); r = await q.json(); } catch (x) {}
-        if (n !== vinN || !s.isConnected) return; if (!r || !r.ok) return say('vin_net'); if (!r.mk) return say('vin_no');
-        const mk = makeOf(r.mk) || (r.mk.length > 3 ? r.mk.charAt(0) + r.mk.slice(1).toLowerCase() : r.mk), had = cval('remMk'), same = !had || makeOf(had) === mk; // что уже вписано рукой, не трогаем
-        if (!had) setCombo('remMk', mk, makes()); if (same && r.md && !cval('remMd')) { const k = modelOf(mk, r.sr) || modelOf(mk, r.md); setCombo('remMd', k && !(mk === 'BMW' && /^m\d/i.test(r.md)) ? k : r.md, models(mk)); } else if (!had) setCombo('remMd', '', models(mk));
-        if (r.y && !val('remY')) $('remY').value = r.y; if (r.eng && !val('remEng')) $('remEng').value = r.eng; if (same && !val('remB')) $('remB').value = bodyOf(mk, cval('remMd')) || (REF[r.b] ? r.b : ''); paint(); say('vin_ok'); haptic('success'); });
+      // VIN ищется, только когда человек перестал печатать; найденное заменяет лишь то, что Kvela вписала сама
+      const vinOf = v => v.toUpperCase().replace(/[АВЕКМНРСТУХ]/g, c => 'ABEKMHPCTYX'['АВЕКМНРСТУХ'.indexOf(c)]).replace(/[^A-Z0-9]/g, ''); let vinN = 0, vinT = 0, vinL = '', vinA = {};
+      $('remForm').addEventListener('input', e => {
+        if (e.target.id !== 'remVin') return; const n = ++vinN, v = vinOf(e.target.value), s = $('vinS'); clearTimeout(vinT);
+        const say = (k, o) => { s.textContent = k ? T(k, o) : ''; s.classList.toggle('hidden', !k); }; if (v.length !== 17) return v.length > 17 ? say('vin_more', { n: v.length - 17 }) : say(v ? 'vin_n' : '', { n: v.length }); if (v === vinL) return say(''); say('vin_w');
+        vinT = setTimeout(async () => {
+          let r = null; try { const q = await fetch(PROXY.replace('?u=', '?vin=') + v, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined }); r = await q.json(); } catch (x) {}
+          if (n !== vinN || !s.isConnected) return; if (!r || !r.ok) return say('vin_net'); if (!r.mk) return say('vin_no'); vinL = v;
+          const free = id => { const q = cval(id); return !q || q === vinA[id]; }, mk = makeOf(r.mk) || (r.mk.length > 3 ? r.mk.charAt(0) + r.mk.slice(1).toLowerCase() : r.mk), had = cval('remMk');
+          const was = { ...vinA }, freeMd = free('remMd'); if (free('remMk')) { if (had !== mk) setCombo('remMk', mk, makes()); vinA.remMk = mk; } const same = makeOf(cval('remMk')) === mk || cval('remMk') === mk;
+          if (same && freeMd) { const k = modelOf(mk, r.sr) || modelOf(mk, r.md), md = k && !(mk === 'BMW' && /^m\d/i.test(r.md)) ? k : r.md; setCombo('remMd', md, models(mk)); vinA.remMd = md; }
+          const b = bodyOf(mk, cval('remMd')) || (REF[r.b] ? r.b : ''); for (const [id, q] of [['remY', r.y], ['remEng', r.eng], ['remB', same && b]]) if (q && free(id)) { $(id).value = q; vinA[id] = $(id).value; }
+          paint(); livePic(); say('vin_ok'); haptic('success');
+        }, 900);
+      });
 
       /* вся информация о машине и листочки о замене масла */
       let cur = ''; const oilList = x => (Array.isArray(x.oil) ? x.oil : []).filter(o => o && o.id && ISO.test(o.d)).sort((a, b) => b.d.localeCompare(a.d) || (b.km || 0) - (a.km || 0));
@@ -16357,12 +16405,16 @@ Chery|big|Tiggo 4=suv 432 166;Tiggo 7=suv 450 167;Tiggo 8=suv 470 171`;
       const CAMI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6H8l1.600-2h4.800L16 6h1.500A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z"/><circle cx="12" cy="12.500" r="3.300"/></svg>';
       const TK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>';
       const slip = (x, o, top) => `<div class="slip" role="button" data-action="oil-edit" data-id="${esc(o.id)}"><div class="sl-h"><b>${esc(T('o'))}</b><span>${esc(long(o.d, 1))}</span></div>${o.km ? `<div class="sl-r"><span>${esc(T('o_at'))}</span><b>${esc(km(o.km))}</b></div>` : ''}${o.w && o.w.length ? `<div class="sl-w">${o.w.map(i => `<span>${TK}${esc(T('w' + i))}</span>`).join('')}</div>` : ''}${o.c ? `<div class="sl-c">${esc(o.c)}</div>` : ''}${o.nx ? `<div class="sl-n"><span>${esc(T('o_nx'))}</span><b>${esc(km(o.nx))}</b>${top && oilWhen(x) ? `<small>${esc(T('o_about', { x: oilWhen(x) }))}</small>` : ''}</div>` : ''}${o.ph ? `<button class="sl-p" data-action="oil-pic" data-v="${esc(o.ph)}">${CAMI}${esc(T('o_photo'))}</button>` : ''}</div>`;
+      // форма переезжает прямо в окно машины и обратно
+      const inline = on => { const w = $('carOne'), f = $('remForm'); if (on === w.classList.contains('ed')) return; if (document.activeElement) document.activeElement.blur(); (on ? w : $('remEdit')).querySelector('.sheet-body').append(f); w.classList.toggle('ed', on); if (!on && ed) ed.inl = false; w.querySelector('.sheet-body').scrollTop = 0; $('carEd').setAttribute('aria-pressed', on); f.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0' }], { duration: 260, easing: 'ease-out' }); };
+      const livePic = () => { if (!ed || ed.k !== 'c' || !ed.inl) return; const e = $('carOneL').querySelector('.car-pic'), x = { ...find('c', ed.id), mk: makeOf(cval('remMk')) || cval('remMk'), md: cval('remMd'), y: +val('remY') || 0, col: ed.col, bd: val('remB') }, k = picKey(x); if (!e || e.dataset.k === k) return; e.dataset.k = k; picGet(k, x).then(u => { if (e.dataset.k === k && e.isConnected) { e.innerHTML = `<img src="${u}" alt="">`; e.classList.add('ok'); } }, () => {}); };
+      $('remForm').addEventListener('change', () => setTimeout(livePic));
       function one() {
-        const x = find('c', cur); if (!x) { if (isOpen('carOne')) closeSheet('carOne'); return; } const l = oilList(x), rowOf = (k, v) => v ? `<button class="cinf" data-action="car-copy" data-v="${esc(v)}"><span>${esc(k)}</span><b>${esc(v)}</b></button>` : '';
-        $('carOneL').softHTML = `<div class="car-top">${picHtml(x)}<h3>${esc(carName(x))}</h3><p>${esc(join(x.y, x.col && T('C_' + x.col), x.eng))}</p>${x.p ? `<button class="plate" data-action="car-copy" data-v="${esc(x.p)}"><i>GE</i><b>${esc(x.p)}</b></button>` : ''}</div><div class="card rem-car">${['t', 's'].map(k => {
+        const x = find('c', cur); if (!x) { if (isOpen('carOne')) closeSheet('carOne'); return; } const l = oilList(x), cell = (k, v) => `<div class="cinf"><span>${esc(k)}</span>${v ? `<b>${esc(v)}</b>` : `<b class="no">${esc(T('none'))}</b>`}</div>`, rowOf = (k, v) => !v ? cell(k, '') : `<button class="cinf" data-action="car-copy" data-v="${esc(v)}"><span>${esc(k)}</span><b>${esc(v)}</b></button>`;
+        $('carOneL').softHTML = `<div class="car-top">${picHtml(x)}<h3>${esc(carName(x))}</h3>${x.p ? `<button class="plate" data-action="car-copy" data-v="${esc(x.p)}"><i>GE</i><b>${esc(x.p)}</b></button>` : ''}</div><div class="card car-i"><div class="ci-g">${cell(T('year'), x.y)}${cell(T('color'), x.col && T('C_' + x.col))}${cell(T('eng'), x.eng)}${cell(T('body'), T('B_' + specOf(x).body))}</div>${rowOf(T('tpf'), x.tp)}${rowOf('VIN', x.vin)}${x.c ? `<div class="cinf c"><span>${esc(T('note'))}</span><b>${esc(x.c)}</b></div>` : ''}</div><div class="card rem-car">${['t', 's'].map(k => {
           const n = x[k] ? days(x[k]) : null;
-          return `<div class="rc-r"><span><b>${esc(T(k))}</b>${n === null ? '' : `<small class="${n < 0 ? 'bad' : n <= 30 ? 'soon' : ''}">${esc(join(T('until', { x: long(x[k], 1) }), n <= 30 ? rel(n) : ''))}</small>`}</span>${n === null ? `<button data-action="rem-edit" data-k="c" data-id="${esc(x.id)}">${esc(T('set'))}</button>` : n <= 30 ? `<button data-action="rem-done" data-id="${esc(x.id)}" data-v="${k}">${esc(T('done'))}</button>` : ''}</div>`; }).join('')}</div>${l.length ? slip(x, l[0], 1) : ''}<button class="car-o" data-action="oil-new"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-oil"/></svg>${esc(T('o_add'))}</button>${x.vin || x.tp || x.c ? `<div class="card car-i">${rowOf('VIN', x.vin)}${rowOf(T('tpf'), x.tp)}${x.c ? `<div class="cinf c"><span>${esc(T('note'))}</span><b>${esc(x.c)}</b></div>` : ''}</div>` : ''}${l.length > 1 ? `<div class="due-s"><b>${esc(T('o_old'))}</b></div>${l.slice(1).map(o => slip(x, o)).join('')}` : ''}`;
-        pics();
+          return `<div class="rc-r"><span><b>${esc(T(k))}</b>${n === null ? '' : `<small class="${n < 0 ? 'bad' : n <= 30 ? 'soon' : ''}">${esc(join(T('until', { x: long(x[k], 1) }), n <= 30 ? rel(n) : ''))}</small>`}</span>${n === null ? `<button data-action="car-edit">${esc(T('set'))}</button>` : n <= 30 ? `<button data-action="rem-done" data-id="${esc(x.id)}" data-v="${k}">${esc(T('done'))}</button>` : ''}</div>`; }).join('')}</div>${l.length ? slip(x, l[0], 1) : ''}<button class="car-o" data-action="oil-new"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-oil"/></svg>${esc(T('o_add'))}</button>${l.length > 1 ? `<div class="due-s"><b>${esc(T('o_old'))}</b></div>${l.slice(1).map(o => slip(x, o)).join('')}` : ''}<a class="car-cr hidden" id="carCr" data-id="${esc(x.id)}" target="_blank" rel="noopener"></a>`;
+        pics(); credit(x);
       }
       let oe = null; // открытый листочек: { id, w, ph, b, url }
       const fld = (id, name, v) => `<label class="fld"><span>${esc(name)}</span><input id="${id}" type="text" inputmode="numeric" maxlength="9" placeholder="${esc(T('km'))}" value="${v ? num(v, 0) : ''}" autocomplete="off" enterkeyhint="done"></label>`;
@@ -16377,10 +16429,10 @@ Chery|big|Tiggo 4=suv 432 166;Tiggo 7=suv 450 167;Tiggo 8=suv 470 171`;
         const y = find('c', cur); if (!y) return; const o = { id: k.id || uid(), d, km: a, ...(n ? { nx: n } : {}), ...(k.w.length ? { w: [...k.w].sort() } : {}), ...($('oilC').value.trim() ? { c: $('oilC').value.trim() } : {}), ...(k.ph ? { ph: k.ph } : {}) };
         db.c[db.c.indexOf(y)] = { ...y, oil: [...(y.oil || []).filter(q => q.id !== o.id), o] }; if (document.activeElement) document.activeElement.blur(); write('c'); (window.userClose || closeSheet)('oilEdit'); haptic('success'); });
       Object.assign(actions, {
-        'car-open': el => { cur = el.dataset.id; openSheet('carOne'); one(); },
-        'car-edit': () => { const x = find('c', cur); if (x) form('c', x); },
+        'car-open': el => { inline(false); cur = el.dataset.id; openSheet('carOne'); one(); $('carOne').querySelector('.sheet-body').scrollTop = 0; },
+        'car-edit': () => { const x = find('c', cur); if (!x) return; if ($('carOne').classList.contains('ed')) { inline(false); one(); haptic('select'); } else form('c', x, true); },
         'car-copy': async el => { const ok = await copyText(el.dataset.v); if (ok !== false) { toast(T('copied')); haptic('select'); } },
-        'car-col': el => akMenu(el, '', Object.keys(COL).map(c => ({ v: c, on: ed.col === c, h: `<span class="cur-r"><i class="csw" style="background:${COL[c]}"></i><b>${esc(T('C_' + c))}</b></span>` })), c => { ed.col = c; paint(); haptic('select'); }, 'cur-m'),
+        'car-col': el => akMenu(el, '', Object.keys(COL).map(c => ({ v: c, on: ed.col === c, h: `<span class="cur-r"><i class="csw" style="background:${COL[c]}"></i><b>${esc(T('C_' + c))}</b></span>` })), c => { ed.col = c; paint(); livePic(); haptic('select'); }, 'cur-m'),
         'oil-new': () => oilForm(null),
         'oil-edit': el => { const x = find('c', cur), o = x && oilList(x).find(q => q.id === el.dataset.id); if (o) oilForm(o); },
         'oil-w': el => { const v = +el.dataset.v; oe.w = oe.w.includes(v) ? oe.w.filter(q => q !== v) : [...oe.w, v]; oilPaint(); haptic('select'); },
@@ -16401,7 +16453,7 @@ Chery|big|Tiggo 4=suv 432 166;Tiggo 7=suv 450 167;Tiggo 8=suv 470 171`;
         p: () => {
           const s = dueSum(), on = ['s', 'l', 'n'].filter(g => db.p.some(x => grp(x) === g)), sums = on.map(g => [g, dueSum(g)]), L = dueList(); fxMaybe();
           return `<div class="card rem-hero due-h"><i>${esc(T('tot'))}</i><b>${esc(s.t)}</b>${on.length > 1 && s.v ? `<div class="due-b">${sums.filter(q => q[1].v).map(([g, q]) => `<u style="flex:${Math.max(q.v / s.v, .02)};background:${GR[g][2]}"></u>`).join('')}</div>` : ''}</div>`
-            + sums.map(([g, q]) => `<div class="due-s"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${GR[g][0]}"/></svg><b>${esc(T(GR[g][1]))}</b><em>${esc(q.t)}</em></div>` + L.filter(r => grp(r.x) === g).map(r => { const n = moreN(r.x, r.iso); return row('p', r.x, `<span class="grow"><b>${esc(r.x.n)}</b><small>${esc(join(long(r.iso), r.n > 7 ? '' : rel(r.n), n ? T('more', { n }) : ''))}</small>${r.x.c ? `<small class="rem-c">${esc(r.x.c)}</small>` : ''}</span>${r.x.v ? `<em class="am">${esc(gel(r.x.v, r.x.cur))}</em>` : ''}`); }).join('')).join('');
+            + sums.map(([g, q]) => `<div class="due-s"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${GR[g][0]}"/></svg><b>${esc(T(GR[g][1]))}</b><em>${esc(q.t)}</em></div>` + L.filter(r => grp(r.x) === g).map(r => { const n = moreN(r.x, r.iso); return row('p', r.x, `<span class="grow"><b>${esc(r.x.n)}</b><small>${esc(join(long(r.iso), r.n > 7 ? '' : rel(r.n), n ? T('more', { n }) : ''))}</small>${restOf(r.x) ? `<small class="due-r">${esc(T('rest', { x: gel(restOf(r.x), r.x.cur) }))}</small>` : ''}${r.x.c ? `<small class="rem-c">${esc(r.x.c)}</small>` : ''}</span>${r.x.v ? `<em class="am">${esc(gel(r.x.v, r.x.cur))}</em>` : ''}`); }).join('')).join('');
         }
       };
       let fxAsk = 0; const fxMaybe = () => { if (fxAsk || !db.p.some(x => x.cur && x.cur !== 'GEL')) return; fxAsk = 1; if (Date.now() - (fx.nbgAt || 0) > 6 * 36e5) Promise.resolve(fxRefresh(false)).then(() => draw(), () => {}); };
@@ -16420,29 +16472,43 @@ Chery|big|Tiggo 4=suv 432 166;Tiggo 7=suv 450 167;Tiggo 8=suv 470 171`;
       const nums = (a, b) => Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => { const n = a < b ? a + i : a - i; return [n, n]; });
       const why = () => { const s = window.akPush ? akPush.status() : 'unsupported'; return s === 'need-home' ? t('sg_home') : s === 'denied' ? t('sg_denied') : s === 'unsupported' ? t('sg_unsup') : ''; };
       const paint = () => { // подписи поверх системных полей: дата и списки открываются родным колесом iPhone
-        $('remForm').querySelectorAll('.rem-s').forEach(l => { const s = l.querySelector('select'), i = l.querySelector('input'); if (s) { l.querySelector('span').textContent = s.value ? s.selectedOptions[0].textContent : s.dataset.ph; l.classList.toggle('no', !s.value); } else l.querySelector('.v').textContent = ISO.test(i.value) ? l.classList.contains('duo') ? fmtOf('DateTimeFormat', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(i.value + 'T12:00:00')) : long(i.value, 1) : T('set'); });
+        $('remForm').querySelectorAll('.rem-s').forEach(l => { const s = l.querySelector('select'), i = l.querySelector('input'); if (s) { l.querySelector('span').textContent = s.value ? s.selectedOptions[0].textContent : s.dataset.ph; l.classList.toggle('no', !s.value); } else l.classList.toggle('has', !!i.value), l.querySelector('.v').textContent = ISO.test(i.value) ? l.classList.contains('duo') ? fmtOf('DateTimeFormat', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(i.value + 'T12:00:00')) : long(i.value, 1) : T('set'); });
         if (ed.k === 'b') { const m = +$('remM').value, y = +$('remY').value, max = m ? m === 2 && !y ? 29 : lastDay(y || 2024, m) : 31, d = $('remD'); [...d.options].forEach(o => { o.hidden = o.disabled = +o.value > max; }); if (+d.value > max) { d.value = max; d.closest('label').querySelector('span').textContent = max; } }
-        if (ed.k === 'p') { const c = $('remCur'); c.firstChild.textContent = (SYM[ed.cur] || '') + ' '; c.children[0].textContent = ed.cur; $('remForm').querySelectorAll('.due-g button').forEach(b => { b.classList.toggle('on', b.dataset.v === ed.g); b.setAttribute('aria-pressed', b.dataset.v === ed.g); }); $('remE').closest('label').classList.toggle('hidden', ed.g === 's'); const o = $('remE').previousElementSibling, no = !$('remE').value; o.classList.toggle('opt', no); if (no) o.textContent = T('opt'); }
+        if (ed.k === 'p') { const c = $('remCur'); c.firstChild.textContent = (SYM[ed.cur] || '') + ' '; c.children[0].textContent = ed.cur; $('remForm').querySelectorAll('.due-g button').forEach(b => { b.classList.toggle('on', b.dataset.v === ed.g); b.setAttribute('aria-pressed', b.dataset.v === ed.g); }); $('remForm').querySelectorAll('.due-l').forEach(e => e.classList.toggle('hidden', ed.g === 's')); }
         if (ed.k === 'c') { const c = COL[ed.col]; $('remCol').innerHTML = c ? `<i class="csw" style="background:${c}"></i><span>${esc(T('C_' + ed.col))}</span>` : `<span class="no">${esc(T('color'))}</span>`; }
         const w = why(), s = $('remWhy'); s.textContent = w; s.classList.toggle('hidden', !w);
       };
       const note = q => `<textarea id="remC" rows="2" maxlength="300" placeholder="${esc(T('note'))}" aria-label="${esc(T('note'))}">${esc(q.c || '')}</textarea>`;
-      const form = (k, x) => {
-        ed = { k, id: x ? x.id : '', cur: x && x.cur || 'GEL', g: x ? grp(x) : ed && ed.k === 'p' && ed.g || 's', col: x && x.col || '' }; const q = x || {}, y = new Date().getFullYear(), months = Array.from({ length: 12 }, (_, i) => [i + 1, up1(fmtOf('DateTimeFormat', { month: 'long' }).format(new Date(2024, i, 15)))]);
+      const money = v => String(v).replace('.', state.lang === 'en' ? '.' : ','), sumIn = id => Math.round(parseFloat(val(id).replace(/[\s\u00a0]/g, '').replace(',', '.')) * 100) / 100;
+      // «осталось месяцев» и «последний платёж» это одно и то же: вписал одно, второе считается само
+      $('remForm').addEventListener('change', e => {
+        if (!ed || ed.k !== 'p' || ed.g === 's') return; const i = e.target.id, d = +val('remD'), x = { d }; if (!d) return;
+        const n = Math.floor(+val('remL').replace(/\D/g, '')), from = new Date(Date.parse(now() + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+        if (i === 'remL' || i === 'remD' && n) { $('remE').value = n > 0 && n <= 600 ? payN(x, from, n) : ''; }
+        else if (i === 'remE') $('remL').value = ISO.test(val('remE')) ? moreN({ d, e: val('remE') }, dueNow(x).iso) || '' : '';
+        else if ((i === 'remR' || i === 'remV') && ed.g === 'n' && !n && sumIn('remR') > 0 && sumIn('remV') > 0) { const q = Math.min(600, Math.ceil(sumIn('remR') / sumIn('remV') - 1e-9)); $('remL').value = q; $('remE').value = payN(x, from, q); }
+      }, true);
+      const form = (k, x, inl) => {
+        inline(false); vinA = {}; vinL = x && x.vin || ''; autoB = !(x && x.bd);
+        ed = { k, id: x ? x.id : '', inl: !!inl, cur: x && x.cur || 'GEL', g: x ? grp(x) : ed && ed.k === 'p' && ed.g || 's', col: x && x.col || '' }; const q = x || {}, y = new Date().getFullYear(), months = Array.from({ length: 12 }, (_, i) => [i + 1, up1(fmtOf('DateTimeFormat', { month: 'long' }).format(new Date(2024, i, 15)))]);
         $('remHead').textContent = T(k); $('remEdit').querySelector('.h-ic use').setAttribute('href', '#k-' + ICON[k]);
         $('remForm').innerHTML = (k === 'b' ? inp('remN', T('name'), q.n, 'maxlength="60"') + `<div class="rem-3">${sel('remD', T('day'), nums(1, 31), q.d ? +q.d.slice(3) : '')}${sel('remM', T('month'), months, q.d ? +q.d.slice(0, 2) : '')}${sel('remY', T('year'), nums(y, 1920), q.y || '')}</div>${note(q)}`
           : k === 'c' ? carForm(q, y)
-          : `<div class="due-g">${Object.keys(GR).map(g => `<button type="button" data-action="due-g" data-v="${g}"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${GR[g][0]}"/></svg><span>${esc(T(GR[g][1]))}</span></button>`).join('')}</div>` + inp('remN', T('what'), q.n, 'maxlength="60"') + `<div class="rem-3 due-3">${inp('remV', T('sum'), q.v ? String(q.v).replace('.', state.lang === 'en' ? '.' : ',') : '', 'inputmode="decimal" maxlength="10"')}<button type="button" class="rem-b" id="remCur" data-action="due-cur" aria-label="${esc(T('cur'))}"> <span></span>${CH}</button>${sel('remD', T('day'), nums(1, 31), q.d || '')}</div>${date('remE', T('end'), q.e)}${note(q)}`)
+          : `<div class="due-g">${Object.keys(GR).map(g => `<button type="button" data-action="due-g" data-v="${g}"><svg class="ka" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-${GR[g][0]}"/></svg><span>${esc(T(GR[g][1]))}</span></button>`).join('')}</div>` + inp('remN', T('what'), q.n, 'maxlength="60"') + `<div class="rem-3 due-3">${inp('remV', T('sum'), q.v ? money(q.v) : '', 'inputmode="decimal" maxlength="10"')}<button type="button" class="rem-b" id="remCur" data-action="due-cur" aria-label="${esc(T('cur'))}"> <span></span>${CH}</button>${sel('remD', T('day'), nums(1, 31), q.d || '')}</div><div class="rem-2 due-l"><label class="fld"><span>${esc(T('left'))}</span><input id="remL" type="text" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" value="${q.id && moreN(q, dueNow(q).iso) || ''}"></label>${date2('remE', T('end'), q.e || q.id && endOf(q) || '')}</div><div class="due-l"><label class="fld"><span>${esc(T('debt'))}</span><input id="remR" type="text" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="done" value="${q.id && restOf(q) ? esc(money(restOf(q))) : ''}"></label><div class="rem-w vin" id="remRw">${esc(T('debt_w'))}</div></div>${note(q)}`)
           + `<div class="rem-w hidden" id="remWhy"></div><button class="btn-primary btn-block btn-lg" id="remSave">${esc(T(x ? 'save' : 'add'))}</button>${x ? `<button type="button" class="btn-danger" data-action="rem-del" data-k="${k}" data-id="${esc(x.id)}">${esc(t('delete'))}</button>` : ''}`;
-        paint(); if (window.akPush) akPush.prep(); openSheet('remEdit');
+        paint(); if (window.akPush) akPush.prep(); if (inl) inline(true); else openSheet('remEdit');
       };
       const miss = el => { haptic('error'); const b = el.closest('.rem-s') || el; b.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '6px' }, { translate: '-3px' }, { translate: '0' }], { duration: 320 }); if (el.matches('input[type="text"]')) el.focus(); };
       const cval = id => val(id) === '+' ? val(id + 'x') : val(id);
       const val = id => { const e = $(id); return e ? e.value.replace(id === 'remC' ? /[ \t]+/g : /\s+/g, ' ').trim() : ''; };
+      const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      $('remForm').addEventListener('focusin', e => { const i = e.target; if (i.type === 'date') { i._was = i.value; i._n = 0; } });
+      $('remForm').addEventListener('change', e => { const i = e.target; if (i.type === 'date') i._n = (i._n || 0) + 1; }, true);
+      $('remForm').addEventListener('focusout', e => { const i = e.target; if (i.type === 'date' && IOS && !i._was && i._n <= 1 && i.value === now()) { i.value = ''; i.dispatchEvent(new Event('change', { bubbles: true })); } });
       $('remForm').addEventListener('change', paint);
       $('remForm').addEventListener('click', e => { const i = e.target; if (i.matches('.rem-s input[type="date"]') && i.showPicker && matchMedia('(hover: hover) and (pointer: fine)').matches) try { i.showPicker(); } catch (x) {} }); // на компьютере сразу календарь
       $('remForm').addEventListener('submit', e => {
-        e.preventDefault(); if (!ed || !isOpen('remEdit')) return; const k = ed.k, old = ed.id && find(k, ed.id), x = old ? { ...old } : { id: uid() };
+        e.preventDefault(); if (!ed || !isOpen(ed.inl ? 'carOne' : 'remEdit')) return; const k = ed.k, old = ed.id && find(k, ed.id), x = old ? { ...old } : { id: uid() };
         if (k !== 'c') { x.n = val('remN'); if (!x.n) return miss($('remN')); } delete x.q; delete x.z;
         const put = (f, v) => { if (v) x[f] = v; else delete x[f]; };
         if (k === 'b') { for (const i of ['remD', 'remM']) if (!val(i)) return miss($(i)); x.d = pad(val('remM')) + '-' + pad(val('remD')); put('y', +val('remY')); put('c', val('remC')); }
@@ -16450,11 +16516,13 @@ Chery|big|Tiggo 4=suv 432 166;Tiggo 7=suv 450 167;Tiggo 8=suv 470 171`;
         else {
           const v = Math.round(parseFloat(val('remV').replace(/ /g, '').replace(',', '.')) * 100) / 100; if (val('remV') && !(v > 0 && v < 1e7)) return miss($('remV')); if (!val('remD')) return miss($('remD'));
           put('v', v); x.d = +val('remD'); put('cur', ed.cur !== 'GEL' && ed.cur); x.g = ed.g; put('c', val('remC')); put('e', ed.g !== 's' && ISO.test(val('remE')) && val('remE')); if (x.e && dueNow(x).iso > x.e) return miss($('remE'));
+          const q = ed.g !== 's' ? sumIn('remR') : NaN; if (ed.g !== 's' && val('remR') && !(q > 0 && q < 1e9)) return miss($('remR'));
+          if (!(q > 0)) { delete x.b; delete x.b0; } else if (!old || q !== restOf(old) || old.v !== x.v || old.d !== x.d) { x.b = q; x.b0 = now(); } // поправил сумму: считаем заново с сегодняшнего дня
         }
         // запрос разрешения идёт прямо из нажатия (правило iOS), запись сохраняется в любом случае
         if (window.akPush && akPush.status() === 'default') akPush.enable().then(() => send(), () => toast(T('noperm')));
         if (old) db[k][db[k].indexOf(old)] = x; else db[k].push(x);
-        if (document.activeElement) document.activeElement.blur(); write(k); (window.userClose || closeSheet)('remEdit'); haptic('success');
+        if (document.activeElement) document.activeElement.blur(); if (ed.inl) inline(false); else (window.userClose || closeSheet)('remEdit'); write(k); haptic('success');
       });
       const openWin = k => { openSheet(WIN[k]); draw(); };
       const undo = (k, x, was) => ({ label: t('undo'), fn: () => { const i = db[k].findIndex(q => q.id === x.id); if (i >= 0) db[k][i] = was; else db[k].push(was); write(k); } });
@@ -16462,7 +16530,8 @@ Chery|big|Tiggo 4=suv 432 166;Tiggo 7=suv 450 167;Tiggo 8=suv 470 171`;
         'rem-car': () => openWin('c'),
         'rem-new': el => form(el.dataset.k, null),
         'rem-edit': el => { const x = find(el.dataset.k, el.dataset.id); if (x) form(el.dataset.k, x); },
-        'rem-del': el => { const k = el.dataset.k, x = find(k, el.dataset.id); if (!x) return; db[k] = db[k].filter(q => q !== x); if (isOpen('remEdit')) { if (isOpen('carOne')) closeSheet('carOne'); (window.userClose || closeSheet)('remEdit'); } write(k); haptic('medium'); toast(t('deleted_x', { x: k === 'c' ? carName(x) : x.n }), undo(k, x, x)); },
+        'rem-del': el => { const k = el.dataset.k, x = find(k, el.dataset.id); if (!x) return; db[k] = db[k].filter(q => q !== x); if (ed && ed.inl && isOpen('carOne')) { inline(false); (window.userClose || closeSheet)('carOne'); } else if (isOpen('remEdit')) (window.userClose || closeSheet)('remEdit'); write(k); haptic('medium'); toast(t('deleted_x', { x: k === 'c' ? carName(x) : x.n }), undo(k, x, x)); },
+        'date-x': el => { const i = $(el.dataset.v); i.value = ''; i.dispatchEvent(new Event('change', { bubbles: true })); haptic('select'); },
         'due-g': el => { ed.g = el.dataset.v; paint(); haptic('select'); },
         'due-cur': el => akMenu(el, '', ['GEL', ...FX_CODES].map(c => ({ v: c, on: ed.cur === c, h: `<span class="cur-r"><i>${FX_FLAG[c]}</i><b>${c}</b><small>${esc(SYM[c] || '')}</small></span>` })), c => { ed.cur = c; paint(); haptic('select'); }, 'cur-m'),
         'rem-done': el => { // техосмотр действует год с сегодняшнего дня, страховку продлевают от конца прежней
@@ -16475,7 +16544,7 @@ Chery|big|Tiggo 4=suv 432 166;Tiggo 7=suv 450 167;Tiggo 8=suv 470 171`;
       const wire = () => [
         ...db.b.map(x => ({ i: x.id, k: 'b', n: x.n, d: x.d, ...(x.y ? { y: x.y } : {}) })),
         ...db.c.flatMap(x => ['t', 's'].filter(k => x[k]).map(k => ({ i: x.id, k, n: join(carName(x), x.p), d: x[k] }))),
-        ...db.p.map(x => ({ i: x.id, k: 'p', n: x.n, d: x.d, ...(x.v ? { v: x.v } : {}), ...(x.cur ? { c: x.cur } : {}), ...(x.e ? { e: x.e } : {}) }))];
+        ...db.p.map(x => ({ i: x.id, k: 'p', n: x.n, d: x.d, ...(x.v ? { v: x.v } : {}), ...(x.cur ? { c: x.cur } : {}), ...(endOf(x) ? { e: endOf(x) } : {}) }))];
       let tm = 0, chain = Promise.resolve(); const send = (ms = 900) => { clearTimeout(tm); tm = setTimeout(() => { chain = chain.then(post).catch(() => {}); }, ms); };
       const post = async () => {
         if (!window.akPush) return; let was = null; try { was = JSON.parse(localStorage.getItem(SENT) || 'null'); } catch (e) {}
