@@ -11,7 +11,7 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15
 const okHost = (u, list) => u.protocol === 'https:' && list.some(h => u.hostname === h || u.hostname.endsWith('.' + h));
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
     const allow = ORIGINS.includes(origin) || (env && env.DEV_ANY_ORIGIN === '1' && origin) ? origin : ORIGINS[0];
     const cors = { 'Access-Control-Allow-Origin': allow, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Access-Control-Expose-Headers': 'Content-Length', 'Vary': 'Origin' };
@@ -20,7 +20,7 @@ export default {
     const url = new URL(req.url), q = url.searchParams;
     if (url.pathname.startsWith('/pay/')) return payRoute(req, env, url, json, origin);
     if (url.pathname.startsWith('/sync/')) return syncRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
-    if (url.pathname.startsWith('/acc/')) return accRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'));
+    if (url.pathname.startsWith('/acc/')) return accRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'), ctx);
     if (url.pathname.startsWith('/bus/')) return ORIGINS.includes(origin) || (env && env.DEV_ANY_ORIGIN === '1') ? busRoute(env, url, json) : json({ ok: false, e: 'origin' }, 403);
     if (url.pathname.startsWith('/room')) return roomRoute(req, env, url, cors, json, origin);
     if (url.pathname === '/push/sigcron' || url.pathname === '/push/ny') return json({ ok: false, err: 'path' }, 404); // только по расписанию
@@ -49,7 +49,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors, env);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v36 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v37 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -486,7 +486,7 @@ export class Room {
       s.items = s.items.filter(x => x !== it);
     } else if (m.t === 'opts') {
       const n = v => Math.max(0, Math.min(1000, Math.round(Number(v) * 100) / 100 || 0));
-      s.opts = { svc: Math.min(100, n(m.svc)), tip: n(m.tip), place: cut(m.place, 60), payer: s.members.includes(m.payer) ? m.payer : '' };
+      s.opts = { svc: Math.min(100, n(m.svc)), tip: n(m.tip), place: cut(m.place, 60), ...(typeof m.cat === 'string' ? { cat: cut(m.cat, 25) } : {}), payer: s.members.includes(m.payer) ? m.payer : '' };
     } else if (m.t === 'sub') {
       if (!okSub(m.sub) || JSON.stringify(m.sub).length > 2000) return;
       s.subs = s.subs || {}; s.subs[me.name] = { sub: m.sub, lang: String(m.lang || '').slice(0, 2) }; await this.save(); await this.paySubs(); return;

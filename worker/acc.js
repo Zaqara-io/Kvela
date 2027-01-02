@@ -9,7 +9,7 @@ const same = (a, b) => { if (!a || !b || a.length !== b.length) return false; le
 // владелец читает отзывы: им станет аккаунт, который один раз отправит секретное слово. Здесь лишь его отпечаток
 const OWNER = 'dc5de641cac8856fde78e40ff11a161d67a264f06ed9af89d87638b4f93293b8';
 
-export async function accRoute(req, env, url, json, okOrigin) {
+export async function accRoute(req, env, url, json, okOrigin, ctx) {
   if (!okOrigin) return json({ ok: false, e: 'origin' }, 403);
   if (req.method !== 'POST') return json({ ok: false, e: 'method' }, 405);
   if (Number(req.headers.get('Content-Length') || 0) > 2e4) return json({ ok: false, e: 'big' }, 413);
@@ -33,13 +33,14 @@ export async function accRoute(req, env, url, json, okOrigin) {
     const g = await get('accip:' + ip).fetch('https://acc/ac/gate', { method: 'POST', body: '{}' }); if (!(await g.json()).ok) return json({ ok: false, e: 'slow' });
   }
   const r = await get(fb ? '__fb__' : 'acc:' + b.id).fetch('https://acc/ac/' + (fb ? 'fb' : 'one'), { method: 'POST', body: JSON.stringify({ ...b, ip }) });
-  const out = await r.json(); if (!fb && b.op === 'del' && out.ok) await ask('__adm__', 'use', { op: 'bye', id: b.id }).catch(() => {});
+  const out = await r.json(); if (fb && out.news) { const go = fbPush(out.news, get, ask).catch(() => {}); if (ctx) ctx.waitUntil(go); else await go; delete out.news; }
+  if (!fb && b.op === 'del' && out.ok) await ask('__adm__', 'use', { op: 'bye', id: b.id }).catch(() => {});
   return json(out, r.status);
 }
 
 export async function accHandle(st, path, req) {
   const b = await req.json();
-  return path === '/ac/use' ? usage(st, b) : path === '/ac/adm' ? panel(st, b) : path === '/ac/fb' ? feedback(st, b) : path === '/ac/gate' ? gate(st) : path === '/ac/pal' ? palHandle(st, b) : account(st, b);
+  return path === '/ac/use' ? usage(st, b) : path === '/ac/adm' ? panel(st, b) : path === '/ac/fb' ? feedback(st, b) : path === '/ac/fbsubs' ? fbSubs(st, b) : path === '/ac/gate' ? gate(st) : path === '/ac/pal' ? palHandle(st, b) : account(st, b);
 }
 
 async function gate(st) {
@@ -68,18 +69,37 @@ async function account(st, b) {
   if (f.n) await st.delete('f'); return J({ ok: true, box: a.box });
 }
 
+// v37: новый отзыв приходит уведомлением на устройства владельца, больше никому. Адреса лежат рядом с отзывами (s:<устройство>), подписать может только владелец
+const FB_TXT = { ru: ['Новый отзыв', 'Гость'], ka: ['ახალი შეფასება', 'სტუმარი'], en: ['New feedback', 'Guest'], de: ['Neues Feedback', 'Gast'] }, FDEV = /^[A-Za-z0-9]{8,40}$/;
+const okSub = s => !!s && typeof s.endpoint === 'string' && /^https:\/\//.test(s.endpoint) && !!s.keys && !!s.keys.p256dh && !!s.keys.auth && JSON.stringify(s).length <= 2000;
+async function fbPush(m, get, ask) {
+  const { l } = await ask('__fb__', 'fbsubs', {});
+  await Promise.all(l.map(async x => {
+    const T = FB_TXT[x.lang] || FB_TXT.ru, msg = { title: T[0] + ' · ' + (m.n || T[1]), body: m.x.length > 160 ? m.x.slice(0, 159) + '…' : m.x, tag: 'fb-' + m.id, url: './Kvela.html#fb=' + m.id, hi: 1 };
+    const r = await get('__push__').fetch('https://push/internal/push-send', { method: 'POST', body: JSON.stringify({ sub: x.sub, msg }) }).then(r => r.json()).catch(() => ({ status: 0 }));
+    if (r.status === 404 || r.status === 410) await ask('__fb__', 'fbsubs', { del: x.d });
+  }));
+}
+// только изнутри: снаружи /acc/fb сюда не попадает
+async function fbSubs(st, b) { if (b.del) { await st.delete('s:' + b.del); return J({ ok: true }); } return J({ ok: true, l: [...(await st.list({ prefix: 's:' }))].map(([k, v]) => ({ d: k.slice(2), ...v })) }); }
+
 async function feedback(st, b) {
   const now = Date.now(), own = async () => HEX.test(b.k || '') && same(await st.get('owner'), await sha(b.k));
   if (b.op === 'add') {
     const x = String(b.x || '').trim().slice(0, 1500), n = String(b.n || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    if (same(await sha(x), OWNER)) { if (!HEX.test(b.k || '')) return J({ ok: false, e: 'acc' }); await st.put('owner', await sha(b.k)); return J({ ok: true, owner: 1 }); } // сменил аккаунт: слово можно отправить снова, само оно не сохраняется
+    if (same(await sha(x), OWNER)) { if (!HEX.test(b.k || '')) return J({ ok: false, e: 'acc' }); if (!(await own())) await st.delete([...(await st.list({ prefix: 's:' })).keys()].slice(0, 128)); await st.put('owner', await sha(b.k)); return J({ ok: true, owner: 1 }); } // сменил аккаунт: слово можно отправить снова, само оно не сохраняется
     if (x.length < 2) return J({ ok: false, e: 'bad' });
     const l = ((await st.get('i:' + b.ip)) || []).filter(t => now - t < 864e5); if (l.length >= 20 || l.filter(t => now - t < 36e5).length >= 6) return J({ ok: false, e: 'slow' });
     l.push(now); await st.put('i:' + b.ip, l);
     const m = [...(await st.list({ prefix: 'm:' })).keys()]; if (m.length >= 1000) await st.delete(m[0]); // самый старый уступает место
-    const id = String(now).padStart(14, '0') + crypto.randomUUID().slice(0, 6); await st.put('m:' + id, { n, x, t: now }); return J({ ok: true });
+    const id = String(now).padStart(14, '0') + crypto.randomUUID().slice(0, 6); await st.put('m:' + id, { n, x, t: now }); return J({ ok: true, news: { id, n, x } });
   }
+  if (b.op === 'off') { if (FDEV.test(b.d || '')) await st.delete('s:' + b.d); return J({ ok: true }); } // с этого устройства владелец вышел: номер устройства знает только оно само
   if (!(await own())) return J({ ok: false, e: 'no' }, 403);
+  if (b.op === 'sub') {
+    if (!FDEV.test(b.d || '') || !okSub(b.sub)) return J({ ok: false, e: 'bad' }, 400); const all = [...(await st.list({ prefix: 's:' })).keys()]; if (all.length >= 20 && !all.includes('s:' + b.d)) await st.delete(all[0]);
+    await st.put('s:' + b.d, { sub: { endpoint: b.sub.endpoint, keys: { p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth } }, lang: FB_TXT[b.lang] ? b.lang : 'ru' }); return J({ ok: true });
+  }
   if (b.op === 'own') return J({ ok: true });
   if (b.op === 'del') { if (/^\d{14}[a-f0-9]{6}$/.test(b.i || '')) await st.delete('m:' + b.i); return J({ ok: true }); }
   if (b.op === 'list') return J({ ok: true, l: [...(await st.list({ prefix: 'm:', reverse: true, limit: 300 }))].map(([k, v]) => ({ i: k.slice(2), ...v })) });
