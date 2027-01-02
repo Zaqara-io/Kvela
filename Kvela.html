@@ -4333,7 +4333,10 @@ var qrcode = function() {
     html .ak-menu.glass { background: linear-gradient(160deg, var(--gl1), rgba(255,255,255,0) 45%, var(--gl2)), color-mix(in srgb, var(--card-solid) 46%, transparent); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); box-shadow: 0 16px 40px -14px rgba(0,0,0,.45), inset 0 0 0 .5px var(--hairline), inset 0 .5px 0 var(--highlight); } html[data-theme="light"] .ak-menu.glass { background: linear-gradient(160deg, var(--gl1), rgba(255,255,255,0) 45%, var(--gl2)), rgba(255,255,255,.6); box-shadow: 0 16px 40px -16px rgba(0,0,0,.25), inset 0 0 0 .5px rgba(0,0,0,.07); }
     .ak-menu.glass.fl { -webkit-backdrop-filter: none; backdrop-filter: none; }
     .ak-menu.cat-m { min-width: 156px; max-width: min(260px, calc(100vw - 24px)); padding: 5px; scrollbar-width: none; } .cat-m .cat-r { overflow: hidden; transition: height .3s cubic-bezier(.32,.72,0,1), opacity .22s; } .cat-m .cat-r.gone { height: 0 !important; opacity: 0; pointer-events: none; }
-    .cat-m .frs { margin: 0; border-radius: 15px; box-shadow: none; } .cat-m .frs-del { width: 92px; border-radius: 15px; } .ak-menu .frs-del button { width: 92px; padding: 0; justify-content: center; font-size: 15px; font-weight: 700; color: #fff; } .ak-menu .cat-o { width: auto; min-width: 0; justify-content: space-between; gap: 8px; padding: 11px 10px 11px 13px; } .cat-m .cat-o .ck { flex: none; text-align: right; }
+    @property --sw { syntax: '<number>'; inherits: true; initial-value: 0; } @property --gw { syntax: '<length>'; inherits: false; initial-value: 0px; }
+    .ak-menu.cat-m { width: calc(var(--mw) + var(--gw)); transition: box-shadow .22s ease, --gw .35s var(--spring) !important; } .ak-menu.cat-m:not([style*="--mw"]) { width: auto; } .ak-menu.cat-m.drag, .cat-m.drag .frs { transition: none !important; }
+    .cat-m .frs { margin: 0; border-radius: 15px; box-shadow: none; transition: --sw .35s var(--spring); } .cat-m .frs.sw .cat-o { background: none; } .cat-m .cat-o .ck { opacity: calc(1 - var(--sw) * 3.2); }
+    .cat-m .frs-del, .cat-m .frs.sw .frs-del { width: max(0px, calc(var(--sw) * 96px - 4px)); border-radius: 15px; overflow: hidden; opacity: 1; transition: none; justify-content: center; } .ak-menu .frs-del button { flex: none; width: 92px; padding: 0; justify-content: center; font-size: 15px; font-weight: 700; color: #fff; opacity: calc(var(--sw) * 2.2 - .9); scale: calc(.7 + .3 * var(--sw)); } .ak-menu .cat-o { width: auto; min-width: 0; justify-content: space-between; gap: 8px; padding: 11px 10px 11px 13px; } .cat-m .cat-o .ck { flex: none; text-align: right; }
     .ak-menu .cat-add { justify-content: center; height: 38px; margin-top: 5px; padding: 0; border-radius: 15px; color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,0) 62%), var(--accent); } .ak-menu .cat-add:active { background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.1) 62%), var(--accent); } .cat-add svg { width: 21px; height: 21px; }
     html:not(.dk) .pop-ov:has(.fb-f, .cat-new) { place-items: start center; padding-top: calc(env(safe-area-inset-top, 0px) + 56px); } html.ls .pop-ov:has(.fb-f, .cat-new) { padding-top: 10px; }
     .hc-row { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px 10px; } .hc-row.hidden { display: none; } .hc-row > div { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .hc-row > div::-webkit-scrollbar { display: none; } .hc-row .chip { flex: none; white-space: nowrap; } .hc-row b { flex: none; font-size: 17px; }
@@ -6352,6 +6355,9 @@ var qrcode = function() {
     const catAll = () => [...CATS.filter(c => !state.catsOff.includes(c)), ...state.cats.map(n => '+' + n)];
     function catMenu(el, cur, pick) {
       akMenu(el, '', catAll().map(c => ({ v: c, row: i => `<div class="cat-r"><div class="frs"><div class="frs-del"><button data-action="cat-del" data-c="${esc(c)}">${t('delete')}</button></div><button class="cat-o" data-i="${i}"><span class="ellipsis">${esc(catName(c))}</span><span class="ck">${c === cur ? '✓' : ''}</span></button></div></div>` })).concat({ v: '+', row: i => `<button class="cat-add" data-i="${i}" aria-label="${esc(t('cat_new'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` }), v => { if (v === '+') catNew(pick); else { haptic('select'); pick(v); } }, 'cat-m');
+      const m = document.querySelector('.ak-menu.cat-m'), W = m.offsetWidth, free = innerWidth - 16 - W;
+      m.querySelectorAll('.frs').forEach(f => { let g = null; f.__sw = (x, drag) => { // меню становится шире ровно настолько, чтобы рядом с кнопкой поместилось всё название
+        if (g === null) g = Math.max(0, Math.min(free, f.querySelector('.ellipsis').scrollWidth + 127 - W)); m.classList.toggle('drag', !!drag); f.style.setProperty('--sw', x / 96); m.style.setProperty('--gw', g * x / 96 + 'px'); }; });
     }
     function catNew(pick) {
       popCard(`<form class="pn-pop cat-new"><div class="qr-t">${esc(t('cat_new'))}</div><input maxlength="24" autocomplete="off" enterkeyhint="done" aria-label="${esc(t('cat_new'))}"><button class="btn-primary btn-block" style="color:#fff">${esc(t('cat_add'))}</button></form>`, 'sy');
@@ -7019,7 +7025,7 @@ var qrcode = function() {
         const c = el.dataset.c, r = el.closest('.cat-r'); if (!r || r.classList.contains('gone')) return;
         if (c[0] === '+') state.cats = state.cats.filter(n => n !== c.slice(1)); else if (!state.catsOff.includes(c)) state.catsOff.push(c);
         if (state.cat === c && !state.dinnerId) state.cat = catAll()[0] || ''; // у сохранённых записей категория остаётся
-        persist(); renderOrder(); haptic('success'); r.style.height = r.offsetHeight + 'px'; void r.offsetHeight; r.classList.add('gone'); setTimeout(() => r.remove(), 320);
+        persist(); renderOrder(); haptic('success'); r.style.height = r.offsetHeight + 'px'; void r.offsetHeight; r.classList.add('gone'); { const m = r.closest('.cat-m'); if (m) { m.classList.remove('drag'); m.style.setProperty('--gw', '0px'); } } setTimeout(() => r.remove(), 320);
       },
       'hist-cat': el => { const id = el.dataset.id, h = state.history.find(x => x.id === id); if (h) catMenu(el, h.cat, c => { const x = state.history.find(q => q.id === id); if (!x) return; x.cat = c; if (id === state.dinnerId) state.cat = c; persist(); renderOrder(); renderHistory(); }); },
       'hist-c': el => { histCat = el.dataset.v; renderHistory(); haptic('select'); },
@@ -11690,7 +11696,7 @@ var qrcode = function() {
     { const _rrG = renderRoom; renderRoom = function () { const r = _rrG.apply(this, arguments); roomGuestUi(); return r; }; }
     renderGames();
 
-    const APP_VER = '16.4', APP_DATE = '02.01.2027';
+    const APP_VER = '16.5', APP_DATE = '02.01.2027';
     // «Что нового»: меняется вместе с APP_VER, три первых строки видны сразу, остальные по кнопке: [значок из NEWS_IC, ru, ka, en, de]. Строка о стабильности добавляется сама
     const NEWS = [
       ['pool', 'Бильярд звучит как настоящий: щелчок, борт, луза и перекат', 'ბილიარდი ნამდვილივით ჟღერს: დარტყმა, ბორტი, ლუზა და გორვა', 'Pool sounds real: clicks, cushions, pockets and rolling', 'Billard klingt echt: Klicken, Bande, Tasche und Rollen'],
@@ -12689,8 +12695,8 @@ var qrcode = function() {
         m.innerHTML = (title ? `<div class="mt">${esc(title)}</div>` : '') + opts.map((o, i) => o.row ? o.row(i) : `<button data-i="${i}"><span class="ck">${o.on ? '✓' : ''}</span>${o.h || esc(o.label)}</button>`).join('');
         document.body.append(bg, m);
         const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight, vw = innerWidth, vh = innerHeight;
-        if (cls) { m.style.boxSizing = 'border-box'; m.style.width = mw + 'px'; } let x = Math.min(Math.max(8, r.left + r.width / 2 > vw * .6 ? r.right - mw : r.left), vw - mw - 8), below = r.top + mh < vh - 12, y = below ? Math.max(8, r.top) : Math.max(8, r.bottom - mh);
-        m.style.left = x + 'px'; m.style.top = y + 'px';
+        if (cls) { m.style.boxSizing = 'border-box'; m.style.setProperty('--mw', mw + 'px'); } let x = Math.min(Math.max(8, r.left + r.width / 2 > vw * .6 ? r.right - mw : r.left), vw - mw - 8), below = r.top + mh < vh - 12, y = below ? Math.max(8, r.top) : Math.max(8, r.bottom - mh);
+        if (cls && x + mw / 2 > vw / 2) m.style.right = vw - x - mw + 'px'; else m.style.left = x + 'px'; m.style.top = y + 'px';
         m.style.transformOrigin = `${Math.max(16, Math.min(mw - 16, r.left + r.width / 2 - x))}px ${below ? 0 : mh}px`;
         anchor.classList.add('on');
         const fl = kvFlow.open(m, anchor); if (fl) m.classList.add('show'); else requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('show')));
@@ -15421,7 +15427,8 @@ var qrcode = function() {
         // 10.3: на время смахивания части строки держат свою ширину: название не переносится, а уходит под край
         const hold = r => { if (r.__hold) return; const w = [...r.children].map(c => c.getBoundingClientRect().width); r.__hold = [...r.children]; r.__hold.forEach((c, i) => { c.style.flex = 'none'; c.style.width = w[i] + 'px'; }); };
         const free = r => setTimeout(() => { if (!r.__hold || r.parentNode && r.parentNode.classList.contains('sw')) return; r.__hold.forEach(c => { c.style.flex = ''; c.style.width = ''; }); r.__hold = null; }, 380);
-        const rest = r => { r.style.marginRight = ''; r.style.transition = ''; r.parentNode.classList.remove('sw'); free(r); };
+        const tell = (r, x, drag) => { const f = r.parentNode && r.parentNode.__sw; if (f) f(x, drag); }; // строке со своей анимацией: сколько пикселей открыто
+        const rest = r => { tell(r, 0); r.style.marginRight = ''; r.style.transition = ''; r.parentNode.classList.remove('sw'); free(r); };
         const shut = () => { if (open) { rest(open); open = null; } };
         document.addEventListener('pointerdown', e => {
           if (e.target.closest('.frs-del')) return;
@@ -15437,12 +15444,12 @@ var qrcode = function() {
           if (!mode) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; mode = Math.abs(mx) > Math.abs(my) ? 'h' : 'v'; if (mode === 'h') { hold(row); row.style.transition = 'none'; try { row.setPointerCapture(pid); } catch (x) {} } }
           if (mode !== 'h') return;
           dx = Math.max(-96, Math.min(0, base + mx));
-          row.parentNode.classList.toggle('sw', dx < 0); row.style.marginRight = -dx + 'px';
+          row.parentNode.classList.toggle('sw', dx < 0); row.style.marginRight = -dx + 'px'; tell(row, -dx, true);
         });
         const end = e => {
           if (!row || e.pointerId !== pid) return; const r = row; row = null; r.style.transition = '';
           if (mode !== 'h') return; movedAt = Date.now();
-          if (dx < -48) { r.style.marginRight = '96px'; open = r; haptic('light'); } else { rest(r); if (open === r) open = null; }
+          if (dx < -48) { tell(r, 96); r.style.marginRight = '96px'; open = r; haptic('light'); } else { rest(r); if (open === r) open = null; }
         };
         document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
         // после свайпа нажатие не должно открывать карточку
