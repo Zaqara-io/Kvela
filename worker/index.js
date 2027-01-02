@@ -2,6 +2,7 @@ import { Tech } from './tech.js';
 import { syncRoute, syncHandle } from './sync.js';
 import { accRoute, accHandle } from './acc.js';
 import { busRoute, Bus } from './bus.js';
+import { remSave, remCron } from './rem.js';
 
 const ORIGINS = ['https://zaqara-io.github.io'];
 const HOSTS = ['api.aggregator.ge', 'www.tikwm.com', 'tiktok.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokv.com',
@@ -23,7 +24,7 @@ export default {
     if (url.pathname.startsWith('/acc/')) return accRoute(req, env, url, json, ORIGINS.includes(origin) || !!(env && env.DEV_ANY_ORIGIN === '1'), ctx);
     if (url.pathname.startsWith('/bus/')) return ORIGINS.includes(origin) || (env && env.DEV_ANY_ORIGIN === '1') ? busRoute(env, url, json) : json({ ok: false, e: 'origin' }, 403);
     if (url.pathname.startsWith('/room')) return roomRoute(req, env, url, cors, json, origin);
-    if (url.pathname === '/push/sigcron' || url.pathname === '/push/ny') return json({ ok: false, err: 'path' }, 404); // только по расписанию
+    if (url.pathname === '/push/sigcron' || url.pathname === '/push/remcron' || url.pathname === '/push/ny') return json({ ok: false, err: 'path' }, 404); // только по расписанию
     if (url.pathname.startsWith('/push/')) {
       if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
       const live = url.pathname === '/push/live/save', ser = url.pathname === '/push/ser/save'; // матчи и серии живут в своих объектах
@@ -49,7 +50,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors, env);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v37 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v38 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -64,7 +65,8 @@ export default {
   },
   // v10: twice a day check watched prices and send Web Push (cron in wrangler.jsonc)
   // каждые 15 минут днём: сигналы о курсе и топливе
-  async scheduled(event, env, ctx) { if (event.cron === NY_CRON) { ctx.waitUntil(nyRun(env)); return; } if (event.cron !== SIG_CRON) ctx.waitUntil(techStub(env).fetch('https://tech/tech/?tk=st')); ctx.waitUntil(pushStub(env).fetch('https://push/push/' + (event.cron === SIG_CRON ? 'sigcron' : 'cron'), { method: 'POST' })); }
+  async scheduled(event, env, ctx) { if (event.cron === NY_CRON) { ctx.waitUntil(nyRun(env)); return; } if (event.cron === SIG_CRON) ctx.waitUntil(pushStub(env).fetch('https://push/push/remcron', { method: 'POST' })); // дни рождения, машина, платежи
+    if (event.cron !== SIG_CRON) ctx.waitUntil(techStub(env).fetch('https://tech/tech/?tk=st')); ctx.waitUntil(pushStub(env).fetch('https://push/push/' + (event.cron === SIG_CRON ? 'sigcron' : 'cron'), { method: 'POST' })); }
 };
 
 async function tiktokInfo(link, self) {
@@ -619,6 +621,7 @@ async function pushHandle(st, path, req, env) {
   if (path === '/push/key') return J({ ok: true, key: k.pub });
   if (path === '/push/cron') return J(await pushCron(st, k, null, env));
   if (path === '/push/sigcron') return J(await sigCron(st, k));
+  if (path === '/push/remcron') return J(await remCron(st, (sub, msg) => sendPush(sub, msg, k)));
   if (path === '/push/ny') return J(await nySend(st, k, env));
   const b = await req.json().catch(() => ({}));
   const id = String(b.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
@@ -641,6 +644,7 @@ async function pushHandle(st, path, req, env) {
     const r = await sendPush(d.sub, { title: 'Kvela', body: TEST_TXT[d.lang] || TEST_TXT.ru, tag: 'test' }, k);
     return J({ ok: r.status >= 200 && r.status < 300, status: r.status, text: r.text });
   }
+  if (path === '/push/rem/save') return J(await remSave(st, id, lang, b, okSub));
   if (path === '/push/sig/save') return J(await sigSave(st, id, lang, b));
   if (path === '/push/check') return J(await pushCron(st, k, id, env));
   return J({ ok: false, err: 'path' }, 404);
@@ -655,7 +659,7 @@ const NY_TXT = {
 };
 async function subList(st) {
   const out = [];
-  for (const p of ['w:', 'sg:', 'n:', 'a:', 'u:']) for (const d of (await st.list({ prefix: p })).values()) if (d && okSub(d.sub)) out.push({ sub: d.sub, lang: d.lang, t: d.t || 0 });
+  for (const p of ['w:', 'sg:', 'n:', 'a:', 'u:', 'rm:']) for (const d of (await st.list({ prefix: p })).values()) if (d && okSub(d.sub)) out.push({ sub: d.sub, lang: d.lang, t: d.t || 0 });
   return out;
 }
 // один адрес = одно поздравление; за раз не больше 40, чтобы не упереться в предел запросов
