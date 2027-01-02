@@ -39,6 +39,10 @@ export default {
       if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
       return json(await crocoOdds());
     }
+    if (q.get('vin')) { // v39: данные машины по VIN из открытой базы США (без ключа)
+      if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
+      return json(await vinInfo(q.get('vin')));
+    }
     if (q.get('tk')) { // v22: техника
       if (!ORIGINS.includes(origin) && !(env && env.DEV_ANY_ORIGIN === '1')) return json({ ok: false, err: 'origin' }, 403);
       const r = await techStub(env).fetch('https://tech/tech/?' + q.toString());
@@ -50,7 +54,7 @@ export default {
       if (q.get('bc')) return await dzProduct(q.get('bc'), cors, env);
     } catch (e) { return json({ code: -1, msg: String(e && e.message || e) }, 200); }
     const u = q.get('u');
-    if (!u) return new Response('Kvela proxy OK v38 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
+    if (!u) return new Response('Kvela proxy OK v39 rooms photos edit opts games barcode push pay wish ufc croco raf live series tech', { headers: cors });
     let target;
     try { target = new URL(u); } catch (e) { return new Response('bad url', { status: 400, headers: cors }); }
     if (!okHost(target, HOSTS)) return new Response('host not allowed', { status: 403, headers: cors });
@@ -65,7 +69,7 @@ export default {
   },
   // v10: twice a day check watched prices and send Web Push (cron in wrangler.jsonc)
   // каждые 15 минут днём: сигналы о курсе и топливе
-  async scheduled(event, env, ctx) { if (event.cron === NY_CRON) { ctx.waitUntil(nyRun(env)); return; } if (event.cron === SIG_CRON) ctx.waitUntil(pushStub(env).fetch('https://push/push/remcron', { method: 'POST' })); // дни рождения, машина, платежи
+  async scheduled(event, env, ctx) { if (event.cron === NY_CRON) { ctx.waitUntil(nyRun(env)); return; } if (event.cron === EVE_CRON) { ctx.waitUntil(pushStub(env).fetch('https://push/push/remcron', { method: 'POST' })); return; } if (event.cron === SIG_CRON) ctx.waitUntil(pushStub(env).fetch('https://push/push/remcron', { method: 'POST' })); // дни рождения, машина, платежи
     if (event.cron !== SIG_CRON) ctx.waitUntil(techStub(env).fetch('https://tech/tech/?tk=st')); ctx.waitUntil(pushStub(env).fetch('https://push/push/' + (event.cron === SIG_CRON ? 'sigcron' : 'cron'), { method: 'POST' })); }
 };
 
@@ -650,6 +654,7 @@ async function pushHandle(st, path, req, env) {
   return J({ ok: false, err: 'path' }, 404);
 }
 // v25: поздравление с Новым 2027 годом. 31.12 в 20:00 UTC (00:00 по Тбилиси), повтор через 10 минут для тех, кому не дошло.
+const EVE_CRON = '45,50,55 19 * * *'; // 23:45 по Тбилиси: завтра день рождения (две следующие попытки на случай сбоя)
 const NY_CRON = '0,10 20 31 12 *';
 const NY_TXT = {
   ru: ['С Новым 2027 годом! 🎆', 'Разраб-вайбкодер ещё трезвый и уже поздравляет. Заходи, там салют!'],
@@ -1191,4 +1196,17 @@ async function serTick(st, env) {
       if (r.status && r.status < 500) break;
     }
   }));
+}
+
+/* ===== v39: машина по VIN ===== */
+async function vinInfo(raw) {
+  const vin = String(raw).toUpperCase(); if (!/^[A-Z0-9]{17}$/.test(vin)) return { ok: false, err: 'vin' };
+  try {
+    const r = await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/' + vin + '?format=json', { signal: AbortSignal.timeout(12000) }); if (!r.ok) return { ok: false, err: 'src' };
+    const x = ((await r.json()).Results || [])[0] || {}, s = (v, n = 30) => String(v || '').trim().slice(0, n), c = s(x.BodyClass, 80);
+    const b = /pickup/i.test(c) ? 'pickup' : /minivan|van\b/i.test(c) ? 'van' : /sport utility|suv|crossover/i.test(c) ? 'suv' : /wagon/i.test(c) ? 'wagon' : /hatchback/i.test(c) ? 'hatch' : /coupe|convertible|roadster/i.test(c) ? 'coupe' : /sedan|saloon/i.test(c) ? 'sedan' : '';
+    const l = parseFloat(x.DisplacementL), cyl = +x.EngineCylinders, el = s(x.ElectrificationLevel, 60), ev = /BEV/.test(el) || /^electric/i.test(s(x.FuelTypePrimary));
+    const eng = ev ? 'Electric' : [l > 0 && l < 12 ? l.toFixed(1) : '', cyl >= 6 ? (x.EngineConfiguration === 'In-Line' ? 'R' : 'V') + cyl : '', /HEV/.test(el) ? 'Hybrid' : /diesel/i.test(s(x.FuelTypePrimary)) ? 'Diesel' : ''].filter(Boolean).join(' ');
+    return { ok: true, mk: s(x.Make), md: s(x.Model), sr: s(x.Series), y: +x.ModelYear || 0, b, eng };
+  } catch (e) { return { ok: false, err: 'net' }; }
 }
